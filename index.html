@@ -384,9 +384,9 @@ const CFG={w:{ind:70,dept:20,co:10,kpi:70,comp:30},band:[70,90,110],cap:120,conv
  tiers:[{k:'1',min:90,lb:'Outstanding',m:11},{k:'2',min:80,lb:'Strong',m:7},{k:'3',min:70,lb:'Solid',m:5},{k:'4',min:60,lb:'Developing',m:4},{k:'5',min:50,lb:'Needs improvement',m:3}],
  budget:5};
 const coK=[
-{id:'c1',t:'Revenue',u:'IDR bn',s:120,g:150,mid:131,c:148,w:40},
-{id:'c2',t:'Gross margin',u:'%',s:32,g:36,mid:33.5,c:35.8,w:30},
-{id:'c3',t:'Regretted attrition',u:'%',s:12,g:8,mid:10.4,c:8.3,w:30}];
+{id:'c1',t:'Revenue',u:'IDR bn',s:120,g:150,mid:131,c:148,w:40,by:'President Director, 2026 planning'},
+{id:'c2',t:'Gross margin',u:'%',s:32,g:36,mid:33.5,c:35.8,w:30,by:'CFO, 2026 budget'},
+{id:'c3',t:'Regretted attrition',u:'%',s:12,g:8,mid:10.4,c:8.3,w:30,by:'President Director, 2026 planning'}];
 const deptK={
 Sales:[{id:'d1',t:'New contract value',u:'IDR bn',s:0,g:60,mid:24,c:55,w:60,p:'c1'},{id:'d2',t:'Win rate',u:'%',s:22,g:30,mid:25,c:29.5,w:40,p:'c1'}],
 Finance:[{id:'d3',t:'Days to close month-end',u:'days',s:10,g:5,mid:7,c:5.5,w:50,p:'c2'},{id:'d4',t:'Overdue receivables',u:'%',s:18,g:10,mid:14,c:11,w:50,p:'c1'}],
@@ -520,8 +520,8 @@ function vPerf(){
   const sub=S.track==='D'?`Yearly cycle for ${dl().length} consultants in ${DD.length} Tech departments. Manager review is written here; the 360 reviewers and utilisation come from PSOhub, CSAT from the internal CSAT tool.`:`Yearly cycle for ${nd().length} people in ${ND.length} support departments. KPIs cascade from company to department to person.`;
   let b;
   if(S.track==='D')b=S.dview==='admin'?vDel():vRole('D');
-  else b=S.nview==='admin'?{over:pOver,ind:pInd,card:pCard,cal:pCal,cfg:pCfg}[S.perfTab]():vRole('N');
-  return head('2026 performance cycle',sub)+tabs('track',[['N','Non-delivery'],['D','Delivery']],'tabs seg2')+(S.track==='N'?viewSel('N')+(S.nview==='admin'?tabs('perfTab',[['over','Overview'],['ind','Individual KPI'],['card','Scorecard'],['cal','Calibration'],['cfg','HR settings']]):roleTabs('N')):viewSel('D')+(S.dview==='admin'?tabs('dTab',[['dover','Overview'],['dlist','Consultants'],['dcal','Calibration'],['dimp','Data imports'],['dcfg','Settings']]):roleTabs('D')))+wrap(b)}
+  else b=S.nview==='admin'?{over:pOver,okr:()=>kpiAdmin('co'),ind:pInd,card:pCard,cal:pCal,cfg:pCfg}[S.perfTab]():vRole('N');
+  return head('2026 performance cycle',sub)+tabs('track',[['N','Non-delivery'],['D','Delivery']],'tabs seg2')+(S.track==='N'?viewSel('N')+(S.nview==='admin'?tabs('perfTab',[['over','Overview'],['okr','Company OKR'],['ind','Individual KPI'],['card','Scorecard'],['cal','Calibration'],['cfg','HR settings']]):roleTabs('N')):viewSel('D')+(S.dview==='admin'?tabs('dTab',[['dover','Overview'],['dokr','Company OKR'],['dlist','Consultants'],['dcal','Calibration'],['dimp','Data imports'],['dcfg','Settings']]):roleTabs('D')))+wrap(b)}
 /* ---------- Delivery (Pearl) ---------- */
 const MRC=[{id:'w',n:'Work delivered',d:['Misses agreed deliverables','Delivers with reminders, or slips','Delivers the agreed scope on time','Delivers beyond scope; the team relies on it']},
 {id:'q',n:'Quality',d:['Reports need major rework','Needs several review rounds','Passes QA with minor fixes','Sets the quality bar for the team']},
@@ -585,9 +585,9 @@ function uscale(u){
   const lo=50,hi=110,P=v=>(Math.max(lo,Math.min(hi,v))-lo)/(hi-lo)*100,b=[lo,...DCFG.util,hi],r=utilR(u);
   return `<div class="tsc" aria-hidden="true"><div class="tsb">${[1,2,3,4].map(i=>`<div class="tseg${i===r?' on':''}" style="width:${P(b[i])-P(b[i-1])}%"><span>${i}</span></div>`).join('')}</div><div class="ptr${P(u)>70?' flip':''}" style="left:${P(u)}%"><b>${f1(u)}%</b></div></div><div class="ends"><span>${lo}%</span><span>${hi}%</span></div>`}
 const srcLine=()=>`PSOhub timesheets: ${esc(IMP.ts.file)}${IMP.ts.at?`, imported ${esc(IMP.ts.at)}`:''}. CSAT: ${esc(IMP.cs.file)}${IMP.cs.at?`, imported ${esc(IMP.cs.at)}`:''}.`;
-function vDel(){return {dover:dOver,dlist:dList,dcal:dCal,dimp:dImp,dcfg:dCfg}[S.dTab]()}
+function vDel(){return {dover:dOver,dokr:()=>kpiAdmin('co'),dlist:dList,dcal:dCal,dimp:dImp,dcfg:dCfg}[S.dTab]()}
 const DST=[['Mid-year check-in','2026-07-01','2026-07-31'],['360 reviews','2026-11-10','2026-12-12'],['Manager review and approval','2026-11-24','2026-12-12'],['Calibration','2026-12-15','2026-12-19'],['Sharing and sign-off','2027-01-05','2027-01-16']];
-function coSection(ro){const co=coScore();return `<section class="ovco" aria-labelledby="h-co"><div><h3 id="h-co">Company OKR</h3><p class="big">${f1(co)}</p><p class="sub">out of 100, ${coK.filter(k=>kr(prog(k))>=3).length} of ${coK.length} KPIs on target. Counts for ${CFG.w.co}% of everyone's final score.</p>${ro?'':'<button class="btn" data-act="updk" data-v="co">Update company values</button>'}</div>
+function coSection(ro){const co=coScore();return `<section class="ovco" aria-labelledby="h-co"><div><h3 id="h-co">Company OKR</h3><p class="big">${f1(co)}</p><p class="sub">out of 100, ${coK.filter(k=>kr(prog(k))>=3).length} of ${coK.length} KPIs on target. Counts for ${CFG.w.co}% of everyone's final score.</p>${ro?'':'<div class="btns"><button class="btn" data-act="updk" data-v="co">Update company values</button><button class="btn" data-act="tab" data-k="dTab" data-v="dokr">Set company OKRs</button></div>'}</div>
   <div class="klist">${coK.map(kline).join('')}</div></section>`}
 const waitAll=()=>dl().flatMap(e=>pool(e).sel.filter(([o])=>{const r=rsp(e,o);return !r||r.st!=='s'}));
 function dOver(){
@@ -874,35 +874,41 @@ function headCal(v,tr){
   ${L.length>R.length?`<p class="warn-t">${L.length-R.length} without a final score yet: ${L.filter(e=>scOf(e).f==null).map(e=>esc(e.n)).join(', ')}.</p>`:''}
   ${!sg&&lock?`<div class="bar"><span></span><button class="btn pri" data-act="hsign" data-v="${esc(key)}">Approve final results for ${v.d}</button></div>`:''}`}
 const signLine=tr=>`<p class="sub">Head approval: ${(tr==='N'?ND:DD).map(d=>`${shortD(d)} ${SIGN[tr+d]?'approved':'<span class="mute">waiting</span>'}`).join(', ')}.</p>`;
-/* ---------- Head: department KPI setting ---------- */
+/* ---------- KPI setting: company OKR (HR admin) and department KPIs (head) ---------- */
 const kids=k=>nd().filter(e=>e.kp.some(x=>x.p===k.id));
-function headKpi(d){
-  const K=deptK[d]||[],wt=sum(K.map(k=>k.w)),ds=dScore(d),on=K.filter(k=>kr(prog(k))>=3).length;
-  return `<div class="pdh"><div><h2>${d} KPIs 2026</h2><p class="sub">You set these for your department. Each one supports a company KPI, and your team's individual KPIs support these.</p></div><button class="btn pri" data-act="dkadd" data-v="${esc(d)}">Add KPI</button></div>
-  ${figs([[ds==null?'None':f1(ds),'Department KPI score',`Counts for ${CFG.w.dept}% of everyone in ${d}`],[`${on} of ${K.length}`,'KPIs on target'],[`${wt}%`,'Total weight',wt===100?'Adds up to 100%':'Should add up to 100%']])}
+const kList=sc=>sc==='co'?coK:(deptK[sc]=deptK[sc]||[]);
+const kKids=(sc,k)=>sc==='co'?Object.entries(deptK).flatMap(([d,L])=>L.filter(x=>x.p===k.id).map(x=>`${d}: ${x.t}`)):kids(k).map(e=>e.n);
+const todayTxt=()=>new Date(TD).toLocaleDateString('en-GB',{day:'numeric',month:'short',year:'numeric'});
+function kpiAdmin(sc){
+  const co=sc==='co',K=kList(sc),wt=sum(K.map(k=>k.w)),scr=co?coScore():dScore(sc),on=K.filter(k=>kr(prog(k))>=3).length,nm=co?'Company OKR':sc;
+  return `<div class="pdh"><div><h2>${co?'Company OKR 2026':`${sc} KPIs 2026`}</h2><p class="sub">${co?'Direction comes from the President Director and C-level; HR enters it here. Department KPIs support these, and individual KPIs support department KPIs.':'You set these for your department. Each one supports a company KPI, and your team\'s individual KPIs support these.'}</p></div><button class="btn pri" data-act="dkadd" data-v="${esc(sc)}">Add ${co?'OKR':'KPI'}</button></div>
+  ${figs([[scr==null?'None':f1(scr),co?'Company OKR score':'Department KPI score',co?`Counts for ${CFG.w.co}% of everyone's final score`:`Counts for ${CFG.w.dept}% of everyone in ${sc}`],[`${on} of ${K.length}`,'On target'],[`${wt}%`,'Total weight',wt===100?'Adds up to 100%':'Should add up to 100%']])}
   ${wt!==100&&K.length?`<p class="warn-t">Weights add up to ${wt}%. Adjust them so they add up to 100%.</p>`:''}
-  ${K.length?`<div class="kcards">${K.map(k=>{const p=prog(k),r=kr(p),par=findK(k.p),ch=kids(k);return `<article class="kc"><div class="kch"><div><h3>${esc(k.t)}</h3><p class="mute">Supports ${par?esc(par.t)+' (company)':'no company KPI'}</p></div><span class="tag ${r===1?'warn':''}">${KS[r]}</span></div>
+  ${K.length?`<div class="kcards">${K.map(k=>{const p=prog(k),r=kr(p),par=co?null:findK(k.p),ch=kKids(sc,k);return `<article class="kc"><div class="kch"><div><h3>${esc(k.t)}</h3><p class="mute">${co?(k.by?`Direction from ${esc(k.by)}`:'Direction source not recorded'):`Supports ${par?esc(par.t)+' (company)':'no company KPI'}`}</p></div><span class="tag ${r===1?'warn':''}">${KS[r]}</span></div>
   ${pbar(k)}
   <dl class="kgrid"><div><dt>Direction</dt><dd>${k.g<k.s?'Lower is better':'Higher is better'}</dd></div><div><dt>Start</dt><dd>${fv(k.s,k.u)}</dd></div><div><dt>Target</dt><dd>${fv(k.g,k.u)}</dd></div><div><dt>Mid-year</dt><dd>${k.mid!=null?fv(k.mid,k.u):'Not recorded'}</dd></div><div><dt><label for="kc-${k.id}">Current, ${esc(k.u)}</label></dt><dd><input class="cur" type="number" step="any" id="kc-${k.id}" data-kc="${k.id}" value="${k.c}"></dd></div><div><dt>Progress</dt><dd>${Math.round(p)}%</dd></div><div><dt>Rating</dt><dd><b>${r}</b> of 4</dd></div><div><dt>Weight</dt><dd>${k.w}%</dd></div></dl>
-  <p class="hint">${ch.length?`Supported by ${ch.length} individual KPI${ch.length===1?'':'s'}: ${ch.map(e=>esc(e.n)).join(', ')}.`:'No individual KPI supports this yet.'}</p>
+  <p class="hint">${ch.length?`Supported by ${ch.length} ${co?'department':'individual'} KPI${ch.length===1?'':'s'}: ${ch.map(esc).join(', ')}.`:`No ${co?'department':'individual'} KPI supports this yet.`}</p>
   ${(k.h||[]).length?`<details class="more"><summary>Target changes (${k.h.length})</summary><ul class="com">${k.h.map(x=>`<li>${esc(x.on)}: ${fv(x.from,k.u)} to ${fv(x.to,k.u)}. ${esc(x.why)}</li>`).join('')}</ul></details>`:''}
-  <div class="btns"><button class="btn" data-act="dkedit" data-id="${k.id}" data-v="${esc(d)}">Edit KPI and target<span class="vh">: ${esc(k.t)}</span></button><button class="btn ghost" data-act="dkdel" data-id="${k.id}" data-v="${esc(d)}">Remove<span class="vh"> ${esc(k.t)}</span></button></div></article>`}).join('')}</div>`:`<div class="state"><h2>No department KPIs yet</h2><p>Add the first one. It must support a company KPI.</p><button class="btn pri" data-act="dkadd" data-v="${esc(d)}">Add KPI</button></div>`}`}
-function openDK(d,kid){
-  const k=kid?(deptK[d]||[]).find(x=>x.id===kid):null,v=(f,x='')=>k?esc(String(k[f]??'')):x;
-  openDlg(`<h2>${k?'Edit '+esc(k.t):'Add a '+esc(d)+' KPI'}</h2>
-  <div class="row2"><div class="fld"><label for="dk-t">KPI</label><input type="text" id="dk-t" name="t" value="${v('t')}" placeholder="e.g. Win rate"></div><div class="fld"><label for="dk-u">Unit</label><input type="text" id="dk-u" name="u" value="${v('u')}" placeholder="%, days, IDR bn"></div></div>
-  <div class="fld"><label for="dk-p">Supports company KPI</label><select id="dk-p" name="p">${opts(coK.map(x=>[x.id,x.t]),k?k.p:coK[0].id)}</select></div>
+  <div class="btns"><button class="btn" data-act="dkedit" data-id="${k.id}" data-v="${esc(sc)}">Edit ${co?'OKR':'KPI'} and target<span class="vh">: ${esc(k.t)}</span></button><button class="btn ghost" data-act="dkdel" data-id="${k.id}" data-v="${esc(sc)}">Remove<span class="vh"> ${esc(k.t)}</span></button></div></article>`}).join('')}</div>`:`<div class="state"><h2>No ${co?'company OKRs':'department KPIs'} yet</h2><p>${co?'Add the first one from the leadership direction.':'Add the first one. It must support a company KPI.'}</p><button class="btn pri" data-act="dkadd" data-v="${esc(sc)}">Add ${co?'OKR':'KPI'}</button></div>`}`}
+const headKpi=d=>kpiAdmin(d);
+function openDK(sc,kid){
+  const co=sc==='co',L=kList(sc),k=kid?L.find(x=>x.id===kid):null,v=(f,x='')=>k?esc(String(k[f]??'')):x,w=co?'OKR':'KPI';
+  openDlg(`<h2>${k?'Edit '+esc(k.t):co?'Add a company OKR':'Add a '+esc(sc)+' KPI'}</h2>
+  <div class="row2"><div class="fld"><label for="dk-t">${w}</label><input type="text" id="dk-t" name="t" value="${v('t')}" placeholder="${co?'e.g. Revenue':'e.g. Win rate'}"></div><div class="fld"><label for="dk-u">Unit</label><input type="text" id="dk-u" name="u" value="${v('u')}" placeholder="%, days, IDR bn"></div></div>
+  ${co?`<div class="fld"><label for="dk-by">Direction from</label><input type="text" id="dk-by" name="by" value="${v('by')}" placeholder="e.g. President Director, 2026 planning memo"></div>`:`<div class="fld"><label for="dk-p">Supports company KPI</label><select id="dk-p" name="p">${opts(coK.map(x=>[x.id,x.t]),k?k.p:(coK[0]||{}).id)}</select></div>`}
   <div class="row4"><div class="fld"><label for="dk-s">Start</label><input type="number" step="any" id="dk-s" name="s" value="${v('s')}"></div><div class="fld"><label for="dk-g">Target</label><input type="number" step="any" id="dk-g" name="g" value="${v('g')}"></div><div class="fld"><label for="dk-c">Current</label><input type="number" step="any" id="dk-c" name="c" value="${v('c')}"></div><div class="fld"><label for="dk-w">Weight %</label><input type="number" step="any" id="dk-w" name="w" value="${v('w')}"></div></div>
-  ${k?`<div class="fld"><label for="dk-why">Reason, if you change the target</label><input type="text" id="dk-why" name="why" placeholder="e.g. Budget revised in the mid-year review"></div><p class="hint">Target changes are logged with the reason and shown to HR and your team.</p>`:'<p class="hint">For a lower-is-better KPI, set the target below the start.</p>'}`,[['save',k?'Save changes':'Add KPI']],f=>{
+  ${k?`<div class="fld"><label for="dk-why">Reason, if you change the target</label><input type="text" id="dk-why" name="why" placeholder="${co?'e.g. Revised in the board meeting, 12 Jul':'e.g. Budget revised in the mid-year review'}"></div><p class="hint">Target changes are logged with the reason and shown to ${co?'everyone':'HR and your team'}.</p>`:'<p class="hint">For a lower-is-better target, set it below the start.</p>'}`,[['save',k?'Save changes':`Add ${w}`]],f=>{
     const g=x=>(f.get(x)||'').trim(),n=x=>g(x)===''?NaN:+g(x);
-    if(!g('t'))return 'Name the KPI.';if(!g('u'))return 'Add a unit.';
+    if(!g('t'))return `Name the ${w}.`;if(!g('u'))return 'Add a unit.';
     if([n('s'),n('g'),n('c'),n('w')].some(Number.isNaN))return 'Fill in start, target, current and weight.';
     if(n('s')===n('g'))return "Start and target can't be the same.";if(n('w')<=0||n('w')>100)return 'Weight must be between 1 and 100.';
+    if(co&&!g('by'))return 'Note where the direction came from.';
     if(k&&n('g')!==k.g&&!g('why'))return 'Give a reason for changing the target.';
-    const L=deptK[d]=deptK[d]||[],others=sum(L.filter(x=>x!==k).map(x=>x.w));
-    if(k){if(n('g')!==k.g)(k.h=k.h||[]).push({on:new Date(TD).toLocaleDateString('en-GB',{day:'numeric',month:'short',year:'numeric'}),from:k.g,to:n('g'),why:g('why')});Object.assign(k,{t:g('t'),u:g('u'),p:g('p'),s:n('s'),g:n('g'),c:n('c'),w:n('w')})}
-    else L.push({id:uid('d'),t:g('t'),u:g('u'),s:n('s'),g:n('g'),mid:null,c:n('c'),w:n('w'),p:g('p')});
-    const tot=others+n('w');toast(`${k?'KPI updated':'KPI added'}. ${tot===100?'Weights add up to 100%.':`Weights now add up to ${tot}%.`}`)})}
+    const others=sum(L.filter(x=>x!==k).map(x=>x.w)),x={t:g('t'),u:g('u'),s:n('s'),g:n('g'),c:n('c'),w:n('w')};
+    if(co)x.by=g('by');else x.p=g('p');
+    if(k){if(n('g')!==k.g)(k.h=k.h||[]).push({on:todayTxt(),from:k.g,to:n('g'),why:g('why')});Object.assign(k,x)}
+    else L.push({id:uid(co?'c':'d'),mid:null,p:null,...x});
+    const tot=others+n('w');toast(`${k?`${w} updated`:`${w} added`}. ${tot===100?'Weights add up to 100%.':`Weights now add up to ${tot}%.`}`)})}
 function prows(){
   const L=fe();
   if(!L.length)return `<tr><td colspan="7"><div class="empty-in"><b>No one matches these filters.</b><button class="btn ghost" data-act="clearf">Clear filters</button></div></td></tr>`;
@@ -919,7 +925,7 @@ function pOver(){
   const low=dl.filter(x=>x.s!=null).reduce((a,b)=>b.s<a.s?b:a);
   return `<h2 class="find">Company OKR at ${f1(co)} out of 100. ${low.d} is the lowest department at ${f1(low.s)}.</h2>
   <p class="sub">Scores use each KPI's 1 to 4 rating converted to 100. Bars run to the ${CFG.cap}% cap; the grey line is the target. Orange means under ${CFG.band[0]}% of target.</p>
-  <section class="ovco" aria-labelledby="h-co"><div><h3 id="h-co">Company OKR</h3><p class="big">${f1(co)}</p><p class="sub">out of 100, ${coK.filter(k=>kr(prog(k))>=3).length} of ${coK.length} KPIs on target. Counts for ${CFG.w.co}% of everyone's final score.</p><button class="btn" data-act="updk" data-v="co">Update company values</button></div>
+  <section class="ovco" aria-labelledby="h-co"><div><h3 id="h-co">Company OKR</h3><p class="big">${f1(co)}</p><p class="sub">out of 100, ${coK.filter(k=>kr(prog(k))>=3).length} of ${coK.length} KPIs on target. Counts for ${CFG.w.co}% of everyone's final score.</p><div class="btns"><button class="btn" data-act="updk" data-v="co">Update company values</button><button class="btn" data-act="tab" data-k="perfTab" data-v="okr">Set company OKRs</button></div></div>
   <div class="klist">${coK.map(kline).join('')}</div></section>
   <section aria-labelledby="h-dep"><div class="bar"><h3 id="h-dep" style="margin:0">Department KPI, non-delivery</h3><p class="sub">Open a department to see its KPIs. Counts for ${CFG.w.dept}% of each member's final score.</p></div>
   <div class="dhead" aria-hidden="true"><span>Department</span><span>Score out of 100</span><span></span><span>KPIs</span><span>Manager assessments</span></div>
@@ -1201,7 +1207,7 @@ document.addEventListener('click',ev=>{
   else if(a==='updk')openUpd(b.dataset.v);
   else if(a==='dkadd')openDK(b.dataset.v);
   else if(a==='dkedit')openDK(b.dataset.v,id);
-  else if(a==='dkdel'){const d=b.dataset.v,k=deptK[d].find(x=>x.id===id),ch=kids(k);if(ch.length){openDlg(`<h2>${esc(k.t)} can't be removed yet</h2><p>${ch.length} individual KPI${ch.length===1?' supports':'s support'} it (${ch.map(e=>esc(e.n)).join(', ')}). Ask their managers to move those to another ${esc(d)} KPI first.</p>`,[],()=>{});return}openDlg(`<h2>Remove ${esc(k.t)}?</h2><p>This removes it from the ${esc(d)} 2026 plan and recalculates the department score for everyone in ${esc(d)}.</p>`,[['rm','Remove KPI']],()=>{deptK[d]=deptK[d].filter(x=>x.id!==id);toast('KPI removed.')})}
+  else if(a==='dkdel'){const sc=b.dataset.v,co=sc==='co',L=kList(sc),k=L.find(x=>x.id===id),ch=kKids(sc,k);if(ch.length){openDlg(`<h2>${esc(k.t)} can't be removed yet</h2><p>${ch.length} ${co?'department':'individual'} KPI${ch.length===1?' supports':'s support'} it: ${ch.map(esc).join(', ')}. ${co?'Ask those department heads to link them to another company OKR first.':`Ask their managers to move those to another ${esc(sc)} KPI first.`}</p>`,[],()=>{});return}openDlg(`<h2>Remove ${esc(k.t)}?</h2><p>This removes it from the ${co?'company OKR':esc(sc)+' 2026 plan'} and recalculates ${co?"everyone's":`the department score for everyone in ${esc(sc)}`}.</p>`,[['rm','Remove']],()=>{L.splice(L.indexOf(k),1);toast('Removed.')})}
   else if(a==='delkpi'){const[eid,kid]=id.split(':'),e=emp(eid),k=e.kp.find(x=>x.id===kid);openDlg(`<h2>Remove ${esc(k.t)}?</h2><p>This removes the KPI from ${esc(e.n)}'s 2026 plan and recalculates the score. Remaining weights won't add up to 100% until you adjust them.</p>`,[['rm','Remove KPI']],()=>{e.kp=e.kp.filter(x=>x.id!==kid);toast('KPI removed.')})}
   else if(a==='mgrsubmit'){const e=emp(id);if(comps.some(c=>!e.mc[c.id])){toast('Rate every competency before submitting.');return}e.st.mgr='s';if(e.st.self!=='s')e.st.self='s';toast(`Manager assessment for ${e.n} submitted. Waiting for ${apprOf(e)}.`);render()}
   else if(a==='approve'){const e=emp(id);e.st.appr='s';toast(`Approved. ${e.n} is ready for calibration.`);render()}

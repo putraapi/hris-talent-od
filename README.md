@@ -12,6 +12,8 @@ Open `index.html` in a browser. All people, KPIs, scores and survey results are 
 
 Both tracks have a View as menu: HR admin, department head, manager or employee.
 
+- **HR admin:** everything, including the Company OKR tab: HR enters the OKRs the President Director and C-level set (with where the direction came from), re-targets them with a logged reason, updates values and removes them.
+
 - **Employee:** overview (company OKR and own department KPI), my review, and either my KPIs and self assessment (non-delivery) or 360 reviews to give (delivery).
 - **Manager:** everything an employee sees, plus My team to review direct reports.
 - **Department head:** overview, and (non-delivery) a Department KPIs tab to add, edit, re-target and remove their department KPIs; target changes need a reason and are logged. Delivery utilisation comes from the PSOhub import. Heads also have My team to review their managers, Department to approve the reviews their managers wrote, and the final sign-off after HR locks calibration.
