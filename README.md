@@ -19,6 +19,14 @@ Both tracks have a View as menu: HR admin, department head, manager or employee.
 - **Department head:** overview, and (non-delivery) a Department KPIs tab to add, edit, re-target and remove their department KPIs; target changes need a reason and are logged. Delivery utilisation comes from the PSOhub import. Heads also have My team to review their managers, Department to approve the reviews their managers wrote, and the final sign-off after HR locks calibration.
 - Approval goes to the reviewer's own manager: the head approves reviews written by managers; reviews written by a head go to Anton Gunawan (sample name).
 
+## Career and 9-box
+
+- Yearly talent review after performance calibration is locked. View as HR admin, department head or manager; employees don't see their placement.
+- **Performance axis:** two-year average of the 2025 and 2026 final scores (equal weight), mapped to tiers: tier 1-2 high, tier 3 moderate, tier 4-5 or none low. People without a 2025 score use 2026 only. HR uploads last year's results as a CSV (matched by employee ID, then name) and matches leftover rows by hand.
+- **Potential axis:** five criteria rated 1 to 4 (learning agility, drive and aspiration, ability at the next level, influence and leading others, adaptability). Average 3.2 or more is High, 2.4 to below 3.2 Medium, below 2.4 Low.
+- **Flow:** line manager proposes with evidence, department head agrees or sends back (skipped when the head is the line manager), HR calibrates and can change the level with a reason (also by dragging on the grid). Uncalibrated placements show with a dashed outline.
+- **Talent actions:** succession slate, promotion candidates (ready now), retention watch (medium or high flight risk), suggested PIP (Risk box) and IDP required (high potential without an IDP).
+
 ## Non-delivery scoring
 
 Final score (0 to 100) = 70% individual (70% individual KPI + 30% competency) + 20% department KPI + 10% company KPI.

@@ -141,6 +141,9 @@ tbody tr:hover{background:var(--soft)}
 .chips{display:flex;flex-wrap:wrap;gap:6px}
 .chip{max-width:100%;font:inherit;font-size:14px;display:inline-flex;align-items:center;gap:6px;min-height:44px;padding:4px 12px 4px 5px;border:1px solid var(--line2);border-radius:22px;background:var(--bg);color:var(--ink)}
 .chip:hover{border-color:var(--ink)}
+.chip.prov{border-style:dashed}
+.osec{margin:8px 0 30px}
+.osec h3{margin-bottom:2px}
 .chip[aria-pressed=true]{border-color:var(--acc);box-shadow:0 0 0 2px var(--acc)}
 .av{width:32px;height:32px;border-radius:50%;background:var(--ink);color:var(--bg);display:inline-grid;place-items:center;font-size:12px;font-weight:600;flex:none}
 .tray{margin-top:18px;padding:12px;border:1px dashed var(--line2);border-radius:8px}
@@ -450,10 +453,8 @@ function meritBox(){
   return `<h3>Merit budget, company-wide</h3><p class="sub">${M.n} people with a final score across delivery and non-delivery. At each tier's guide, merit would average <b>${fp(M.need)}</b> of payroll against a budget of <b>${fp(CFG.budget)}</b>. ${Math.abs(M.fac-1)<1e-9?'This matches, so the guide applies as it is.':M.fac<1?`Over budget, so every tier is scaled down by ${f2(M.fac)}.`:`Under budget, so every tier is scaled up by ${f2(M.fac)} to use it.`}</p>
   <div class="scroll"><table><thead><tr><th>Tier</th><th>Score</th><th class="num">People</th><th class="num">Merit guide</th><th class="num">Merit after budget</th></tr></thead><tbody>${T.map((t,i)=>`<tr><td>Tier ${t.k}, ${esc(t.lb)}</td><td>${t.min} to ${i?`below ${T[i-1].min}`:'100'}</td><td class="num">${M.cnt(t)}</td><td class="num">${fp(t.m)}</td><td class="num"><b>${fp(M.adj(t))}</b></td></tr>`).join('')}</tbody></table></div>
   <p class="hint">Prototype: weighted by headcount. In production the budget is checked against each person's salary. Scores under ${T.at(-1).min} get no tier and no merit.</p>`}
-function band9(e){const s=score(e);if(!s||s.f==null)return null;const i=tiersDesc().indexOf(tierOf(s.f));return i===0||i===1?2:i===2?1:0}
 const BOX=[['Risk','Average performer','Solid professional'],['Inconsistent player','Core player','High performer'],['Potential gem','High potential','Star']];
 const HINT=[['Agree a PIP or a role change','Coach on clear, short targets','Recognise expertise, keep engaged'],['Find the blocker, coach closely','Develop in the current role','Stretch work, widen scope'],['Check fit, short focused IDP','IDP toward the next role','Succession slate and retention plan']];
-const place=e=>{const b=band9(e);return b==null?'':BOX[e.pot-1][b]};
 
 /* ---------- PIP, IDP, survey data ---------- */
 const pips=[
@@ -489,7 +490,7 @@ const HC=surveys[0].res.inv;
 const plans=[{id:'ap1',drv:'Growth',dept:'General Affairs',t:'Publish a career path for every GA role',owner:'Hendra Wijaya',due:'2027-02-28'},{id:'ap2',drv:'Workload',dept:'Tech - Offensive Security',t:'Two report-writing days after every engagement',owner:'Bima Santoso',due:'2027-01-31'}];
 const ST=[['KPI setting','2026-01-05','2026-01-30'],['Mid-year check-in','2026-07-01','2026-07-31'],['Self assessment','2026-11-10','2026-11-21'],['Manager assessment and approval','2026-11-24','2026-12-12'],['Calibration','2026-12-15','2026-12-19'],['Sharing and sign-off','2027-01-05','2027-01-16']];
 const EMPTY={performance:['No performance cycle running','Start the yearly cycle to cascade KPIs and collect assessments.'],'nine-box':['No one placed yet','People appear on the grid once their final score is in.'],pip:['No improvement plans','Plans you start show up here with their objectives and check-ins.'],idp:['No development plans yet','Create an IDP here or from someone\'s 9-box card.'],engagement:['No survey results yet','Results appear once a survey closes with at least 5 responses in a group.']};
-const S={route:'performance',dTab:'dover',dSel:null,nview:'admin',nMeTab:'over',tSel:null,dview:'admin',dMeTab:'over',dGive:null,dshared:false,dcal:{},dlocked:false,sync:null,viewAs:'admin',kpiSel:null,pv:'live',track:'N',perfTab:'over',dept:'All',q:'',locked:false,cal:{},card:'e5',sel9:null,pipFilter:'Active',pipSel:'p1',idpSel:'i1',engTab:'results',drv:null,fn:null,ret:null,n:100};
+const S={route:'performance',v9:'admin',t9:'grid',p9Sel:null,dTab:'dover',dSel:null,nview:'admin',nMeTab:'over',tSel:null,dview:'admin',dMeTab:'over',dGive:null,dshared:false,dcal:{},dlocked:false,sync:null,viewAs:'admin',kpiSel:null,pv:'live',track:'N',perfTab:'over',dept:'All',q:'',locked:false,cal:{},card:'e5',sel9:null,pipFilter:'Active',pipSel:'p1',idpSel:'i1',engTab:'results',drv:null,fn:null,ret:null,n:100};
 const uid=p=>p+(++S.n);
 const main=document.getElementById('main'),dlg=document.getElementById('dlg'),toastEl=document.getElementById('toast');
 let tt;
@@ -1037,25 +1038,111 @@ function openKpi(pre){
     toast('KPI added. Check the weights still add up to 100%.')})}
 
 /* ---------- 9-box ---------- */
-const chip=e=>`<button class="chip" draggable="true" data-act="sel9" data-id="${e.id}" aria-pressed="${S.sel9===e.id}" aria-label="${esc(e.n)}"><span class="av" aria-hidden="true">${ini(e.n)}</span><span aria-hidden="true">${esc(e.n.split(' ')[0])}</span></button>`;
+const POTQ=[
+{id:'la',n:'Learning agility',d:['Needs the same help again in new situations','Learns new areas with time and guidance','Picks up new areas fast and applies them alone','Seeks out unfamiliar work and turns it into results quickly']},
+{id:'dr',n:'Drive and aspiration',d:['Prefers to stay in the current scope','Open to more when asked','Asks for bigger scope and follows through','Clear ambition for the next role, acts on it without prompting']},
+{id:'nl',n:'Ability at the next level',d:['Not yet effective at the current level','Would need a lot of support one level up','Already does parts of the next role well','Already works at the next level most of the time']},
+{id:'in',n:'Influence and leading others',d:['Works mainly alone','Helps others when asked','People come to them; leads small pieces of work','Leads people or peers beyond their own role']},
+{id:'ad',n:'Adaptability',d:['Struggles when priorities change','Copes with change, needs time','Stays effective through change','Steadies others through change and ambiguity']}];
+const POTL=['Low','Medium','High'],potLv=a=>a>=3.2?3:a>=2.4?2:1;
+const P9ST={n:'Not started',d:'Draft',m:'With head',h:'Waiting for HR calibration',c:'Calibrated'};
+const PY={e5:82,e6:58,e7:71,e9:76,e10:74,e11:80,e12:69,e13:62,e1:84,e2:70,e3:85,e4:61,e14:88,e16:75,e17:72,e18:83,e19:66};
+const PYM={file:'performance-2025-final.csv',at:'2 Dec, 10:14',msg:null,un:[{n:'Teguh F.',s:64,id:''},{n:'Bagus P.',s:79,id:''}]};
+{const A={3:[4,3,4,3,3],2:[3,3,2,3,3],1:[2,2,2,1,2]},ST={c:'e1 e3 e4 e9 e10 e14 e18 e19',h:'e2 e12 e16 e11 e20 e17 e8',m:'e5 e6',d:'e15'};
+ emps.forEach(e=>{const st=Object.keys(ST).find(k=>ST[k].split(' ').includes(e.id))||'n';e.p9={st,a:st==='n'?{}:Object.fromEntries(POTQ.map((q,i)=>[q.id,A[e.pot][i]])),note:st==='n'?'':'Sample note from the manager.',hn:'',ov:null,why:''};if(st==='n')e.pot=null});}
+const potAvg=e=>{const v=POTQ.map(q=>e.p9.a[q.id]).filter(Boolean);return v.length===POTQ.length?avg(v):null};
+const syncPot=e=>{const a=potAvg(e);e.pot=e.p9.ov||(a==null?null:potLv(a))};
+const headOf=e=>MGR[e.d],selfHead=e=>e.m===headOf(e);
+function perf2(e){const s=score(e);if(!s||s.f==null)return null;const p=PY[e.id];return{cur:s.f,prev:p??null,f:p==null?s.f:(s.f+p)/2}}
+function band9(e){const p=perf2(e);if(!p)return null;const i=tiersDesc().indexOf(tierOf(p.f));return i===0||i===1?2:i===2?1:0}
+const place=e=>{const b=band9(e);return b==null||!e.pot?'':BOX[e.pot-1][b]};
+const v9of=()=>{const v=S.v9;if(v==='admin')return{k:'admin'};if(v.startsWith('h:')){const d=v.slice(2);return{k:'head',d,n:MGR[d]}}return{k:'mgr',n:v}};
+function scope9(v){return emps.filter(e=>v.k==='admin'?inDept(e):v.k==='head'?e.d===v.d:e.m===v.n)}
+const canWrite=(v,e)=>v.k!=='admin'&&v.n===e.m&&['n','d'].includes(e.p9.st);
+const canReview=(v,e)=>v.k==='head'&&v.n===headOf(e)&&!selfHead(e)&&e.p9.st==='m';
+const canCal=(v,e)=>v.k==='admin'&&e.p9.st==='h';
+const todo9=(v,e)=>canWrite(v,e)||canReview(v,e)||canCal(v,e);
+const chip=e=>{const v=v9of(),pr=e.p9.st!=='c';return `<button class="chip${pr?' prov':''}" ${v.k==='admin'?'draggable="true"':''} data-act="sel9" data-id="${e.id}" aria-pressed="${S.sel9===e.id}" aria-label="${esc(e.n)}${pr?', potential not calibrated yet':''}"><span class="av" aria-hidden="true">${ini(e.n)}</span><span aria-hidden="true">${esc(e.n.split(' ')[0])}</span></button>`};
+function sel9opts(){
+  const M=[...new Set(emps.map(e=>e.m))].filter(n=>!Object.values(MGR).includes(n)),o=(v,l)=>`<option value="${esc(v)}" ${S.v9===v?'selected':''}>${esc(l)}</option>`;
+  return `<div class="fld"><label for="v9">View as</label><select id="v9" class="vsel" data-ch="v9">${o('admin','HR admin')}<optgroup label="Department heads">${DEPTS.map(d=>o('h:'+d,`Head: ${MGR[d]}, ${shortD(d)}`)).join('')}</optgroup><optgroup label="Managers">${M.map(n=>{const e=emps.find(x=>x.n===n);return o(n,`Manager: ${n}${e?', '+shortD(e.d):''}`)}).join('')}</optgroup></select></div>`}
 function v9(){
-  const L=emps.filter(inDept),R=L.filter(e=>band9(e)!=null),U=L.filter(e=>band9(e)==null),T=tiersDesc();
-  let c='';
-  for(let p=2;p>=0;p--){c+=`<div class="rh">${['Low','Medium','High'][p]}</div>`;for(let b=0;b<3;b++){const ps=R.filter(e=>e.pot-1===p&&band9(e)===b);c+=`<div class="cell" data-pot="${p+1}" data-band="${b}"><div class="ch"><b>${BOX[p][b]}</b><span>${ps.length}</span></div><p class="hint">${HINT[p][b]}</p><div class="chips">${ps.map(chip).join('')}</div></div>`}}
+  const v=v9of(),L=scope9(v),n=L.filter(e=>todo9(v,e)).length;
+  if(v.k==='admin'&&S.t9==='mine')S.t9='grid';if(v.k!=='admin'&&S.t9==='py')S.t9='grid';
+  const T=[['grid','Grid'],['pot',`Potential reviews${n?` (${n} to do)`:''}`],['out','Talent actions'],...(v.k==='admin'?[['py',"Last year's results"]]:[])];
+  const sub=v.k==='admin'?'Once a year, after performance calibration is locked. Managers propose potential, heads review it, HR calibrates it in the talent review.':v.k==='head'?`${v.d}: you review the potential your managers propose and propose it yourself for people who report to you.`:'You propose the potential of the people who report to you. Your department head reviews it, then HR calibrates it.';
+  return head('Career development: 9-box',sub+' Employees don\'t see their placement.',`<div class="fbar" style="margin:0">${sel9opts()}${v.k==='admin'?deptSel():''}</div>`)+wrap(tabs('t9',T)+({grid:g9,pot:pot9,out:out9,py:py9}[S.t9]||g9)(v,L))}
+function g9(v,L){
+  const R=L.filter(e=>band9(e)!=null&&e.pot),U=L.filter(e=>!R.includes(e)),T=tiersDesc();let c='';
+  for(let p=2;p>=0;p--){c+=`<div class="rh">${POTL[p]}</div>`;for(let b=0;b<3;b++){const ps=R.filter(e=>e.pot-1===p&&band9(e)===b);c+=`<div class="cell" data-pot="${p+1}" data-band="${b}"><div class="ch"><b>${BOX[p][b]}</b><span>${ps.length}</span></div><p class="hint">${HINT[p][b]}</p><div class="chips">${ps.map(chip).join('')}</div></div>`}}
   c+=`<div></div>${[`Low (tier ${T.slice(3).map(t=>t.k).join(', ')}, or none)`,`Moderate (tier ${T[2].k})`,`High (tier ${T[0].k}, ${T[1].k})`].map(x=>`<div class="chd">${x}</div>`).join('')}`;
-  return head('Career development: 9-box','Performance comes from the 2026 final score tier. Potential, flight risk and readiness are set here by managers and HRBPs.',`<div class="fbar" style="margin:0">${deptSel()}</div>`)+wrap(`<div class="split"><section aria-label="9-box grid"><div class="nb"><div class="ylab">Potential</div><div class="grid9">${c}</div></div><p class="xlab">Performance, final score tier</p>
-  ${U.length?`<div class="tray"><b>Not placed yet</b> <span class="mute">Waiting for the manager review or assessment, or for 360 and CSAT data.</span><div class="chips">${U.map(chip).join('')}</div></div>`:''}
-</section><aside class="panel" aria-label="Person details">${d9()}</aside></div>`)}
-function d9(){
-  const e=emp(S.sel9);
-  if(!e)return `<div class="empty-in"><b>Select a person</b>Pick someone on the grid to see their placement, set potential, and open their IDP or PIP. On a laptop you can also drag people up or down to change potential.</div>`;
-  const s=score(e),t=s?tierOf(s.f):null,b=band9(e),idp=idps.find(i=>i.eid===e.id),pip=pips.find(p=>p.eid===e.id&&p.status==='Active');
+  const pv=R.filter(e=>e.p9.st!=='c').length;
+  return `<div class="split"><section aria-label="9-box grid"><p class="sub" style="margin-top:0">${pv?`${pv} of ${R.length} placements are provisional (dashed outline): potential isn't calibrated yet.`:'Every placement is calibrated.'}${v.k==='admin'?' Drag a person up or down to change their potential in calibration.':''}</p><div class="nb"><div class="ylab">Potential</div><div class="grid9">${c}</div></div><p class="xlab">Performance, two-year average score tier</p>
+  ${U.length?`<div class="tray"><b>Not placed yet</b> <span class="mute">Waiting for a potential assessment or a 2026 score.</span><div class="chips">${U.map(e=>chip(e)).join('')}</div></div>`:''}
+  </section><aside class="panel" aria-label="Person details">${d9(v)}</aside></div>`}
+function d9(v){
+  const e=emp(S.sel9);if(!e||!scope9(v).includes(e))return `<div class="empty-in"><b>Select a person</b>Pick someone on the grid to see how they were placed, their potential review and what follows from it.</div>`;
+  const p=perf2(e),t=p?tierOf(p.f):null,b=band9(e),idp=idps.find(i=>i.eid===e.id),pip=pips.find(x=>x.eid===e.id&&x.status==='Active'),pa=potAvg(e);
   return `<h2>${esc(e.n)}</h2><p class="sub">${esc(e.r)}, ${e.d}. Manager: ${esc(e.m)}.</p>
-  <dl class="kv"><dt>Performance</dt><dd>${t?`${f1(s.f)}, ${tn(t).toLowerCase()}`:'No final score yet'}</dd>${b!=null?`<dt>Placement</dt><dd><b>${BOX[e.pot-1][b]}</b><br><span class="mute">${HINT[e.pot-1][b]}</span></dd>`:''}${idp?`<dt>IDP</dt><dd>${esc(idp.target)}, ${idp.status.toLowerCase()}</dd>`:''}</dl>
-  <div class="fld"><label for="pot">Potential</label><select id="pot" data-ch="pot">${opts([[1,'Low'],[2,'Medium'],[3,'High']],e.pot)}</select></div>
+  <dl class="kv"><dt>2026 score</dt><dd>${p?f1(p.cur):'Not final yet'}</dd><dt>2025 score</dt><dd>${p&&p.prev!=null?f1(p.prev):PY[e.id]!=null?f1(PY[e.id]):'<span class="mute">None (joined in 2026 or not matched)</span>'}</dd>
+  <dt>Performance</dt><dd>${p?`${f1(p.f)}${p.prev!=null?' (two-year average)':' (2026 only)'}, ${tn(t).toLowerCase()}`:'Not placed'}</dd>
+  <dt>Potential</dt><dd>${e.pot?`<b>${POTL[e.pot-1]}</b>${pa!=null?`, ${f2(pa)} of 4`:''}${e.p9.ov?' (set in calibration)':''}`:'Not assessed'}<br><span class="mute">${P9ST[e.p9.st]}</span></dd>
+  ${b!=null&&e.pot?`<dt>Placement</dt><dd><b>${BOX[e.pot-1][b]}</b><br><span class="mute">${HINT[e.pot-1][b]}</span></dd>`:''}${idp?`<dt>IDP</dt><dd>${esc(idp.target)}, ${idp.status.toLowerCase()}</dd>`:''}</dl>
   <div class="fld"><label for="risk">Flight risk</label><select id="risk" data-ch="risk">${opts(['Low','Medium','High'],e.risk)}</select></div>
   <div class="fld"><label for="ready">Ready for next role</label><select id="ready" data-ch="ready">${opts(['Ready now','1-2 years','3+ years','Not assessed'],e.ready)}</select></div>
-  <div class="btns">${e.tr==='N'?`<button class="btn" data-act="card" data-id="${e.id}">Scorecard</button>`:`<button class="btn" data-act="dgo" data-id="${e.id}">Scorecard</button>`}<button class="btn pri" data-act="goidp" data-id="${e.id}">${idp?'Open IDP':'Create IDP'}</button>${pip?`<button class="btn" data-act="gopip" data-id="${pip.id}">View active PIP</button>`:b===0?`<button class="btn" data-act="newpip" data-id="${e.id}">Start PIP</button>`:''}</div>`}
+  <div class="btns"><button class="btn${todo9(v,e)?' pri':''}" data-act="p9open" data-id="${e.id}">${canWrite(v,e)?'Assess potential':canReview(v,e)?'Review potential':canCal(v,e)?'Calibrate potential':'Potential review'}</button>${e.tr==='N'?`<button class="btn" data-act="card" data-id="${e.id}">Scorecard</button>`:`<button class="btn" data-act="dgo" data-id="${e.id}">Scorecard</button>`}<button class="btn" data-act="goidp" data-id="${e.id}">${idp?'Open IDP':'Create IDP'}</button>${pip?`<button class="btn" data-act="gopip" data-id="${pip.id}">View active PIP</button>`:b===0&&e.pot===1?`<button class="btn" data-act="newpip" data-id="${e.id}">Start PIP</button>`:''}</div>`}
+function pot9(v,L){
+  const e=S.p9Sel&&emp(S.p9Sel);if(e&&L.includes(e))return potPage(v,e);
+  const n=L.filter(e=>todo9(v,e)).length;
+  return `<h2 class="find">${n?`${n} potential review${n===1?'':'s'} waiting for you.`:'Nothing waiting for you.'}</h2>
+  <p class="sub">Potential is scored on five criteria, 1 to 4 each. An average of 3.2 or more is High, 2.4 to below 3.2 is Medium, below 2.4 is Low. The line manager proposes, the department head reviews (skipped when the head is the line manager), HR calibrates.</p>
+  <div class="scroll"><table class="stack"><thead><tr><th>Person</th><th>Proposed by</th><th>Status</th><th class="num">Average</th><th>Potential</th><th></th></tr></thead><tbody>${L.map(e=>{const a=potAvg(e),w=todo9(v,e);return `<tr><td><div class="nm"><b>${esc(e.n)}</b><span class="mute">${esc(e.r)}, ${shortD(e.d)}</span></div></td><td>${esc(e.m)}${v.n===e.m?' <span class="mute">(you)</span>':''}</td><td>${w?`<span class="warn-t">${canWrite(v,e)?(e.p9.st==='n'?'Not started':'Draft'):'Waiting for you'}</span>`:P9ST[e.p9.st]}</td><td class="num">${a==null?'<span class="mute">None</span>':f2(a)}</td><td>${e.pot?POTL[e.pot-1]+(e.p9.ov?' (calibrated)':''):'<span class="mute">Pending</span>'}</td><td><button class="btn${w?' pri':''}" data-act="p9open" data-id="${e.id}">${canWrite(v,e)?'Assess':canReview(v,e)?'Review':canCal(v,e)?'Calibrate':'Open'}<span class="vh"> ${esc(e.n)}</span></button></td></tr>`}).join('')}</tbody></table></div>`}
+function potPage(v,e){
+  const ed=canWrite(v,e),a=potAvg(e),k=['n','d'].includes(e.p9.st)?0:e.p9.st==='m'?1:e.p9.st==='h'?2:3,F=['Manager proposes','Head reviews','HR calibrates','Done'];
+  return `<button class="btn ghost back" data-act="p9back">Back</button>
+  <div class="pdh"><div><h2>Potential: ${esc(e.n)}</h2><p class="sub">${esc(e.r)}, ${e.d}. Proposed by ${esc(e.m)}${selfHead(e)?' (department head, so no separate head review)':`, reviewed by ${esc(headOf(e))}`}, calibrated by HR.</p></div></div>
+  <ol class="flow" aria-label="Potential review status">${F.map((f,j)=>`<li class="${j<k?'done':j===k?'cur':''}" ${j===k?'aria-current="step"':''}>${f}${j===1&&selfHead(e)?' (skipped)':''}</li>`).join('')}</ol>
+  ${POTQ.map(q=>`<fieldset class="comp"><legend>${esc(q.n)}</legend><div class="rcards">${q.d.map((d,j)=>`<div class="rcard"><input type="radio" id="pq-${e.id}-${q.id}-${j+1}" name="pq-${q.id}" data-pq="${e.id}:${q.id}" value="${j+1}" ${e.p9.a[q.id]===j+1?'checked':''} ${ed?'':'disabled'}><label for="pq-${e.id}-${q.id}-${j+1}"><b>${j+1}</b><span>${esc(d)}</span></label></div>`).join('')}</div></fieldset>`).join('')}
+  <p class="lbl" style="margin-top:16px">Result</p><p class="find" style="font-size:20px">${a==null?`${POTQ.filter(q=>e.p9.a[q.id]).length} of ${POTQ.length} criteria rated.`:`Average ${f2(a)}: ${POTL[potLv(a)-1]} potential.`}${e.p9.ov?` Calibrated to ${POTL[e.p9.ov-1]}: ${esc(e.p9.why)}`:''}</p>
+  <div class="fld"><label for="p9note">Manager's evidence</label><textarea id="p9note" rows="3" data-ch="p9note" data-id="${e.id}" ${ed?'':'disabled'} placeholder="Examples that back the ratings">${esc(e.p9.note)}</textarea></div>
+  ${e.p9.hn?`<p><b>${esc(headOf(e))}:</b> ${esc(e.p9.hn)}</p>`:''}
+  <div class="btns">${ed?`<button class="btn pri" data-act="p9sub" data-id="${e.id}">${selfHead(e)?'Submit to HR':`Submit to ${esc(headOf(e))}`}</button>`:''}
+  ${canReview(v,e)?`<button class="btn pri" data-act="p9agree" data-id="${e.id}">Agree and send to HR</button><button class="btn" data-act="p9ret" data-id="${e.id}">Send back to ${esc(e.m)}</button>`:''}
+  ${canCal(v,e)?`<button class="btn pri" data-act="p9cal" data-id="${e.id}">Calibrate</button>`:''}</div>`}
+function out9(v,L){
+  const P=L.filter(e=>band9(e)!=null&&e.pot),pl=e=>BOX[e.pot-1][band9(e)],hasIdp=e=>idps.some(i=>i.eid===e.id),act=e=>pips.find(x=>x.eid===e.id&&x.status==='Active');
+  const nm=e=>`<div class="nm"><b>${esc(e.n)}</b><span class="mute">${esc(e.r)}, ${shortD(e.d)}${e.p9.st!=='c'?', provisional':''}</span></div>`;
+  const ord={'Ready now':0,'1-2 years':1,'3+ years':2,'Not assessed':3};
+  const S1=P.filter(e=>e.pot===3&&band9(e)>=1).sort((a,b)=>ord[a.ready]-ord[b.ready]);
+  const S2=P.filter(e=>(e.pot===3||band9(e)===2)&&e.ready==='Ready now');
+  const S3=P.filter(e=>(e.pot===3||band9(e)===2)&&e.risk!=='Low').sort((a,b)=>(a.risk==='High'?0:1)-(b.risk==='High'?0:1));
+  const S4=P.filter(e=>e.pot===1&&band9(e)===0);
+  const S5=P.filter(e=>e.pot===3&&!hasIdp(e));
+  const sec=(id,t,why,L,cols,row)=>`<section aria-labelledby="o-${id}" class="osec"><h3 id="o-${id}">${t} <span class="mute">${L.length}</span></h3><p class="sub">${why}</p>${L.length?`<div class="scroll"><table class="stack"><thead><tr><th>Person</th>${cols.map(c=>`<th>${c}</th>`).join('')}<th></th></tr></thead><tbody>${L.map(e=>`<tr><td>${nm(e)}</td>${row(e)}</tr>`).join('')}</tbody></table></div>`:'<p class="mute">No one right now.</p>'}</section>`;
+  return `<p class="sub" style="margin-top:0">Built from the 9-box. Provisional means potential isn't calibrated yet, so treat it as a draft until the talent review.</p>
+  ${sec('suc','Succession slate','Star, High potential and High performer with high potential. Feeds succession planning for key roles.',S1,['Placement','Ready for next role'],e=>`<td>${pl(e)}</td><td>${e.ready}</td><td><button class="btn" data-act="goidp" data-id="${e.id}">${hasIdp(e)?'Open IDP':'Create IDP'}<span class="vh"> for ${esc(e.n)}</span></button></td>`)}
+  ${sec('pro','Promotion candidates','High performance or high potential, and ready now. Goes to the promotion round with the two-year score.',S2,['Placement','Two-year score'],e=>`<td>${pl(e)}</td><td>${f1(perf2(e).f)}</td><td><button class="btn" data-act="sel9" data-id="${e.id}">Details<span class="vh"> for ${esc(e.n)}</span></button></td>`)}
+  ${sec('ret','Retention watch','High performance or high potential with a medium or high flight risk. Agree a retention plan with the manager.',S3,['Placement','Flight risk'],e=>`<td>${pl(e)}</td><td>${e.risk==='High'?'<span class="warn-t">High</span>':e.risk}</td><td><button class="btn" data-act="sel9" data-id="${e.id}">Details<span class="vh"> for ${esc(e.n)}</span></button></td>`)}
+  ${sec('pip','Suggested PIP','Risk box: low performance and low potential.',S4,['Two-year score','PIP'],e=>{const p=act(e);return `<td>${f1(perf2(e).f)}</td><td>${p?'Active':'<span class="warn-t">None</span>'}</td><td>${p?`<button class="btn" data-act="gopip" data-id="${p.id}">View PIP<span class="vh"> for ${esc(e.n)}</span></button>`:`<button class="btn pri" data-act="newpip" data-id="${e.id}">Start PIP<span class="vh"> for ${esc(e.n)}</span></button>`}</td>`})}
+  ${sec('idp','IDP required','Everyone with high potential needs an IDP toward their next role.',S5,['Placement','Ready for next role'],e=>`<td>${pl(e)}</td><td>${e.ready}</td><td><button class="btn pri" data-act="goidp" data-id="${e.id}">Create IDP<span class="vh"> for ${esc(e.n)}</span></button></td>`)}`}
+function py9(v){
+  const L=emps,miss=L.filter(e=>PY[e.id]==null),free=miss.map(e=>[e.id,e.n]);
+  return `<p class="sub" style="margin-top:0">The 9-box uses a two-year average: 2025 and 2026 final scores, equally weighted. Upload last year's final scores, then match anyone the file couldn't match. People with no 2025 score use 2026 only.</p>
+  ${figs([[`${L.length-miss.length} of ${L.length}`,'People with a 2025 score'],[String(PYM.un.length),'Rows to match by hand'],[String(miss.length),'People without a 2025 score']])}
+  <dl class="kv"><dt>Current file</dt><dd>${esc(PYM.file)}${PYM.at?`, ${esc(PYM.at)}`:''}</dd><dt>Columns</dt><dd><code>employee_id</code> or <code>employee</code>, and <code>score</code> (0 to 100). Matched by ID first, then by exact name.</dd></dl>
+  <div class="fld"><label for="imp-py">Upload 2025 results CSV</label><input type="file" id="imp-py" accept=".csv,text/csv" data-py="1"></div>${PYM.msg?`<p class="${PYM.msg.ok?'okmsg':'ferr'}" role="status">${esc(PYM.msg.t)}</p>`:''}
+  ${PYM.un.length?`<h3>Not matched</h3><div class="scroll"><table class="stack"><thead><tr><th>Name in the file</th><th class="num">2025 score</th><th>Match to</th><th></th></tr></thead><tbody>${PYM.un.map((u,i)=>`<tr><td>${esc(u.n)}</td><td class="num">${f1(u.s)}</td><td><label class="vh" for="pym-${i}">Match ${esc(u.n)} to</label><select id="pym-${i}" data-pym="${i}">${opts([['','Choose a person'],...free,['x','Not an employee, ignore']],u.id)}</select></td><td><button class="btn" data-act="pymatch" data-id="${i}">Match<span class="vh"> ${esc(u.n)}</span></button></td></tr>`).join('')}</tbody></table></div>`:''}
+  <h3>2025 and 2026 scores</h3><div class="scroll"><table class="stack"><thead><tr><th>Person</th><th class="num">2025</th><th class="num">2026</th><th class="num">Two-year average</th></tr></thead><tbody>${L.map(e=>{const p=perf2(e);return `<tr><td><div class="nm"><b>${esc(e.n)}</b><span class="mute">${shortD(e.d)}</span></div></td><td class="num">${PY[e.id]==null?'<span class="mute">None</span>':f1(PY[e.id])}</td><td class="num">${p?f1(p.cur):'<span class="mute">Pending</span>'}</td><td class="num">${p?f1(p.f):'<span class="mute">Pending</span>'}</td></tr>`}).join('')}</tbody></table></div>`}
+function importPY(file,text){
+  const rows=parseCSV(text),fail=t=>{PYM.msg={ok:false,t};render('imp-py')};
+  if(rows.length<2)return fail(`${file} has no data rows.`);
+  const hd=rows[0],iI=colIx(hd,['employee_id','employee id','id','nik']),iN=colIx(hd,['employee','employee name','name']),iS=colIx(hd,['score','final score','final']);
+  if(iS<0)return fail('Missing score column.');if(iI<0&&iN<0)return fail('No employee_id or employee column.');
+  let ok=0,bad=0;const un=[];
+  rows.slice(1).forEach(r=>{const id=iI<0?'':(r[iI]||'').trim(),n=iN<0?'':(r[iN]||'').trim(),s=parseFloat(r[iS]);if(!(s>=0&&s<=100)){bad++;return}
+    const e=emp(id)||emps.find(x=>x.n.toLowerCase()===n.toLowerCase());if(e){PY[e.id]=s;ok++}else un.push({n:n||id,s,id:''})});
+  PYM.file=file;PYM.at=new Date().toLocaleString('en-GB',{day:'numeric',month:'short',hour:'2-digit',minute:'2-digit'});PYM.un=un;
+  PYM.msg={ok:true,t:`Matched ${ok} row${ok===1?'':'s'}.${un.length?` ${un.length} need matching by hand.`:''}${bad?` Skipped ${bad} without a score from 0 to 100.`:''}`};render('imp-py')}
 
 /* ---------- PIP ---------- */
 function vPip(){
@@ -1181,7 +1268,7 @@ const pendOf=e=>e.tr==='N'&&(e.st.self!=='s'||e.st.mgr!=='s');
 document.addEventListener('click',ev=>{
   const b=ev.target.closest('[data-act]');if(!b||b.disabled)return;const id=b.dataset.id,a=b.dataset.act;
   if(a==='close'){dlg.close();return}
-  if(a==='tab'){S[b.dataset.k]=b.dataset.v;if(b.dataset.k==='track'){S.dept='All';S.q='';S.dshared=false}if(b.dataset.k==='nMeTab'||b.dataset.k==='dMeTab')S.tSel=null;render()}
+  if(a==='tab'){S[b.dataset.k]=b.dataset.v;if(b.dataset.k==='track'){S.dept='All';S.q='';S.dshared=false}if(b.dataset.k==='nMeTab'||b.dataset.k==='dMeTab')S.tSel=null;if(b.dataset.k==='t9')S.p9Sel=null;render()}
   else if(a==='card'){S.card=id;S.track='N';S.perfTab='card';if(S.route!=='performance')location.hash='performance';else{render();main.querySelector('h2')?.scrollIntoView()}}
   else if(a==='remind'){emp(id).reminded=true;toast(`Reminder sent to ${emp(id).n}.`);render()}
   else if(a==='remindall'){let k=0;emps.forEach(e=>{if(!e.reminded&&pendOf(e)){e.reminded=true;k++}});toast(`Reminders sent to ${k} people.`);render()}
@@ -1199,6 +1286,13 @@ document.addEventListener('click',ev=>{
   else if(a==='dack'){emp(id).ack=new Date(TD).toLocaleDateString('en-GB',{day:'numeric',month:'short',year:'numeric'});toast('Result acknowledged.');render()}
   else if(a==='tsel'){S.tSel=id;render();const h=main.querySelector('.pdh h2');if(h){h.setAttribute('tabindex','-1');h.focus()}}
   else if(a==='tback'){const was=S.tSel;S.tSel=null;render();main.querySelector(`[data-act=tsel][data-id="${was}"]`)?.focus()}
+  else if(a==='p9open'){S.t9='pot';S.p9Sel=id;render();main.querySelector('h2')?.focus?.()}
+  else if(a==='p9back'){S.p9Sel=null;render()}
+  else if(a==='p9sub'){const e=emp(id);if(POTQ.some(q=>!e.p9.a[q.id])){toast('Rate all five criteria before submitting.');return}if(!e.p9.note.trim()){toast('Add the evidence behind your ratings.');return}e.p9.st=selfHead(e)?'h':'m';e.p9.hn='';syncPot(e);toast(`Potential for ${e.n} submitted to ${selfHead(e)?'HR':headOf(e)}.`);render()}
+  else if(a==='p9agree'){const e=emp(id);e.p9.st='h';toast(`You agreed. ${e.n}'s potential goes to HR calibration.`);render()}
+  else if(a==='p9ret'){const e=emp(id);openDlg(`<h2>Send back to ${esc(e.m)}</h2><div class="fld"><label for="p9r">What should change?</label><textarea id="p9r" name="r" rows="3"></textarea></div>`,[['ret','Send back']],f=>{const r=(f.get('r')||'').trim();if(!r)return 'Say what should change.';e.p9.st='d';e.p9.hn=r;toast(`Sent back to ${e.m}.`)})}
+  else if(a==='p9cal'){const e=emp(id),pa=potAvg(e),def=pa==null?2:potLv(pa);openDlg(`<h2>Calibrate ${esc(e.n)}</h2><p>Proposed: ${POTL[def-1]} (average ${pa==null?'none':f2(pa)}). Keep it, or change it with a reason from the talent review.</p><div class="fld"><label for="p9c">Calibrated potential</label><select id="p9c" name="p">${opts([[1,'Low'],[2,'Medium'],[3,'High']],def)}</select></div><div class="fld"><label for="p9w">Reason, if you change it</label><input type="text" id="p9w" name="w"></div>`,[['cal','Confirm']],f=>{const v=+f.get('p'),w=(f.get('w')||'').trim();if(v!==def&&!w)return 'Give a reason for changing the proposed potential.';e.p9.ov=v!==def?v:null;e.p9.why=w;e.p9.st='c';syncPot(e);toast(`${e.n}: potential calibrated as ${POTL[v-1]}.`)})}
+  else if(a==='pymatch'){const u=PYM.un[+id];if(!u.id){toast('Choose who this row belongs to.');return}if(u.id!=='x'){PY[u.id]=u.s;toast(`${emp(u.id).n}: 2025 score ${f1(u.s)} matched.`)}else toast('Row ignored.');PYM.un.splice(+id,1);render()}
   else if(a==='hsign'){SIGN[b.dataset.v]=new Date(TD).toLocaleDateString('en-GB',{day:'numeric',month:'short',year:'numeric'});toast('Final results approved. They go to sharing and the merit cycle.');render()}
   else if(a==='dlcsv')csvOut(b.dataset.v)
   else if(a==='drem'){const e=emp(id),n=pool(e).sel.filter(([o])=>{const r=rsp(e,o);return !r||r.st!=='s'});n.forEach(([o])=>{if(!RS[e.id+'|'+o])RS[e.id+'|'+o]={st:'p'}});toast(`Reminder sent to ${n.length} reviewer${n.length===1?'':'s'} for ${e.n}.`);render()}
@@ -1215,7 +1309,7 @@ document.addEventListener('click',ev=>{
     if(!S.locked){const miss=nd().filter(e=>S.cal[e.id]&&!S.cal[e.id].r.trim());if(miss.length){document.getElementById('calerr').textContent=`Add a reason for: ${miss.map(e=>e.n).join(', ')}.`;return}}
     S.locked=!S.locked;toast(S.locked?'Calibration locked. Tiers are final.':'Calibration unlocked.');render()}
   else if(a==='delcomp'){const i=comps.findIndex(c=>c.id===id);const n=comps[i].n;comps.splice(i,1);toast(`${n} removed. Scores recalculated.`);render()}
-  else if(a==='sel9'){S.sel9=S.sel9===id?null:id;render();const c=main.querySelector(`.chip[data-id="${id}"]`);if(c)c.focus()}
+  else if(a==='sel9'){if(S.t9!=='grid'){S.t9='grid';S.sel9=id}else S.sel9=S.sel9===id?null:id;render();const c=main.querySelector(`.chip[data-id="${id}"]`);if(c)c.focus()}
   else if(a==='goidp'){const i=idps.find(x=>x.eid===id);if(i){S.idpSel=i.id;location.hash='idp'}else openIdp(id)}
   else if(a==='gopip'){S.pipSel=id;S.pipFilter='Active';location.hash='pip'}
   else if(a==='newpip')openPip(id);
@@ -1242,7 +1336,12 @@ document.addEventListener('change',ev=>{
   else if(d.ch==='dshared'){S.dshared=t.checked;render('dshared')}
   else if(d.ch==='viewas'){S.viewAs=t.value;S.kpiSel=null;render('viewas')}
   else if(d.ch==='card'){S.card=t.value;render('cardp')}
-  else if(['pot','risk','ready'].includes(d.ch)){const e=emp(S.sel9);e[d.ch]=d.ch==='pot'?+t.value:t.value;render(t.id)}
+  else if(d.ch==='v9'){S.v9=t.value;S.sel9=null;S.p9Sel=null;render('v9')}
+  else if(d.ch==='p9note'){emp(t.dataset.id).p9.note=t.value}
+  else if(d.pq){const[eid,q]=d.pq.split(':'),e=emp(eid);e.p9.a[q]=+t.value;if(e.p9.st==='n')e.p9.st='d';render(t.id)}
+  else if(d.pym!=null){PYM.un[+d.pym].id=t.value}
+  else if(d.py){const fl=t.files&&t.files[0];if(!fl)return;if(!/\.csv$/i.test(fl.name)){PYM.msg={ok:false,t:'Choose a .csv file.'};render(t.id);return}fl.text().then(x=>importPY(fl.name,x),()=>{PYM.msg={ok:false,t:"Couldn't read that file."};render(t.id)})}
+  else if(['risk','ready'].includes(d.ch)){const e=emp(S.sel9);e[d.ch]=t.value;render(t.id)}
   else if(d.kc){const k=findK(d.kc),v=parseFloat(t.value);if(Number.isNaN(v)){t.value=k.c;toast('Enter a number.');return}k.c=v;render(t.id)}
   else if(d.mc){const[eid,cid]=d.mc.split(':');emp(eid).mc[cid]=+t.value;if(emp(eid).st.mgr==='n')emp(eid).st.mgr='p';render(t.id)}
   else if(d.cc){const e=emp(d.cc),v=Math.max(1,Math.min(4,Math.round(parseFloat(t.value)*4)/4)),ma=mgrAvg(e);if(Number.isNaN(v)){render();return}if(Math.abs(v-ma)<1e-9)delete S.cal[e.id];else S.cal[e.id]={c:v,r:S.cal[e.id]?S.cal[e.id].r:''};render(S.cal[e.id]?'cr-'+e.id:t.id)}
@@ -1300,9 +1399,10 @@ let dragId=null;
 main.addEventListener('dragstart',e=>{const c=e.target.closest('.chip');if(!c)return;dragId=c.dataset.id;e.dataTransfer.setData('text/plain',dragId);e.dataTransfer.effectAllowed='move'});
 main.addEventListener('dragover',e=>{const c=e.target.closest('.cell');if(!c||!dragId)return;e.preventDefault();main.querySelectorAll('.cell.over').forEach(x=>x!==c&&x.classList.remove('over'));c.classList.add('over')});
 main.addEventListener('dragleave',e=>{const c=e.target.closest('.cell');if(c&&!c.contains(e.relatedTarget))c.classList.remove('over')});
-main.addEventListener('drop',e=>{const c=e.target.closest('.cell');if(!c||!dragId)return;e.preventDefault();const p=emp(dragId);dragId=null;if(band9(p)==null){toast(`${p.n} has no final score yet, so they can't be placed.`);render();return}
-  const np=+c.dataset.pot,nb=+c.dataset.band;p.pot=np;S.sel9=p.id;
-  toast(nb!==band9(p)?`Potential set to ${['Low','Medium','High'][np-1]}. Performance comes from the final score tier, so the column stays.`:`${p.n}: potential set to ${['Low','Medium','High'][np-1]}.`);render()});
+main.addEventListener('drop',e=>{const c=e.target.closest('.cell');if(!c||!dragId)return;e.preventDefault();const p=emp(dragId);dragId=null;main.querySelectorAll('.cell.over').forEach(x=>x.classList.remove('over'));
+  if(band9(p)==null){toast(`${p.n} has no 2026 score yet, so they can't be placed.`);return}
+  const np=+c.dataset.pot;if(np===p.pot)return;S.sel9=p.id;
+  openDlg(`<h2>Move ${esc(p.n)} to ${POTL[np-1]} potential?</h2><p>Proposed: ${p.pot?POTL[p.pot-1]:'none'}. This records a calibration decision. Performance comes from the two-year score, so the column stays.</p><div class="fld"><label for="dw">Reason from the talent review</label><input type="text" id="dw" name="w"></div>`,[['mv','Move']],f=>{const w=(f.get('w')||'').trim();if(!w)return 'Give a reason.';p.p9.ov=np;p.p9.why=w;p.p9.st='c';syncPot(p);toast(`${p.n}: potential calibrated as ${POTL[np-1]}.`)})});
 main.addEventListener('dragend',()=>{dragId=null;main.querySelectorAll('.cell.over').forEach(x=>x.classList.remove('over'))});
 window.addEventListener('hashchange',()=>route(true));
 new MutationObserver(()=>{for(const c of document.querySelectorAll('.stack td:not([data-l])')){let i=0,p=c;while(p=p.previousElementSibling)i+=p.colSpan;const h=c.closest('table').tHead;c.dataset.l=h?h.rows[0].cells[i]?.textContent||'':''}}).observe(main,{childList:true,subtree:true});
