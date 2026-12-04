@@ -1,0 +1,311 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Talent and OD in the new HRIS: how the cycle works</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=IBM+Plex+Sans:wght@400;500;600;700&display=swap" rel="stylesheet">
+<style>
+/* Deck for presenting the prototype's flow. Light theme because projectors wash out dark slides.
+   Same type and accent as the prototype so the deck and the live demo read as one product. */
+:root{--bg:#fff;--soft:#f4f5f6;--ink:#111214;--mute:#575c63;--line:#d6d8dc;--line2:#9aa0a8;--acc:#ff4f00;--acc-ink:#b23a00}
+*{box-sizing:border-box}
+html,body{margin:0;height:100%;background:#2a2c30;font-family:"IBM Plex Sans",system-ui,sans-serif;color:var(--ink)}
+.stage{position:fixed;inset:0;display:grid;place-items:center;overflow:hidden}
+.slide{position:absolute;width:1280px;height:720px;background:var(--bg);padding:64px 80px 56px;display:none;flex-direction:column;transform-origin:center}
+.slide.on{display:flex}
+.kick{font-size:15px;font-weight:600;color:var(--acc-ink);margin:0 0 10px}
+h1{font-size:60px;line-height:1.05;letter-spacing:-.025em;margin:0 0 20px;max-width:18ch}
+h2{font-size:40px;line-height:1.1;letter-spacing:-.02em;margin:0 0 10px;max-width:26ch}
+.lead{font-size:21px;line-height:1.45;color:var(--mute);margin:0 0 28px;max-width:62ch}
+p,li{font-size:19px;line-height:1.45}
+.foot{position:absolute;left:80px;right:80px;bottom:24px;display:flex;justify-content:space-between;font-size:13px;color:var(--mute)}
+.body{flex:1;min-height:0}
+h2+.body{margin-top:18px}
+.cols{display:grid;gap:20px}
+.c2{grid-template-columns:1fr 1fr}.c3{grid-template-columns:repeat(3,1fr)}.c4{grid-template-columns:repeat(4,1fr)}.c5{grid-template-columns:repeat(5,1fr)}
+.card{border:1px solid var(--line);border-radius:8px;padding:18px 20px;background:var(--bg)}
+.card h3{font-size:20px;margin:0 0 6px}
+.card p,.card li{font-size:16px;margin:0;color:var(--mute)}
+.card ul{margin:6px 0 0;padding-left:18px}
+.card .who{font-size:13px;font-weight:600;color:var(--acc-ink);margin:0 0 6px}
+.soft{background:var(--soft);border-color:transparent}
+table{border-collapse:collapse;width:100%;font-size:18px}
+th,td{text-align:left;padding:10px 12px;border-bottom:1px solid var(--line);vertical-align:top}
+th{font-size:14px;color:var(--mute);font-weight:600}
+td.num,th.num{text-align:right;font-variant-numeric:tabular-nums}
+/* step flow: the arrow carries meaning (order of hand-offs), so it stays */
+.flow{display:flex;align-items:stretch;gap:0}
+.flow .st{flex:1;border:1px solid var(--line);border-radius:8px;padding:14px 16px;background:var(--bg)}
+.flow .st b{display:block;font-size:17px;margin-bottom:4px}
+.flow .st span{font-size:14px;color:var(--mute);display:block;line-height:1.4}
+.flow .st i{font-style:normal;font-size:12px;font-weight:600;color:var(--acc-ink);display:block;margin-bottom:6px}
+.flow .ar{width:28px;display:grid;place-items:center;color:var(--line2);font-size:22px}
+.body.flow{flex:0 0 auto}
+.flow .st.hl{border-color:var(--ink);box-shadow:inset 0 0 0 1px var(--ink)}
+/* formula bars: widths are the real weights */
+.bar{display:flex;height:64px;border-radius:6px;overflow:hidden;margin:6px 0 10px}
+.bar div{display:flex;flex-direction:column;justify-content:center;padding:0 14px;font-size:15px;border-right:2px solid var(--bg);color:var(--bg)}
+.bar div b{font-size:20px}
+.b1{background:var(--ink)}.b2{background:#3d4148}.b3{background:#6b7079}.b4{background:#9aa0a8;color:var(--ink)!important}
+.sub2{display:flex;margin-left:0;height:52px}
+.note{font-size:15px;color:var(--mute);margin:8px 0 0}
+.grid9{display:grid;grid-template-columns:repeat(3,1fr);gap:6px;width:420px}
+.grid9 div{border:1px solid var(--line);border-radius:6px;padding:10px;font-size:14px;height:84px;background:var(--soft)}
+.grid9 div b{display:block;font-size:15px}
+.grid9 .k{background:var(--bg);border-color:var(--ink)}
+.tl{display:grid;grid-template-columns:repeat(4,1fr);gap:0;border-top:3px solid var(--ink);margin-top:20px}
+.tl>div{padding:16px 18px 0 0;position:relative}
+.tl>div::before{content:"";position:absolute;top:-9px;left:0;width:15px;height:15px;border-radius:50%;background:var(--bg);border:3px solid var(--ink)}
+.tl .m{font-size:14px;font-weight:700;color:var(--acc-ink)}
+.tl h3{font-size:21px;margin:4px 0 8px}
+.tl ul{margin:0;padding-left:18px}.tl li{font-size:16px;color:var(--mute);margin-bottom:4px}
+.big{font-size:22px}
+a{color:var(--ink)}
+.title{justify-content:center}
+.title .lead{font-size:24px}
+.nav{position:fixed;right:16px;bottom:14px;display:flex;gap:8px;align-items:center;font:14px "IBM Plex Sans",sans-serif;color:#d6d8dc}
+.nav button{font:inherit;min-width:44px;min-height:44px;border-radius:6px;border:1px solid #5b6069;background:#1d1f22;color:#eceef0;cursor:pointer}
+.nav button:focus-visible{outline:2px solid var(--acc);outline-offset:2px}
+.nav,.hint{transition:opacity .3s}.idle .nav,.idle .hint{opacity:0}
+.hint{position:fixed;left:16px;bottom:22px;font:13px "IBM Plex Sans",sans-serif;color:#a6abb3}
+@media print{
+  html,body{background:#fff}.stage{position:static;display:block}.nav,.hint{display:none}
+  .slide{position:relative;display:flex!important;transform:none!important;page-break-after:always;break-after:page}
+  @page{size:1280px 720px;margin:0}
+}
+</style>
+</head>
+<body>
+<main class="stage" id="stage" aria-live="polite">
+
+<section class="slide title" aria-label="Slide 1">
+  <p class="kick">HRIS revamp: Talent and OD</p>
+  <h1>How the yearly talent cycle works</h1>
+  <p class="lead">Goals, reviews, calibration, merit and the 9-box, from the President Director's direction in January to each person's results and next step.</p>
+  <p class="note">Prototype review, December 2026. Names, scores and numbers are sample data.</p>
+  <div class="foot"><span>Talent and OD prototype</span><span>1</span></div>
+</section>
+
+<section class="slide" aria-label="Slide 2">
+  <p class="kick">Scope</p>
+  <h2>One cycle connects five modules</h2>
+  <p class="lead">Performance results feed everything after them, so they're the backbone of the flow. Today covers performance and the 9-box end to end.</p>
+  <div class="body cols c5">
+    <div class="card"><h3>Performance</h3><p>KPIs, reviews, calibration and merit. Two tracks: non-delivery and delivery.</p></div>
+    <div class="card"><h3>Career and 9-box</h3><p>Performance against potential, then succession, promotion and retention.</p></div>
+    <div class="card soft"><h3>PIP</h3><p>Started from the 9-box Risk box. Built, flow not reviewed yet.</p></div>
+    <div class="card soft"><h3>IDP</h3><p>Required for high potential. Built, flow not reviewed yet.</p></div>
+    <div class="card soft"><h3>Engagement survey</h3><p>Results per department. Built, flow not reviewed yet.</p></div>
+  </div>
+  <div class="foot"><span>Talent and OD prototype</span><span>2</span></div>
+</section>
+
+<section class="slide" aria-label="Slide 3">
+  <p class="kick">Roles</p>
+  <h2>Four roles, each sees only what they need</h2>
+  <p class="lead">One screen with a different view per role, so everyone works on the same data.</p>
+  <div class="body">
+  <table>
+    <thead><tr><th style="width:20%">Role</th><th>Goals</th><th>Reviews</th><th>9-box</th></tr></thead>
+    <tbody>
+      <tr><td><b>HR admin</b></td><td>Enters company OKRs from C-level direction</td><td>Imports PSOhub and CSAT data, runs and locks calibration, fits merit to budget</td><td>Calibrates potential, imports last year's results</td></tr>
+      <tr><td><b>Department head</b></td><td>Sets department KPIs and targets, updates values</td><td>Reviews their managers, approves their managers' reviews, signs off final results</td><td>Reviews proposed potential for the department</td></tr>
+      <tr><td><b>Manager</b></td><td>Agrees individual KPIs with their team</td><td>Writes reviews for direct reports</td><td>Proposes potential for their team</td></tr>
+      <tr><td><b>Employee</b></td><td>Sees company OKR and their own department KPI</td><td>Self assessment or 360 reviews, then reads and acknowledges results</td><td>Doesn't see the 9-box</td></tr>
+    </tbody>
+  </table>
+  </div>
+  <div class="foot"><span>Talent and OD prototype</span><span>3</span></div>
+</section>
+
+<section class="slide" aria-label="Slide 4">
+  <p class="kick">Calendar</p>
+  <h2>The year at a glance</h2>
+  <div class="body tl">
+    <div><p class="m">January</p><h3>Set goals</h3><ul><li>HR enters company OKRs</li><li>Heads set department KPIs</li><li>Managers agree individual KPIs</li><li>Talent review: 9-box after calibration</li></ul></div>
+    <div><p class="m">July</p><h3>Mid-year</h3><ul><li>Mid-year check-in on KPIs</li><li>Targets can be revised with a reason</li><li>9-box check-in for people whose placement may be out of date</li></ul></div>
+    <div><p class="m">November to mid-December</p><h3>Review</h3><ul><li>Self assessment or 360 reviews</li><li>Manager reviews, due 12 Dec</li><li>Approval by the next level up</li></ul></div>
+    <div><p class="m">December to early January</p><h3>Decide</h3><ul><li>HR calibration and lock</li><li>Head sign-off</li><li>Results shared 5 Jan</li><li>Merit fitted to budget</li></ul></div>
+  </div>
+  <div class="foot"><span>Talent and OD prototype</span><span>4</span></div>
+</section>
+
+<section class="slide" aria-label="Slide 5">
+  <p class="kick">Goals</p>
+  <h2>Goals cascade from the company to each person</h2>
+  <p class="lead">Every goal supports one on the level above. A goal can't be removed while something below still depends on it.</p>
+  <div class="body flow">
+    <div class="st hl"><i>HR admin</i><b>Company OKR</b><span>Direction from the President Director and C-level. HR enters it and records where it came from.</span></div>
+    <div class="ar" aria-hidden="true">&#8250;</div>
+    <div class="st"><i>Department head</i><b>Department KPI</b><span>Head sets KPIs, targets and weights and keeps values up to date. Changing a target needs a reason and is logged.</span></div>
+    <div class="ar" aria-hidden="true">&#8250;</div>
+    <div class="st"><i>Manager and employee</i><b>Individual KPI</b><span>Each one supports a department KPI. Progress from start to target becomes a 1 to 4 rating.</span></div>
+  </div>
+  <p class="note">Delivery departments use their utilisation rate from PSOhub as the department KPI.</p>
+  <div class="foot"><span>Talent and OD prototype</span><span>5</span></div>
+</section>
+
+<section class="slide" aria-label="Slide 6">
+  <p class="kick">Scoring: non-delivery</p>
+  <h2>Most of the score is what the person delivered</h2>
+  <p class="lead">Final score from 0 to 100. The department and company parts make everyone share the result.</p>
+  <div class="body">
+    <div class="bar"><div class="b1" style="width:70%"><b>70%</b>Individual</div><div class="b3" style="width:20%"><b>20%</b>Department KPI</div><div class="b4" style="width:10%"><b>10%</b>Company OKR</div></div>
+    <div class="bar sub2" style="width:70%"><div class="b2" style="width:70%"><b>70%</b>Individual KPIs</div><div class="b3" style="width:30%"><b>30%</b>Competency</div></div>
+    <div class="cols c3" style="margin-top:22px">
+      <div class="card"><h3>KPIs</h3><p>Progress from start to target turns into a 1 to 4 rating per KPI, then into a score as rating &divide; 4 &times; 100.</p></div>
+      <div class="card"><h3>Competency</h3><p>Rated 1 to 4 by the line manager. The employee's self rating is for the conversation, not the score.</p></div>
+      <div class="card"><h3>Shared parts</h3><p>The same department and company score applies to everyone in that department.</p></div>
+    </div>
+  </div>
+  <div class="foot"><span>Talent and OD prototype</span><span>6</span></div>
+</section>
+
+<section class="slide" aria-label="Slide 7">
+  <p class="kick">Scoring: delivery</p>
+  <h2>Delivery adds the voice of colleagues and clients</h2>
+  <div class="body">
+    <div class="bar"><div class="b1" style="width:70%"><b>70%</b>Individual</div><div class="b3" style="width:20%"><b>20%</b>Team utilisation</div><div class="b4" style="width:10%"><b>10%</b>Company OKR</div></div>
+    <div class="bar sub2" style="width:70%"><div class="b2" style="width:40%"><b>40%</b>Manager review</div><div class="b3" style="width:60%"><b>60%</b>360 + CSAT score</div></div>
+    <div class="bar sub2" style="width:42%;margin-left:28%"><div class="b3" style="width:55%"><b>55%</b>360 result</div><div class="b4" style="width:45%"><b>45%</b>CSAT</div></div>
+    <div class="cols c3" style="margin-top:18px">
+      <div class="card"><p class="who">PSOhub CSV</p><h3>Timesheets</h3><p>Team utilisation, plus who gives each person a 360: up to 10 people with the most shared project hours, at least 40 hours, line manager excluded.</p></div>
+      <div class="card"><p class="who">Internal CSAT tool CSV</p><h3>CSAT</h3><p>Each person's overall score as the tool calculates it, imported as it is.</p></div>
+      <div class="card"><p class="who">Written in the HRIS</p><h3>Manager review</h3><p>Work delivered, quality and targets. The manager doesn't also give a 360.</p></div>
+    </div>
+  </div>
+  <div class="foot"><span>Talent and OD prototype</span><span>7</span></div>
+</section>
+
+<section class="slide" aria-label="Slide 8">
+  <p class="kick">Review flow</p>
+  <h2>Every review passes two people before calibration</h2>
+  <p class="lead">A review is approved by the reviewer's own manager. Heads approve their managers' reviews; reviews a head writes go one level up.</p>
+  <div class="body flow">
+    <div class="st"><i>Employee or colleagues</i><b>Self or 360</b><span>Self assessment for non-delivery, up to 10 colleagues' 360 for delivery.</span></div>
+    <div class="ar" aria-hidden="true">&#8250;</div>
+    <div class="st"><i>Line manager</i><b>Manager review</b><span>Can be changed until it's approved.</span></div>
+    <div class="ar" aria-hidden="true">&#8250;</div>
+    <div class="st"><i>Next level up</i><b>Approval</b><span>Reads the review, then approves it for calibration.</span></div>
+    <div class="ar" aria-hidden="true">&#8250;</div>
+    <div class="st hl"><i>HR</i><b>Calibration</b><span>Adjusts with a written reason, then locks.</span></div>
+    <div class="ar" aria-hidden="true">&#8250;</div>
+    <div class="st"><i>Department head</i><b>Sign-off</b><span>Final approval of the department's results.</span></div>
+    <div class="ar" aria-hidden="true">&#8250;</div>
+    <div class="st"><i>Employee</i><b>Results</b><span>Shared 5 Jan with the full breakdown. Employee acknowledges.</span></div>
+  </div>
+  <div class="foot"><span>Talent and OD prototype</span><span>8</span></div>
+</section>
+
+<section class="slide" aria-label="Slide 9">
+  <p class="kick">Tiers and merit</p>
+  <h2>Five tiers set merit, then it's fitted to the budget</h2>
+  <div class="body cols c2" style="grid-template-columns:1.1fr 1fr;align-items:start">
+    <table>
+      <thead><tr><th>Tier</th><th>Final score</th><th class="num">Merit guide</th></tr></thead>
+      <tbody>
+        <tr><td><b>1</b></td><td>90 to 100</td><td class="num">11%</td></tr>
+        <tr><td><b>2</b></td><td>80 to below 90</td><td class="num">7%</td></tr>
+        <tr><td><b>3</b></td><td>70 to below 80</td><td class="num">5%</td></tr>
+        <tr><td><b>4</b></td><td>60 to below 70</td><td class="num">4%</td></tr>
+        <tr><td><b>5</b></td><td>50 to below 60</td><td class="num">3%</td></tr>
+        <tr><td class="mute" style="color:var(--mute)">No tier</td><td style="color:var(--mute)">Below 50</td><td class="num" style="color:var(--mute)">None</td></tr>
+      </tbody>
+    </table>
+    <div>
+      <div class="card"><h3>One factor for every tier</h3><p>If the guide costs more than the budget, every tier scales down by the same factor; if it costs less, every tier scales up. The order between tiers never changes.</p></div>
+      <div class="card" style="margin-top:14px"><h3>Example</h3><p>Guide averages about 5.6% and the budget is 5%: factor &times;0.90, so tier 1 gets 9.9% and tier 5 gets 2.7%.</p></div>
+      <p class="note">The live system weights by salary from payroll; the prototype uses headcount.</p>
+    </div>
+  </div>
+  <div class="foot"><span>Talent and OD prototype</span><span>9</span></div>
+</section>
+
+<section class="slide" aria-label="Slide 10">
+  <p class="kick">Career and 9-box</p>
+  <h2>Two years of results against a structured potential review</h2>
+  <div class="body cols c2" style="grid-template-columns:1fr 1fr;gap:36px">
+    <div>
+      <div class="card"><p class="who">Performance axis</p><h3>Two-year average</h3><p>2025 and 2026 final scores, equal weight, mapped to tiers. HR uploads last year's results and matches any leftover rows by hand. New joiners use 2026 only.</p></div>
+      <div class="card" style="margin-top:14px"><p class="who">Potential axis</p><h3>Five criteria, 1 to 4 each</h3><p>Learning agility, drive and aspiration, ability at the next level, influence and leading others, adaptability. Average 3.2 or more is High, 2.4 to below 3.2 Medium, below 2.4 Low.</p></div>
+    </div>
+    <div>
+      <div class="flow" style="flex-direction:column;gap:0">
+        <div class="st"><i>Line manager</i><b>Proposes potential</b><span>Rates the five criteria and adds evidence.</span></div>
+        <div class="ar" aria-hidden="true" style="width:auto;height:26px;transform:rotate(90deg)">&#8250;</div>
+        <div class="st"><i>Department head</i><b>Reviews</b><span>Agrees or sends it back with a note. Skipped when the head is the line manager.</span></div>
+        <div class="ar" aria-hidden="true" style="width:auto;height:26px;transform:rotate(90deg)">&#8250;</div>
+        <div class="st hl"><i>HR</i><b>Calibrates in the talent review</b><span>Can change the level with a reason. Until then the placement shows as provisional.</span></div>
+      </div>
+    </div>
+  </div>
+  <div class="foot"><span>Talent and OD prototype</span><span>10</span></div>
+</section>
+
+<section class="slide" aria-label="Slide 11">
+  <p class="kick">What the 9-box drives</p>
+  <h2>Each placement leads to a next step</h2>
+  <p class="lead">Visible to HR, department heads and managers for their own team. Employees don't see their placement.</p>
+  <div class="body cols c5">
+    <div class="card"><h3>Succession slate</h3><p>Star, High potential and High performer with high potential, ordered by readiness.</p></div>
+    <div class="card"><h3>Promotion</h3><p>High performance or high potential, and ready now. Goes to the round with the two-year score.</p></div>
+    <div class="card"><h3>Retention watch</h3><p>Strong people with a medium or high flight risk. Manager agrees a retention plan.</p></div>
+    <div class="card"><h3>PIP</h3><p>Risk box: low performance and low potential. Start a PIP from here.</p></div>
+    <div class="card"><h3>IDP</h3><p>Everyone with high potential needs an IDP toward their next role.</p></div>
+  </div>
+  <div class="foot"><span>Talent and OD prototype</span><span>11</span></div>
+</section>
+
+<section class="slide" aria-label="Slide 12">
+  <p class="kick">July check-in</p>
+  <h2>A short July check-in keeps the 9-box current</h2>
+  <p class="lead">The full talent review runs once a year. In July, only people whose placement may be out of date are looked at again, so managers don't redo everyone.</p>
+  <div class="body cols c2" style="align-items:start">
+    <div class="card"><h3>Who is in it</h3><ul><li>No 2025 score: new joiners</li><li>Promoted or moved to a new role</li><li>On a PIP</li><li>On the retention watch</li></ul></div>
+    <div class="card"><h3>What happens</h3><ul><li>Manager updates potential, flight risk and readiness, and says what changed</li><li>Head agrees</li><li>HR applies the changes to the 9-box</li></ul></div>
+  </div>
+  <div class="foot"><span>Talent and OD prototype</span><span>12</span></div>
+</section>
+
+<section class="slide" aria-label="Slide 13">
+  <p class="kick">Open decisions</p>
+  <h2>Still to decide before the build</h2>
+  <div class="body cols c3" style="align-items:start">
+    <div class="card"><h3>Scoring</h3><ul><li>KPI progress thresholds for each rating (now 70, 90, 110%)</li><li>Step or linear conversion to a score</li><li>KPIs with a target of zero</li><li>A cap on merit when it scales up</li></ul></div>
+    <div class="card"><h3>Data</h3><ul><li>Real PSOhub export columns</li><li>CSAT tool scale (assumed 1 to 4)</li><li>Someone missing from the latest CSAT file: blank or keep the old score</li></ul></div>
+    <div class="card"><h3>Process</h3><ul><li>When targets lock and who approves changes</li><li>Who approves reviews written by heads</li><li>Show merit % to employees, or only in the salary letter</li><li>Does HR moderate 360 comments</li><li>Potential criteria: ours or an existing framework</li></ul></div>
+  </div>
+  <div class="foot"><span>Talent and OD prototype</span><span>13</span></div>
+</section>
+
+<section class="slide" aria-label="Slide 14">
+  <p class="kick">Demo</p>
+  <h2>Try it with View as</h2>
+  <p class="lead big"><a href="https://putraapi.github.io/hris-talent-od/">putraapi.github.io/hris-talent-od</a></p>
+  <div class="body cols c4">
+    <div class="card"><p class="who">HR admin</p><h3>Company OKR, calibration</h3><p>Performance: Overview, Company OKR, Calibration. Delivery: Data imports.</p></div>
+    <div class="card"><p class="who">Head: Citra Wulandari</p><h3>Department KPIs, approvals</h3><p>Set Sales KPIs, approve Bagus's reviews, sign off after the lock.</p></div>
+    <div class="card"><p class="who">Manager: Bagus Pratama</p><h3>My team</h3><p>Write Lina's review, then propose her potential in the 9-box.</p></div>
+    <div class="card"><p class="who">Employee</p><h3>Overview and my review</h3><p>Company OKR, own department KPI, self assessment, results.</p></div>
+  </div>
+  <p class="note">Changes in the prototype reset when the page reloads.</p>
+  <div class="foot"><span>Talent and OD prototype</span><span>14</span></div>
+</section>
+
+</main>
+<p class="hint">Arrow keys to move, F for full screen, print to save as PDF.</p>
+<nav class="nav" aria-label="Slides"><button id="prev" aria-label="Previous slide">&#8249;</button><span id="count" aria-live="polite"></span><button id="next" aria-label="Next slide">&#8250;</button></nav>
+<script>
+const S=[...document.querySelectorAll('.slide')];let i=Math.max(0,Math.min(S.length-1,(parseInt(location.hash.slice(1))||1)-1));
+function fit(){const k=Math.min(innerWidth/1280,innerHeight/720);S.forEach(s=>s.style.transform=`scale(${k})`)}
+function go(n){i=Math.max(0,Math.min(S.length-1,n));S.forEach((s,j)=>s.classList.toggle('on',j===i));document.getElementById('count').textContent=`${i+1} / ${S.length}`;history.replaceState(null,'','#'+(i+1))}
+addEventListener('keydown',e=>{if(['ArrowRight','PageDown',' '].includes(e.key)){e.preventDefault();go(i+1)}else if(['ArrowLeft','PageUp'].includes(e.key)){e.preventDefault();go(i-1)}else if(e.key==='Home')go(0);else if(e.key==='End')go(S.length-1);else if(e.key.toLowerCase()==='f'){document.fullscreenElement?document.exitFullscreen():document.documentElement.requestFullscreen()}});
+document.getElementById('prev').onclick=()=>go(i-1);document.getElementById('next').onclick=()=>go(i+1);
+addEventListener('resize',fit);fit();go(i);
+let t;const wake=()=>{document.body.classList.remove('idle');clearTimeout(t);t=setTimeout(()=>document.body.classList.add('idle'),2500)};addEventListener('mousemove',wake);addEventListener('focusin',wake);wake();
+</script>
+</body>
+</html>
