@@ -2,6 +2,7 @@
 
 Interactive single-file prototype (`index.html`) for the Talent Management and OD modules of the HRIS revamp:
 
+- **Performance (delivery):** Pearl-based scoring, manager review, calibration, settings
 - **Performance (non-delivery):** yearly cycle, KPI cascade (company > department > person), scorecards, calibration, HR settings
 - **Career and 9-box**, **PIP**, **IDP** (70-20-10), **Engagement survey**
 
@@ -15,6 +16,13 @@ Final score (0 to 100) = 70% individual (70% individual KPI + 30% competency) + 
 - Ratings convert to a score as rating ÷ 4 × 100.
 - The final score maps to a tier (A to D) that drives merit. Tier bands and merit figures are placeholders until HR confirms them.
 
-Delivery scoring (Pearl 360) is planned for the next iteration.
+## Delivery scoring (Pearl)
+
+Final score (0 to 100) = 70% individual + 20% team utilisation + 10% company KPI.
+
+- Individual = 40% manager review (work delivered, quality, targets; written in this HRIS) + 60% Pearl.
+- Pearl part = 55% colleagues (Pearl 360 on its four criteria) + 45% client CSAT, both on Pearl's 1 to 4 scale.
+- Team utilisation uses Pearl's step function: under 70% is 1, 70-79% is 2, 80-89% is 3, 90% and above is 4.
+- Differences from Pearl's own total: individual utilisation is context only, and manager ratings are left out of "colleagues" by default because the manager already scores 40%. Both are switchable in Delivery settings.
 
 Link testing: https://putraapi.github.io/hris-talent-od/
