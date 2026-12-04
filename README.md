@@ -14,7 +14,7 @@ Both tracks have a View as menu: HR admin, department head, manager or employee.
 
 - **Employee:** overview (company OKR and own department KPI), my review, and either my KPIs and self assessment (non-delivery) or 360 reviews to give (delivery).
 - **Manager:** everything an employee sees, plus My team to review direct reports.
-- **Department head:** overview with their department KPI to update (delivery utilisation comes from the PSOhub import), My team to review their managers, Department to approve the reviews their managers wrote, and the final sign-off after HR locks calibration.
+- **Department head:** overview, and (non-delivery) a Department KPIs tab to add, edit, re-target and remove their department KPIs; target changes need a reason and are logged. Delivery utilisation comes from the PSOhub import. Heads also have My team to review their managers, Department to approve the reviews their managers wrote, and the final sign-off after HR locks calibration.
 - Approval goes to the reviewer's own manager: the head approves reviews written by managers; reviews written by a head go to Anton Gunawan (sample name).
 
 ## Non-delivery scoring

@@ -815,9 +815,9 @@ function meOver(e,edit){
     <div><p class="lbl">Rating band</p>${uscale(u)}<p class="hint">${fh(sum(P.map(x=>hrs(x.n))))} of ${fh(XP*P.length)} expected hours across ${P.length} ${P.length===1?'person':'people'}, from PSOhub. Under ${DCFG.util[0]}% is 1, ${DCFG.util[0]}% to ${DCFG.util[1]-1}% is 2, ${DCFG.util[1]}% to ${DCFG.util[2]-1}% is 3, ${DCFG.util[2]}% and above is 4.</p></div></section>`}
   else{const K=deptK[e.d]||[],ds=dScore(e.d);
     dep=`<section class="ovco" aria-labelledby="h-mdep"><div><h3 id="h-mdep">${e.d} department KPI</h3><p class="big">${ds==null?'None':f1(ds)}</p><p class="sub">out of 100, ${K.filter(k=>kr(prog(k))>=3).length} of ${K.length} KPIs on target. Counts for ${CFG.w.dept}% of the final score of everyone in ${e.d}.</p></div>
-    <div class="klist">${K.length?K.map(kline).join(''):'<p class="mute">No department KPIs set yet.</p>'}${edit?`<button class="btn pri" data-act="updk" data-v="${e.d}" style="margin-top:12px">Update ${e.d} values</button>`:''}</div></section>`}
+    <div class="klist">${K.length?K.map(kline).join(''):'<p class="mute">No department KPIs set yet.</p>'}${edit?`<div class="btns" style="margin-top:12px"><button class="btn pri" data-act="updk" data-v="${e.d}">Update ${e.d} values</button><button class="btn" data-act="tab" data-k="nMeTab" data-v="dkpi">Set KPIs and targets</button></div>`:''}</div></section>`}
   return `<h2 class="find">Company OKR at ${f1(co)} out of 100. ${e.d} is at ${f1(del?cv(utilR(teamUtil(e.d))):dScore(e.d))}.</h2>
-  <p class="sub">${edit?(del?`You're the head of ${e.d}. Its utilisation comes from the PSOhub import that HR loads. Company OKR values are updated by HR.`:`You're the head of ${e.d}: keep its KPI values up to date. Company OKR values are updated by HR.`):'Shared with everyone so the whole company sees the same numbers. HR updates these values; they move your score as they change.'}</p>
+  <p class="sub">${edit?(del?`You're the head of ${e.d}. Its utilisation comes from the PSOhub import that HR loads. Company OKR values are updated by HR.`:`You're the head of ${e.d}: you set its KPIs and targets and keep the values up to date. Company OKR values are updated by HR.`):'Shared with everyone so the whole company sees the same numbers. HR updates these values; they move your score as they change.'}</p>
   ${coSection(true)}${dep}`}
 /* ---------- Manager and head views ---------- */
 const reports=n=>emps.filter(x=>x.m===n);
@@ -828,11 +828,11 @@ function vwOf(v){if(v==='admin')return{k:'admin'};if(v.startsWith('h:')){const d
 function viewSel(tr){const id=tr==='N'?'nview':'dview',cur=S[id],L=tr==='N'?nd():dl(),D=tr==='N'?ND:DD,M=L.filter(e=>reports(e.n).length),o=(v,l)=>`<option value="${esc(v)}" ${cur===v?'selected':''}>${esc(l)}</option>`;
   return `<div class="fbar"><div class="fld"><label for="${id}">View as</label><select id="${id}" class="vsel" data-ch="${id}">${o('admin','HR admin')}<optgroup label="Department heads">${D.map(d=>o('h:'+d,`Head: ${MGR[d]}, ${shortD(d)}`)).join('')}</optgroup>${M.length?`<optgroup label="Managers">${M.map(e=>o(e.id,`Manager: ${e.n}, ${shortD(e.d)}`)).join('')}</optgroup>`:''}<optgroup label="Employees">${L.filter(e=>!reports(e.n).length).map(e=>o(e.id,`Employee: ${e.n}, ${shortD(e.d)}`)).join('')}</optgroup></select></div></div>`}
 function roleTabs(tr){const v=vwOf(tr==='N'?S.nview:S.dview),key=tr==='N'?'nMeTab':'dMeTab';let L;
-  if(v.k==='head'){const w=emps.filter(e=>e.d===v.d&&apprOf(e)===v.n&&e.st.mgr==='s'&&e.st.appr!=='s').length;L=[['over','Overview'],['team',`My team (${reports(v.n).filter(e=>e.st.mgr!=='s').length})`],['dept',`Department${w?` (${w} to approve)`:''}`],['hcal','Calibration sign-off']]}
+  if(v.k==='head'){const w=emps.filter(e=>e.d===v.d&&apprOf(e)===v.n&&e.st.mgr==='s'&&e.st.appr!=='s').length;L=[['over','Overview'],...(tr==='N'?[['dkpi','Department KPIs']]:[]),['team',`My team (${reports(v.n).filter(e=>e.st.mgr!=='s').length})`],['dept',`Department${w?` (${w} to approve)`:''}`],['hcal','Calibration sign-off']]}
   else{const e=v.e;L=[['over','Overview']];if(v.k==='mgr')L.push(['team',`My team (${reports(e.n).filter(x=>x.st.mgr!=='s').length})`]);L.push(['me','My review']);if(tr==='N')L.push(['kpi','My KPIs'],['self','Self assessment']);else L.push(['give',`360 reviews to give (${toGive(e).filter(x=>!gaveTo(e,x)).length})`])}
   if(!L.some(x=>x[0]===S[key]))S[key]='over';return tabs(key,L)}
 function vRole(tr){const v=vwOf(tr==='N'?S.nview:S.dview),t=tr==='N'?S.nMeTab:S.dMeTab;
-  if(v.k==='head')return {over:()=>meOver({d:v.d,tr},true),team:()=>teamView(v.n,tr),dept:()=>deptView(v,tr),hcal:()=>headCal(v,tr)}[t]();
+  if(v.k==='head')return {over:()=>meOver({d:v.d,tr},true),dkpi:()=>headKpi(v.d),team:()=>teamView(v.n,tr),dept:()=>deptView(v,tr),hcal:()=>headCal(v,tr)}[t]();
   if(t==='team')return teamView(v.e.n,tr);
   return tr==='N'?nMe():vMe()}
 const scOf=e=>e.tr==='N'?score(e):dScoreOf(e);
@@ -874,6 +874,35 @@ function headCal(v,tr){
   ${L.length>R.length?`<p class="warn-t">${L.length-R.length} without a final score yet: ${L.filter(e=>scOf(e).f==null).map(e=>esc(e.n)).join(', ')}.</p>`:''}
   ${!sg&&lock?`<div class="bar"><span></span><button class="btn pri" data-act="hsign" data-v="${esc(key)}">Approve final results for ${v.d}</button></div>`:''}`}
 const signLine=tr=>`<p class="sub">Head approval: ${(tr==='N'?ND:DD).map(d=>`${shortD(d)} ${SIGN[tr+d]?'approved':'<span class="mute">waiting</span>'}`).join(', ')}.</p>`;
+/* ---------- Head: department KPI setting ---------- */
+const kids=k=>nd().filter(e=>e.kp.some(x=>x.p===k.id));
+function headKpi(d){
+  const K=deptK[d]||[],wt=sum(K.map(k=>k.w)),ds=dScore(d),on=K.filter(k=>kr(prog(k))>=3).length;
+  return `<div class="pdh"><div><h2>${d} KPIs 2026</h2><p class="sub">You set these for your department. Each one supports a company KPI, and your team's individual KPIs support these.</p></div><button class="btn pri" data-act="dkadd" data-v="${esc(d)}">Add KPI</button></div>
+  ${figs([[ds==null?'None':f1(ds),'Department KPI score',`Counts for ${CFG.w.dept}% of everyone in ${d}`],[`${on} of ${K.length}`,'KPIs on target'],[`${wt}%`,'Total weight',wt===100?'Adds up to 100%':'Should add up to 100%']])}
+  ${wt!==100&&K.length?`<p class="warn-t">Weights add up to ${wt}%. Adjust them so they add up to 100%.</p>`:''}
+  ${K.length?`<div class="kcards">${K.map(k=>{const p=prog(k),r=kr(p),par=findK(k.p),ch=kids(k);return `<article class="kc"><div class="kch"><div><h3>${esc(k.t)}</h3><p class="mute">Supports ${par?esc(par.t)+' (company)':'no company KPI'}</p></div><span class="tag ${r===1?'warn':''}">${KS[r]}</span></div>
+  ${pbar(k)}
+  <dl class="kgrid"><div><dt>Direction</dt><dd>${k.g<k.s?'Lower is better':'Higher is better'}</dd></div><div><dt>Start</dt><dd>${fv(k.s,k.u)}</dd></div><div><dt>Target</dt><dd>${fv(k.g,k.u)}</dd></div><div><dt>Mid-year</dt><dd>${k.mid!=null?fv(k.mid,k.u):'Not recorded'}</dd></div><div><dt><label for="kc-${k.id}">Current, ${esc(k.u)}</label></dt><dd><input class="cur" type="number" step="any" id="kc-${k.id}" data-kc="${k.id}" value="${k.c}"></dd></div><div><dt>Progress</dt><dd>${Math.round(p)}%</dd></div><div><dt>Rating</dt><dd><b>${r}</b> of 4</dd></div><div><dt>Weight</dt><dd>${k.w}%</dd></div></dl>
+  <p class="hint">${ch.length?`Supported by ${ch.length} individual KPI${ch.length===1?'':'s'}: ${ch.map(e=>esc(e.n)).join(', ')}.`:'No individual KPI supports this yet.'}</p>
+  ${(k.h||[]).length?`<details class="more"><summary>Target changes (${k.h.length})</summary><ul class="com">${k.h.map(x=>`<li>${esc(x.on)}: ${fv(x.from,k.u)} to ${fv(x.to,k.u)}. ${esc(x.why)}</li>`).join('')}</ul></details>`:''}
+  <div class="btns"><button class="btn" data-act="dkedit" data-id="${k.id}" data-v="${esc(d)}">Edit KPI and target<span class="vh">: ${esc(k.t)}</span></button><button class="btn ghost" data-act="dkdel" data-id="${k.id}" data-v="${esc(d)}">Remove<span class="vh"> ${esc(k.t)}</span></button></div></article>`}).join('')}</div>`:`<div class="state"><h2>No department KPIs yet</h2><p>Add the first one. It must support a company KPI.</p><button class="btn pri" data-act="dkadd" data-v="${esc(d)}">Add KPI</button></div>`}`}
+function openDK(d,kid){
+  const k=kid?(deptK[d]||[]).find(x=>x.id===kid):null,v=(f,x='')=>k?esc(String(k[f]??'')):x;
+  openDlg(`<h2>${k?'Edit '+esc(k.t):'Add a '+esc(d)+' KPI'}</h2>
+  <div class="row2"><div class="fld"><label for="dk-t">KPI</label><input type="text" id="dk-t" name="t" value="${v('t')}" placeholder="e.g. Win rate"></div><div class="fld"><label for="dk-u">Unit</label><input type="text" id="dk-u" name="u" value="${v('u')}" placeholder="%, days, IDR bn"></div></div>
+  <div class="fld"><label for="dk-p">Supports company KPI</label><select id="dk-p" name="p">${opts(coK.map(x=>[x.id,x.t]),k?k.p:coK[0].id)}</select></div>
+  <div class="row4"><div class="fld"><label for="dk-s">Start</label><input type="number" step="any" id="dk-s" name="s" value="${v('s')}"></div><div class="fld"><label for="dk-g">Target</label><input type="number" step="any" id="dk-g" name="g" value="${v('g')}"></div><div class="fld"><label for="dk-c">Current</label><input type="number" step="any" id="dk-c" name="c" value="${v('c')}"></div><div class="fld"><label for="dk-w">Weight %</label><input type="number" step="any" id="dk-w" name="w" value="${v('w')}"></div></div>
+  ${k?`<div class="fld"><label for="dk-why">Reason, if you change the target</label><input type="text" id="dk-why" name="why" placeholder="e.g. Budget revised in the mid-year review"></div><p class="hint">Target changes are logged with the reason and shown to HR and your team.</p>`:'<p class="hint">For a lower-is-better KPI, set the target below the start.</p>'}`,[['save',k?'Save changes':'Add KPI']],f=>{
+    const g=x=>(f.get(x)||'').trim(),n=x=>g(x)===''?NaN:+g(x);
+    if(!g('t'))return 'Name the KPI.';if(!g('u'))return 'Add a unit.';
+    if([n('s'),n('g'),n('c'),n('w')].some(Number.isNaN))return 'Fill in start, target, current and weight.';
+    if(n('s')===n('g'))return "Start and target can't be the same.";if(n('w')<=0||n('w')>100)return 'Weight must be between 1 and 100.';
+    if(k&&n('g')!==k.g&&!g('why'))return 'Give a reason for changing the target.';
+    const L=deptK[d]=deptK[d]||[],others=sum(L.filter(x=>x!==k).map(x=>x.w));
+    if(k){if(n('g')!==k.g)(k.h=k.h||[]).push({on:new Date(TD).toLocaleDateString('en-GB',{day:'numeric',month:'short',year:'numeric'}),from:k.g,to:n('g'),why:g('why')});Object.assign(k,{t:g('t'),u:g('u'),p:g('p'),s:n('s'),g:n('g'),c:n('c'),w:n('w')})}
+    else L.push({id:uid('d'),t:g('t'),u:g('u'),s:n('s'),g:n('g'),mid:null,c:n('c'),w:n('w'),p:g('p')});
+    const tot=others+n('w');toast(`${k?'KPI updated':'KPI added'}. ${tot===100?'Weights add up to 100%.':`Weights now add up to ${tot}%.`}`)})}
 function prows(){
   const L=fe();
   if(!L.length)return `<tr><td colspan="7"><div class="empty-in"><b>No one matches these filters.</b><button class="btn ghost" data-act="clearf">Clear filters</button></div></td></tr>`;
@@ -1170,6 +1199,9 @@ document.addEventListener('click',ev=>{
   else if(a==='kpisel'){S.kpiSel=id;render();main.querySelector('.pdh h2')?.setAttribute('tabindex','-1');main.querySelector('.pdh h2')?.focus()}
   else if(a==='kpiback'){const was=S.kpiSel;S.kpiSel=null;render();main.querySelector(`[data-act=kpisel][data-id="${was}"]`)?.focus()}
   else if(a==='updk')openUpd(b.dataset.v);
+  else if(a==='dkadd')openDK(b.dataset.v);
+  else if(a==='dkedit')openDK(b.dataset.v,id);
+  else if(a==='dkdel'){const d=b.dataset.v,k=deptK[d].find(x=>x.id===id),ch=kids(k);if(ch.length){openDlg(`<h2>${esc(k.t)} can't be removed yet</h2><p>${ch.length} individual KPI${ch.length===1?' supports':'s support'} it (${ch.map(e=>esc(e.n)).join(', ')}). Ask their managers to move those to another ${esc(d)} KPI first.</p>`,[],()=>{});return}openDlg(`<h2>Remove ${esc(k.t)}?</h2><p>This removes it from the ${esc(d)} 2026 plan and recalculates the department score for everyone in ${esc(d)}.</p>`,[['rm','Remove KPI']],()=>{deptK[d]=deptK[d].filter(x=>x.id!==id);toast('KPI removed.')})}
   else if(a==='delkpi'){const[eid,kid]=id.split(':'),e=emp(eid),k=e.kp.find(x=>x.id===kid);openDlg(`<h2>Remove ${esc(k.t)}?</h2><p>This removes the KPI from ${esc(e.n)}'s 2026 plan and recalculates the score. Remaining weights won't add up to 100% until you adjust them.</p>`,[['rm','Remove KPI']],()=>{e.kp=e.kp.filter(x=>x.id!==kid);toast('KPI removed.')})}
   else if(a==='mgrsubmit'){const e=emp(id);if(comps.some(c=>!e.mc[c.id])){toast('Rate every competency before submitting.');return}e.st.mgr='s';if(e.st.self!=='s')e.st.self='s';toast(`Manager assessment for ${e.n} submitted. Waiting for ${apprOf(e)}.`);render()}
   else if(a==='approve'){const e=emp(id);e.st.appr='s';toast(`Approved. ${e.n} is ready for calibration.`);render()}
