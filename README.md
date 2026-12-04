@@ -54,3 +54,4 @@ Final score (0 to 100) = 70% individual + 20% team utilisation + 10% company KPI
 Link testing: https://putraapi.github.io/hris-talent-od/
 
 Presentation deck: https://putraapi.github.io/hris-talent-od/deck.html (arrow keys to move, F for full screen, print to save as PDF)
+PowerPoint version: https://putraapi.github.io/hris-talent-od/talent-cycle-deck.pptx
