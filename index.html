@@ -318,7 +318,7 @@ input.cur{width:7.5em;text-align:right;font-variant-numeric:tabular-nums}
 .imp{border:1px solid var(--line);border-radius:8px;padding:4px 18px 18px}
 .imp .fld{margin:12px 0}
 .proto{margin:0 0 14px;color:var(--mute);font-size:14px}
-#dview{min-width:min(24em,100%)}
+#dview,.vsel{min-width:min(24em,100%)}
 input[type=file]{min-height:44px;font:inherit;color:var(--ink)}
 input[type=file]::file-selector-button{min-height:44px;padding:0 14px;margin-right:12px;border:1px solid var(--line);border-radius:6px;background:transparent;color:var(--ink);font:inherit;font-weight:500;cursor:pointer}
 .okmsg{color:var(--ink);font-weight:500}
@@ -487,7 +487,7 @@ const HC=surveys[0].res.inv;
 const plans=[{id:'ap1',drv:'Growth',dept:'General Affairs',t:'Publish a career path for every GA role',owner:'Hendra Wijaya',due:'2027-02-28'},{id:'ap2',drv:'Workload',dept:'Tech - Offensive Security',t:'Two report-writing days after every engagement',owner:'Bima Santoso',due:'2027-01-31'}];
 const ST=[['KPI setting','2026-01-05','2026-01-30'],['Mid-year check-in','2026-07-01','2026-07-31'],['Self assessment','2026-11-10','2026-11-21'],['Manager assessment and approval','2026-11-24','2026-12-12'],['Calibration','2026-12-15','2026-12-19'],['Sharing and sign-off','2027-01-05','2027-01-16']];
 const EMPTY={performance:['No performance cycle running','Start the yearly cycle to cascade KPIs and collect assessments.'],'nine-box':['No one placed yet','People appear on the grid once their final score is in.'],pip:['No improvement plans','Plans you start show up here with their objectives and check-ins.'],idp:['No development plans yet','Create an IDP here or from someone\'s 9-box card.'],engagement:['No survey results yet','Results appear once a survey closes with at least 5 responses in a group.']};
-const S={route:'performance',dTab:'dover',dSel:null,dview:'admin',dMeTab:'me',dGive:null,dshared:false,dcal:{},dlocked:false,sync:null,viewAs:'admin',kpiSel:null,pv:'live',track:'N',perfTab:'over',dept:'All',q:'',locked:false,cal:{},card:'e5',sel9:null,pipFilter:'Active',pipSel:'p1',idpSel:'i1',engTab:'results',drv:null,fn:null,ret:null,n:100};
+const S={route:'performance',dTab:'dover',dSel:null,nview:'admin',nMeTab:'me',dview:'admin',dMeTab:'me',dGive:null,dshared:false,dcal:{},dlocked:false,sync:null,viewAs:'admin',kpiSel:null,pv:'live',track:'N',perfTab:'over',dept:'All',q:'',locked:false,cal:{},card:'e5',sel9:null,pipFilter:'Active',pipSel:'p1',idpSel:'i1',engTab:'results',drv:null,fn:null,ret:null,n:100};
 const uid=p=>p+(++S.n);
 const main=document.getElementById('main'),dlg=document.getElementById('dlg'),toastEl=document.getElementById('toast');
 let tt;
@@ -518,8 +518,8 @@ function vPerf(){
   const sub=S.track==='D'?`Yearly cycle for ${dl().length} consultants in ${DD.length} Tech departments. Manager review is written here; the 360 reviewers and utilisation come from PSOhub, CSAT from the internal CSAT tool.`:`Yearly cycle for ${nd().length} people in ${ND.length} support departments. KPIs cascade from company to department to person.`;
   let b;
   if(S.track==='D')b=S.dview==='admin'?vDel():vMe();
-  else b={over:pOver,ind:pInd,card:pCard,cal:pCal,cfg:pCfg}[S.perfTab]();
-  return head('2026 performance cycle',sub)+tabs('track',[['N','Non-delivery'],['D','Delivery']],'tabs seg2')+(S.track==='N'?tabs('perfTab',[['over','Overview'],['ind','Individual KPI'],['card','Scorecard'],['cal','Calibration'],['cfg','HR settings']]):dViewSel()+(S.dview==='admin'?tabs('dTab',[['dover','Overview'],['dlist','Consultants'],['dcal','Calibration'],['dimp','Data imports'],['dcfg','Settings']]):tabs('dMeTab',[['me','My review'],['give',`360 reviews to give (${toGive(emp(S.dview)).filter(x=>!gaveTo(emp(S.dview),x)).length})`]])))+wrap(b)}
+  else b=S.nview==='admin'?{over:pOver,ind:pInd,card:pCard,cal:pCal,cfg:pCfg}[S.perfTab]():nMe();
+  return head('2026 performance cycle',sub)+tabs('track',[['N','Non-delivery'],['D','Delivery']],'tabs seg2')+(S.track==='N'?nViewSel()+(S.nview==='admin'?tabs('perfTab',[['over','Overview'],['ind','Individual KPI'],['card','Scorecard'],['cal','Calibration'],['cfg','HR settings']]):tabs('nMeTab',[['me','My review'],['kpi','My KPIs'],['self','Self assessment']])):dViewSel()+(S.dview==='admin'?tabs('dTab',[['dover','Overview'],['dlist','Consultants'],['dcal','Calibration'],['dimp','Data imports'],['dcfg','Settings']]):tabs('dMeTab',[['me','My review'],['give',`360 reviews to give (${toGive(emp(S.dview)).filter(x=>!gaveTo(emp(S.dview),x)).length})`]])))+wrap(b)}
 /* ---------- Delivery (Pearl) ---------- */
 const MRC=[{id:'w',n:'Work delivered',d:['Misses agreed deliverables','Delivers with reminders, or slips','Delivers the agreed scope on time','Delivers beyond scope; the team relies on it']},
 {id:'q',n:'Quality',d:['Reports need major rework','Needs several review rounds','Passes QA with minor fixes','Sets the quality bar for the team']},
@@ -771,6 +771,41 @@ function giveForm(me,e){
   ${PCR.map(([n,d],i)=>`<fieldset class="comp"><legend>${esc(n)}</legend><p class="mute" style="margin:0 0 8px">${esc(d)}</p><div class="rcards">${LV.map((l,j)=>`<div class="rcard"><input type="radio" id="gv-${i}-${j+1}" name="c${i}" value="${j+1}" ${a[i]===j+1?'checked':''}><label for="gv-${i}-${j+1}"><b>${j+1}. ${l}</b></label></div>`).join('')}</div></fieldset>`).join('')}
   <div class="fld"><label for="gv-note">Anything else ${esc(first)} should hear? Optional. Shown without your name.</label><textarea id="gv-note" name="note" rows="3">${esc((r&&r.note)||'')}</textarea></div>
   <p class="ferr" role="alert"></p><button class="btn pri">Submit review</button></form>`}
+/* ---------- Non-delivery: employee view ---------- */
+const NSHARE='2027-01-05',NMGREND='2026-12-12';
+function nViewSel(){return `<div class="fbar"><div class="fld"><label for="nview">View as</label><select id="nview" class="vsel" data-ch="nview">${opts([['admin','HR admin'],...nd().map(e=>[e.id,`Employee: ${e.n}, ${e.d}`])],S.nview)}</select></div></div>`}
+function nMe(){const e=emp(S.nview);return {me:nReview,kpi:x=>pIndD(x,true),self:nSelf}[S.nMeTab](e)}
+function nReview(e){
+  const s=score(e),t=tierOf(s.f),sh=S.dshared,W=effW(),ik=setSc(e.kp),on=e.kp.filter(k=>kr(prog(k))>=3).length;
+  const F=['Self assessment','Manager assessment','Approval','Calibration','Shared with you'],k=sh?4:e.st.self!=='s'?0:e.st.mgr!=='s'?1:e.st.appr!=='s'?2:3;
+  const top=`<div class="pdh"><div><h2>My performance 2026</h2><p class="sub">${esc(e.r)}, ${e.d}. Line manager ${esc(e.m)}.</p></div></div>
+  <ol class="flow" aria-label="Review status">${F.map((f,j)=>`<li class="${j<k?'done':j===k?'cur':''}" ${j===k?'aria-current="step"':''}>${f}</li>`).join('')}</ol>
+  <div class="opt proto"><input type="checkbox" id="dshared" data-ch="dshared" ${sh?'checked':''}><label for="dshared">Prototype only: show this page as it will look after results are shared on ${fd(NSHARE)}</label></div>
+  ${e.st.self!=='s'&&e.st.mgr!=='s'?`<p class="quote"><b>Your self assessment isn't submitted.</b> The window closed on 21 Nov, but ${esc(e.m)} can still use it until ${fd(NMGREND)}. <button class="btn" data-act="tab" data-k="nMeTab" data-v="self">Do self assessment</button></p>`:''}`;
+  const built=`<h3>What makes up your score</h3><div class="led">
+  <div class="r"><span>Your individual KPIs</span><span>${f1(W.ik)}%</span></div>
+  <div class="r"><span>Competencies, rated by ${esc(e.m)}</span><span>${f1(W.cs)}%</span></div>
+  <div class="r"><span>${e.d} department KPIs, now ${f1(dScore(e.d))}</span><span>${f1(W.ds)}%</span></div>
+  <div class="r"><span>Company OKR, now ${f1(coScore())}</span><span>${f1(W.co)}%</span></div></div>
+  <p class="hint">Your self rating is for the conversation with your manager and doesn't count on its own.</p>`;
+  if(!sh)return top+`<div class="quote"><b>Your results are shared on ${fd(NSHARE)}</b><p>After calibration, ${esc(e.m)} goes through your score with you in a 1:1. Until then you can follow your KPIs and the progress here.</p></div>
+  ${figs([[ik==null?'None':f1(ik),'Individual KPI score so far','Out of 100, live'],[`${on} of ${e.kp.length}`,'KPIs on target'],[{s:'Done',p:'Draft',n:'Not started'}[e.st.self],'Self assessment'],[e.st.mgr==='s'?'Done':'Not yet','Manager assessment']])}
+  <div class="cols"><div>${built}</div><div><h3>Your KPIs</h3>${kpiMini(e)}<button class="btn" data-act="tab" data-k="nMeTab" data-v="kpi">Open my KPIs</button></div></div>`;
+  if(s.f==null)return top+`<div class="state" style="text-align:left"><h2>Your result isn't ready</h2><p>${esc(e.m)} hasn't submitted your manager assessment yet. HR will share it once it's complete.</p></div><div class="cols"><div>${built}</div><div><h3>Your KPIs</h3>${kpiMini(e)}</div></div>`;
+  const rowsB=[['Individual KPIs',s.ik,W.ik],['Competencies',s.cs,W.cs],[`${e.d} department KPIs`,s.ds,W.ds],['Company OKR',s.co,W.co]];
+  return top+`<div class="sct"><div><p class="lbl">Your final score</p><p class="big">${f1(s.f)}</p><p class="sub">${tn(t)}${t.none?'':`, ${esc(t.lb)}`}. ${t.none?'No merit increase this cycle.':`Merit increase ${fp(merit().adj(t))}.`}</p>${tscale(s.f)}</div>
+  <div class="led">${rowsB.map(([l,v,w])=>`<div class="r"><span>${l}, ${f1(v)} × ${w}%</span><span>${f1(v*w/100)}</span></div>`).join('')}<div class="r t"><span>Final score</span><span>${f1(s.f)}</span></div></div></div>
+  <h3>Competencies</h3><div class="scroll"><table class="stack"><thead><tr><th>Competency</th><th>Your rating</th><th>Manager rating, counts</th><th>What it means</th></tr></thead><tbody>${comps.map(c=>{const m=e.mc[c.id],sf=e.sc[c.id];return `<tr><td><b>${esc(c.n)}</b></td><td>${sf?`${sf}, ${LV[sf-1]}`:'<span class="mute">Not rated</span>'}</td><td>${m?`<b>${m}, ${LV[m-1]}</b>`:''}</td><td>${m?esc(c.d[m-1]):''}</td></tr>`}).join('')}</tbody></table></div>${S.cal[e.id]?'<p class="hint">Your competency score was adjusted in calibration. Ask your manager for the reason.</p>':''}
+  <h3>Your KPIs</h3>${kpiMini(e)}
+  <div class="bar" style="margin-top:20px">${e.ack?`<p><b>You acknowledged this result on ${esc(e.ack)}.</b> Acknowledging means you've seen it, not that you agree.</p>`:`<p class="sub" style="margin:0">After your 1:1, confirm you've seen this result. It doesn't mean you agree.</p><button class="btn pri" data-act="dack" data-id="${e.id}">Acknowledge result</button>`}</div>`}
+function kpiMini(e){return e.kp.length?`<div class="scroll"><table class="stack"><thead><tr><th>KPI</th><th class="num">Current</th><th class="num">Target</th><th class="num">Progress</th><th class="num">Rating</th></tr></thead><tbody>${e.kp.map(k=>{const p=prog(k);return `<tr><td>${esc(k.t)}</td><td class="num">${fv(k.c,k.u)}</td><td class="num">${fv(k.g,k.u)}</td><td class="num">${Math.round(p)}%</td><td class="num"><b>${kr(p)}</b> of 4</td></tr>`}).join('')}</tbody></table></div>`:'<p class="mute">No KPIs set.</p>'}
+function nSelf(e){
+  const ed=e.st.self!=='s'&&e.st.mgr!=='s';
+  return `<h2 class="find">${e.st.self==='s'?'Self assessment submitted.':ed?'Rate yourself on each competency.':'Self assessment closed.'}</h2>
+  <p class="sub">${ed?`The window closed on 21 Nov, but ${esc(e.m)} can still use it until ${fd(NMGREND)}. `:''}Your rating starts the conversation with ${esc(e.m)}. Only your manager's rating counts in the score.</p>
+  <form data-form="self" data-id="${e.id}" class="cfg" novalidate>
+  ${comps.map(c=>`<fieldset class="comp"><legend>${esc(c.n)}</legend><div class="rcards">${c.d.map((d,j)=>`<div class="rcard"><input type="radio" id="sf-${c.id}-${j+1}" name="${c.id}" value="${j+1}" ${e.sc[c.id]===j+1?'checked':''} ${ed?'':'disabled'}><label for="sf-${c.id}-${j+1}"><b>${j+1}. ${LV[j]}</b><span>${esc(d)}</span></label></div>`).join('')}</div></fieldset>`).join('')}
+  ${ed?'<p class="ferr" role="alert"></p><button class="btn pri">Submit self assessment</button>':''}</form>`}
 function prows(){
   const L=fe();
   if(!L.length)return `<tr><td colspan="7"><div class="empty-in"><b>No one matches these filters.</b><button class="btn ghost" data-act="clearf">Clear filters</button></div></td></tr>`;
@@ -811,17 +846,17 @@ function pInd(){
   return `<div class="fbar"><div class="fld"><label for="viewas">View as</label><select id="viewas" data-ch="viewas">${opts(vo,S.viewAs)}</select></div>${adm?deptSel(ND):''}<div class="fld"><label for="q">Search people</label><input id="q" type="search" value="${esc(S.q)}" placeholder="Name or role" autocomplete="off"></div></div>
   <p class="sub">${adm?'HR admins see every non-delivery employee.':`${esc(MGR[S.viewAs])} sees only the ${S.viewAs} team.`} Individual KPI score is out of 100 and counts for ${effW().ik}% of the final score. Orange: under 50, an average KPI rating below 2.</p>
   <div class="scroll"><table class="stack"><thead><tr><th>Employee</th><th>Department</th><th>Manager</th><th class="num">KPIs</th><th class="num">On target</th><th>Individual KPI score</th></tr></thead><tbody id="ptbody">${indRows()}</tbody></table></div>`}
-function pIndD(e){
+function pIndD(e,mine){
   const sc=setSc(e.kp),on=e.kp.filter(k=>kr(prog(k))>=3).length,wt=sum(e.kp.map(k=>k.w)),W=effW();
   const chain=k=>{const d=findK(k.p),c=d&&findK(d.p);return [d&&`${d.t} (${e.d})`,c&&`${c.t} (company)`].filter(Boolean).join(' → ')||'No parent KPI'};
-  return `<button class="btn ghost back" data-act="kpiback">Back to all employees</button>
-  <div class="pdh"><div><h2>KPI 2026 - ${esc(e.n)}</h2><p class="sub">${esc(e.r)}, ${e.d}. Manager ${esc(e.m)}.</p></div><div class="btns"><button class="btn" data-act="card" data-id="${e.id}">Open scorecard</button><button class="btn pri" data-act="addkpi" data-id="${e.id}">Add KPI</button></div></div>
+  return `${mine?'':'<button class="btn ghost back" data-act="kpiback">Back to all employees</button>'}
+  <div class="pdh"><div><h2>${mine?'My KPIs 2026':`KPI 2026 - ${esc(e.n)}`}</h2><p class="sub">${mine?`Update the current value as results come in. ${esc(e.m)} verifies the values before calibration.`:`${esc(e.r)}, ${e.d}. Manager ${esc(e.m)}.`}</p></div>${mine?'':`<div class="btns"><button class="btn" data-act="card" data-id="${e.id}">Open scorecard</button><button class="btn pri" data-act="addkpi" data-id="${e.id}">Add KPI</button></div>`}</div>
   ${figs([[sc==null?'None':f1(sc),'Individual KPI score','Out of 100'],[`${on} of ${e.kp.length}`,'KPIs on target'],[`${wt}%`,'Total weight',wt===100?'Adds up to 100%':'Should add up to 100%'],[`${W.ik}%`,'Share of final score']])}
   ${wt!==100?`<p class="warn-t">Weights add up to ${wt}%. Adjust them so the score is fair.</p>`:''}
   ${e.kp.length?`<div class="kcards">${e.kp.map(k=>{const p=prog(k),r=kr(p);return `<article class="kc"><div class="kch"><div><h3>${esc(k.t)}</h3><p class="mute">Supports ${esc(chain(k))}</p></div><span class="tag ${r===1?'warn':''}">${KS[r]}</span></div>
   ${pbar(k)}
   <dl class="kgrid"><div><dt>Direction</dt><dd>${k.g<k.s?'Lower is better':'Higher is better'}</dd></div><div><dt>Start</dt><dd>${fv(k.s,k.u)}</dd></div><div><dt>Target</dt><dd>${fv(k.g,k.u)}</dd></div><div><dt>Mid-year</dt><dd>${k.mid!=null?fv(k.mid,k.u):'Not recorded'}</dd></div><div><dt><label for="kc-${k.id}">Current, ${esc(k.u)}</label></dt><dd><input class="cur" type="number" step="any" id="kc-${k.id}" data-kc="${k.id}" value="${k.c}"></dd></div><div><dt>Progress</dt><dd>${Math.round(p)}%</dd></div><div><dt>Rating</dt><dd><b>${r}</b> of 4</dd></div><div><dt>Weight</dt><dd>${k.w}%</dd></div></dl>
-  ${S.viewAs==='admin'?`<button class="btn ghost" data-act="delkpi" data-id="${e.id}:${k.id}">Remove KPI</button>`:''}</article>`}).join('')}</div>`:`<div class="state"><h2>No KPIs yet</h2><p>Add the first KPI. It must support a ${e.d} department KPI.</p></div>`}
+  ${S.viewAs==='admin'&&!mine?`<button class="btn ghost" data-act="delkpi" data-id="${e.id}:${k.id}">Remove KPI</button>`:''}</article>`}).join('')}</div>`:`<div class="state"><h2>No KPIs yet</h2><p>Add the first KPI. It must support a ${e.d} department KPI.</p></div>`}
   <div class="quote"><b>Mid-year check-in</b><p>${esc(e.mn)}</p></div>`}
 function openUpd(scope){
   const L=scope==='co'?coK:(deptK[scope]||[]);
@@ -1043,7 +1078,7 @@ const pendOf=e=>e.tr==='N'&&(e.st.self!=='s'||e.st.mgr!=='s');
 document.addEventListener('click',ev=>{
   const b=ev.target.closest('[data-act]');if(!b||b.disabled)return;const id=b.dataset.id,a=b.dataset.act;
   if(a==='close'){dlg.close();return}
-  if(a==='tab'){S[b.dataset.k]=b.dataset.v;if(b.dataset.k==='track'){S.dept='All';S.q=''}render()}
+  if(a==='tab'){S[b.dataset.k]=b.dataset.v;if(b.dataset.k==='track'){S.dept='All';S.q='';S.dshared=false}render()}
   else if(a==='card'){S.card=id;S.track='N';S.perfTab='card';if(S.route!=='performance')location.hash='performance';else{render();main.querySelector('h2')?.scrollIntoView()}}
   else if(a==='remind'){emp(id).reminded=true;toast(`Reminder sent to ${emp(id).n}.`);render()}
   else if(a==='remindall'){let k=0;emps.forEach(e=>{if(!e.reminded&&pendOf(e)){e.reminded=true;k++}});toast(`Reminders sent to ${k} people.`);render()}
@@ -1093,6 +1128,7 @@ document.addEventListener('change',ev=>{
   const t=ev.target,d=t.dataset;
   if(t.id==='pv'){S.pv=t.value;render();return}
   if(d.ch==='dept'){S.dept=t.value;render('dept')}
+  else if(d.ch==='nview'){S.nview=t.value;S.nMeTab='me';S.dshared=false;render('nview')}
   else if(d.ch==='dview'){S.dview=t.value;S.dMeTab='me';S.dGive=null;S.dSel=null;S.dshared=false;render('dview')}
   else if(d.ch==='dshared'){S.dshared=t.checked;render('dshared')}
   else if(d.ch==='viewas'){S.viewAs=t.value;S.kpiSel=null;render('viewas')}
@@ -1144,6 +1180,7 @@ main.addEventListener('submit',ev=>{
     if(n('dmin')>n('dmaxr'))return err('Minimum responses cannot be more than the number of reviewers.');
     DCFG.w={ind:n('dw_ind'),dept:n('dw_dept'),co:n('dw_co'),mgr:n('dw_mgr'),pearl:n('dw_pearl'),col:n('dw_col'),csat:n('dw_csat')};DCFG.util=[n('du0'),n('du1'),n('du2')];DCFG.minH=n('dminh');DCFG.maxR=Math.round(n('dmaxr'));DCFG.minCol=Math.round(n('dmin'));DCFG.noCsat=v.dnc;
     toast('Delivery settings saved. Every score recalculated.');render()}
+  else if(k==='self'){const e=emp(f.dataset.id),miss=comps.filter(c=>!v[c.id]);if(miss.length)return err(`Rate ${miss.map(c=>c.n).join(', ')}.`);comps.forEach(c=>e.sc[c.id]=+v[c.id]);e.st.self='s';toast(`Self assessment submitted. ${e.m} can see it now.`);render()}
   else if(k==='give'){const e=emp(f.dataset.id),me=emp(S.dview),a=[0,1,2,3].map(i=>+v['c'+i]||0);
     if(a.some(x=>!x))return err(`Rate all ${PCR.length} criteria.`);
     const was=gaveTo(me,e);RS[e.id+'|'+me.n]={st:'s',a,note:(v.note||'').trim()};S.dGive=null;toast(was?`Answers for ${e.n} updated.`:`360 review for ${e.n} submitted.`);render();main.querySelector(`[data-act=dgive][data-id="${e.id}"]`)?.focus()}

@@ -3,7 +3,7 @@
 Interactive single-file prototype (`index.html`) for the Talent Management and OD modules of the HRIS revamp:
 
 - **Performance (delivery):** Pearl-based scoring, manager review, calibration, settings
-- **Performance (non-delivery):** yearly cycle, KPI cascade (company > department > person), scorecards, calibration, HR settings
+- **Performance (non-delivery):** yearly cycle, KPI cascade (company > department > person), scorecards, calibration, HR settings, and a View as employee mode (my review, my KPIs, self assessment)
 - **Career and 9-box**, **PIP**, **IDP** (70-20-10), **Engagement survey**
 
 Open `index.html` in a browser. All people, KPIs, scores and survey results are sample data, and changes reset on reload.
