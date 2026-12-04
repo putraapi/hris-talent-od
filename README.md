@@ -16,3 +16,5 @@ Final score (0 to 100) = 70% individual (70% individual KPI + 30% competency) + 
 - The final score maps to a tier (A to D) that drives merit. Tier bands and merit figures are placeholders until HR confirms them.
 
 Delivery scoring (Pearl 360) is planned for the next iteration.
+
+Link testing: https://putraapi.github.io/hris-talent-od/
