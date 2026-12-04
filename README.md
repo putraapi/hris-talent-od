@@ -8,6 +8,15 @@ Interactive single-file prototype (`index.html`) for the Talent Management and O
 
 Open `index.html` in a browser. All people, KPIs, scores and survey results are sample data, and changes reset on reload.
 
+## Roles (View as)
+
+Both tracks have a View as menu: HR admin, department head, manager or employee.
+
+- **Employee:** overview (company OKR and own department KPI), my review, and either my KPIs and self assessment (non-delivery) or 360 reviews to give (delivery).
+- **Manager:** everything an employee sees, plus My team to review direct reports.
+- **Department head:** overview with their department KPI to update (delivery utilisation comes from the PSOhub import), My team to review their managers, Department to approve the reviews their managers wrote, and the final sign-off after HR locks calibration.
+- Approval goes to the reviewer's own manager: the head approves reviews written by managers; reviews written by a head go to Anton Gunawan (sample name).
+
 ## Non-delivery scoring
 
 Final score (0 to 100) = 70% individual (70% individual KPI + 30% competency) + 20% department KPI + 10% company KPI.
