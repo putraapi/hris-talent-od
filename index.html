@@ -292,9 +292,26 @@ input.cur{width:7.5em;text-align:right;font-variant-numeric:tabular-nums}
 .sc{font-size:22px;font-weight:600;font-variant-numeric:tabular-nums}
 .dep .inner{padding:0 0 18px 18px}
 .dep .inner .btn{margin-top:12px}
-@media(max-width:1100px){.sct{grid-template-columns:minmax(0,1fr)}.split{grid-template-columns:minmax(0,1fr)}.panel{position:static}.cols{grid-template-columns:minmax(0,1fr)}}
+.lnk{font:inherit;font-weight:600;color:var(--ink);background:none;border:0;padding:0;text-align:left;text-decoration:underline;text-underline-offset:3px;min-height:44px}
+.lnk:hover{text-decoration-thickness:2px}
+.scw{display:flex;align-items:center;gap:10px;min-width:180px}
+.scw .pb{flex:1}
+.scw b{font-variant-numeric:tabular-nums;min-width:3em;text-align:right}
+.back{padding-left:0;margin-bottom:8px}
+.kcards{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:14px;margin-bottom:18px}
+.kc{border:1px solid var(--line);border-radius:8px;padding:16px}
+.kch{display:flex;flex-wrap:wrap;justify-content:space-between;gap:12px;align-items:flex-start;margin-bottom:12px}
+.kch h3{margin:0 0 2px}
+.kch .tag{flex:none}
+.kch>div{min-width:0}
+.kch p{margin:0;font-size:14px}
+.kgrid{display:grid;grid-template-columns:repeat(4,minmax(0,1fr));gap:10px 14px;margin:14px 0 4px}
+.kgrid dt{font-size:13px;color:var(--mute);font-weight:500}
+.kgrid dd{margin:0;font-variant-numeric:tabular-nums}
+.kgrid input.cur{width:100%;max-width:9em;text-align:left}
+@media(max-width:1100px){.kcards{grid-template-columns:minmax(0,1fr)}.sct{grid-template-columns:minmax(0,1fr)}.split{grid-template-columns:minmax(0,1fr)}.panel{position:static}.cols{grid-template-columns:minmax(0,1fr)}}
 @media(max-width:900px){.app{grid-template-columns:minmax(0,1fr)}.side{position:static;height:auto;padding:12px max(3vw,16px);gap:10px;flex-direction:row;flex-wrap:wrap;align-items:center}.brand{padding:0;flex:1}.nav{flex-direction:row;gap:4px;overflow-x:auto;order:3;width:100%}.nav a{white-space:nowrap;flex:none}.foot{margin:0;padding:0;display:flex;gap:10px;align-items:center}.foot .fld{margin:0}.foot p{display:none}.stages,.stages.s6{grid-template-columns:minmax(0,1fr)}.rcards,.row4{grid-template-columns:repeat(2,minmax(0,1fr))}.ovco{grid-template-columns:minmax(0,1fr);gap:8px}.kl{grid-template-columns:minmax(0,1fr) minmax(0,1fr)}.kl>div:first-child{grid-column:1/-1}.kl .pb{grid-column:1/-1}.dhead{display:none}.dep summary{grid-template-columns:minmax(0,1fr) auto}.dep summary .pb{grid-column:1/-1;grid-row:2}.dep summary>span:nth-of-type(3),.dep summary>span:nth-of-type(4){font-size:14px;color:var(--mute)}.stages li{flex-direction:row;flex-wrap:wrap;gap:4px 12px}.idp{grid-template-columns:minmax(0,1fr)}.ilist{flex-direction:row;overflow-x:auto}.iitem{min-width:230px}.g{grid-template-columns:minmax(0,1fr) 180px}.g .gst{grid-column:1/-1}.drow{grid-template-columns:minmax(0,1fr) auto}.drow .dbar{grid-column:1/-1;grid-row:2}.row3{grid-template-columns:minmax(0,1fr)}}
-@media(max-width:600px){h1{font-size:28px}table{font-size:14px}th,td{padding:6px 4px}.stack thead{display:none}.stack tr{display:grid;padding-block:10px;border-bottom:1px solid var(--line)}.stack td{display:flex;justify-content:space-between;align-items:center;gap:12px;border:0;text-align:right}.stack td::before{content:attr(data-l);color:var(--mute);font-size:13px;text-align:left;flex:none}.stack td .nm{text-align:right}.g,.g.d1,.g.d2{grid-template-columns:minmax(0,1fr)}.g.d1{padding-left:14px}.g.d2{padding-left:28px}.rate{grid-template-columns:minmax(0,1fr)}.rate legend{float:none}.row2,.rcards{grid-template-columns:minmax(0,1fr)}.cell{min-height:120px;padding:6px}.cell .hint{display:none}.ch{font-size:13px;flex-direction:column}.chip{padding:4px 8px 4px 4px;font-size:13px}.chip .av{width:28px;height:28px}.xlab{margin-left:40px}.mixl{grid-template-columns:minmax(0,1fr)}.foot .fld label{display:none}}
+@media(max-width:600px){h1{font-size:28px}table{font-size:14px}th,td{padding:6px 4px}.stack thead{display:none}.stack tr{display:grid;padding-block:10px;border-bottom:1px solid var(--line)}.stack td{display:flex;justify-content:space-between;align-items:center;gap:12px;border:0;text-align:right}.stack td::before{content:attr(data-l);color:var(--mute);font-size:13px;text-align:left;flex:none}.stack td .nm{text-align:right}.g,.g.d1,.g.d2{grid-template-columns:minmax(0,1fr)}.g.d1{padding-left:14px}.g.d2{padding-left:28px}.rate{grid-template-columns:minmax(0,1fr)}.rate legend{float:none}.row2,.rcards{grid-template-columns:minmax(0,1fr)}.kgrid{grid-template-columns:repeat(2,minmax(0,1fr))}.scw{min-width:0}.cell{min-height:120px;padding:6px}.cell .hint{display:none}.ch{font-size:13px;flex-direction:column}.chip{padding:4px 8px 4px 4px;font-size:13px}.chip .av{width:28px;height:28px}.xlab{margin-left:40px}.mixl{grid-template-columns:minmax(0,1fr)}.foot .fld label{display:none}}
 @media(prefers-reduced-motion:reduce){*{transition:none!important;animation:none!important}}
 </style>
 </head>
@@ -433,7 +450,7 @@ const HC=surveys[0].res.inv;
 const plans=[{id:'ap1',drv:'Growth',dept:'General Affairs',t:'Publish a career path for every GA role',owner:'Hendra Wijaya',due:'2027-02-28'},{id:'ap2',drv:'Workload',dept:'Delivery',t:'Two report-writing days after every engagement',owner:'Bima Santoso',due:'2027-01-31'}];
 const ST=[['KPI setting','2026-01-05','2026-01-30'],['Mid-year check-in','2026-07-01','2026-07-31'],['Self assessment','2026-11-10','2026-11-21'],['Manager assessment and approval','2026-11-24','2026-12-12'],['Calibration','2026-12-15','2026-12-19'],['Sharing and sign-off','2027-01-05','2027-01-16']];
 const EMPTY={performance:['No performance cycle running','Start the yearly cycle to cascade KPIs and collect assessments.'],'nine-box':['No one placed yet','People appear on the grid once their final score is in.'],pip:['No improvement plans','Plans you start show up here with their objectives and check-ins.'],idp:['No development plans yet','Create an IDP here or from someone\'s 9-box card.'],engagement:['No survey results yet','Results appear once a survey closes with at least 5 responses in a group.']};
-const S={route:'performance',pv:'live',track:'N',perfTab:'over',dept:'All',q:'',locked:false,cal:{},card:'e5',sel9:null,pipFilter:'Active',pipSel:'p1',idpSel:'i1',engTab:'results',drv:null,fn:null,ret:null,n:100};
+const S={route:'performance',viewAs:'admin',kpiSel:null,pv:'live',track:'N',perfTab:'over',dept:'All',q:'',locked:false,cal:{},card:'e5',sel9:null,pipFilter:'Active',pipSel:'p1',idpSel:'i1',engTab:'results',drv:null,fn:null,ret:null,n:100};
 const uid=p=>p+(++S.n);
 const main=document.getElementById('main'),dlg=document.getElementById('dlg'),toastEl=document.getElementById('toast');
 let tt;
@@ -464,8 +481,8 @@ function vPerf(){
   const sub=S.track==='D'?'Delivery consultants are scored through Pearl 360. This page connects to it in the next iteration.':`Yearly cycle for ${nd().length} people in ${ND.length} support departments. KPIs cascade from company to department to person.`;
   let b;
   if(S.track==='D')b=pDelivery();
-  else b={over:pOver,kpi:pKpi,card:pCard,cal:pCal,cfg:pCfg}[S.perfTab]();
-  return head('2026 performance cycle',sub)+tabs('track',[['N','Non-delivery'],['D','Delivery']],'tabs seg2')+(S.track==='N'?tabs('perfTab',[['over','Overview'],['kpi','KPI matrix'],['card','Scorecard'],['cal','Calibration'],['cfg','HR settings']]):'')+wrap(b)}
+  else b={over:pOver,ind:pInd,card:pCard,cal:pCal,cfg:pCfg}[S.perfTab]();
+  return head('2026 performance cycle',sub)+tabs('track',[['N','Non-delivery'],['D','Delivery']],'tabs seg2')+(S.track==='N'?tabs('perfTab',[['over','Overview'],['ind','Individual KPI'],['card','Scorecard'],['cal','Calibration'],['cfg','HR settings']]):'')+wrap(b)}
 function pDelivery(){
   return `<div class="state" style="text-align:left"><h2>Delivery scoring is next</h2><p style="margin:0 0 12px">Planned structure, from the proposal you shared:</p>
   <ul class="plain"><li><b>70% individual:</b> 40% manager review (work delivered, quality, targets) and 60% Pearl 360 (colleagues 55%, client CSAT 45%)</li><li><b>20% department:</b> delivery team utilisation rate</li><li><b>10% company KPI:</b> the same company KPIs as non-delivery</li></ul>
@@ -486,28 +503,47 @@ function pOver(){
   const low=dl.filter(x=>x.s!=null).reduce((a,b)=>b.s<a.s?b:a);
   return `<h2 class="find">Company OKR at ${f1(co)} out of 100. ${low.d} is the lowest department at ${f1(low.s)}.</h2>
   <p class="sub">Scores use each KPI's 1 to 4 rating converted to 100. Bars run to the ${CFG.cap}% cap; the grey line is the target. Orange means under ${CFG.band[0]}% of target.</p>
-  <section class="ovco" aria-labelledby="h-co"><div><h3 id="h-co">Company OKR</h3><p class="big">${f1(co)}</p><p class="sub">out of 100, ${coK.filter(k=>kr(prog(k))>=3).length} of ${coK.length} KPIs on target. Counts for ${CFG.w.co}% of everyone's final score.</p></div>
+  <section class="ovco" aria-labelledby="h-co"><div><h3 id="h-co">Company OKR</h3><p class="big">${f1(co)}</p><p class="sub">out of 100, ${coK.filter(k=>kr(prog(k))>=3).length} of ${coK.length} KPIs on target. Counts for ${CFG.w.co}% of everyone's final score.</p><button class="btn" data-act="updk" data-v="co">Update company values</button></div>
   <div class="klist">${coK.map(kline).join('')}</div></section>
   <section aria-labelledby="h-dep"><div class="bar"><h3 id="h-dep" style="margin:0">Department KPI, non-delivery</h3><p class="sub">Open a department to see its KPIs. Counts for ${CFG.w.dept}% of each member's final score.</p></div>
   <div class="dhead" aria-hidden="true"><span>Department</span><span>Score out of 100</span><span></span><span>KPIs</span><span>Manager assessments</span></div>
   ${dl.map(x=>`<details class="dep"><summary><span class="dn"><b><span class="car" aria-hidden="true"></span>${x.d}</b><span class="mute">Head: ${esc(MGR[x.d])}</span></span><div class="pb" role="img" aria-label="Score ${f1(x.s)} of 100"><i class="${x===low?'off':''}" style="width:${x.s||0}%"></i></div><span class="sc">${x.s==null?'No KPIs':f1(x.s)}</span><span class="${x.on<x.K.length?'':'mute'}">${x.on} of ${x.K.length} on target</span><span>${x.done} of ${x.P.length} assessed</span></summary>
-  <div class="inner"><div class="klist">${x.K.length?x.K.map(kline).join(''):'<p class="mute">No department KPIs set yet.</p>'}</div><button class="btn" data-act="gokpi" data-v="${x.d}">Open ${x.d} in the KPI matrix</button></div></details>`).join('')}</section>
+  <div class="inner"><div class="klist">${x.K.length?x.K.map(kline).join(''):'<p class="mute">No department KPIs set yet.</p>'}</div><button class="btn" data-act="updk" data-v="${x.d}">Update ${x.d} values</button></div></details>`).join('')}</section>
   <section aria-labelledby="h-cyc" style="margin-top:34px"><div class="bar"><h3 id="h-cyc" style="margin:0">Assessment progress</h3><button class="btn" data-act="remindall" ${pendN?'':'disabled'}>Remind everyone pending (${pendN})</button></div>
   ${scale('2026-01-01','2027-01-31',segs)}
   <ol class="stages s6">${ST.map(([l,a,b])=>{const x=b<TD?'Done':a<=TD?'In progress':'Upcoming';return `<li class="${x==='In progress'?'cur':''}"><b>${l}</b><span>${fds(a)} to ${fds(b)}</span><span class="mute">${x}</span></li>`}).join('')}</ol>
   ${figs([[`${c('self')}/${n}`,'Self assessments'],[`${c('mgr')}/${n}`,'Manager assessments'],[`${c('appr')}/${n}`,'Approved by next-level manager'],[Math.max(0,days(TD,'2026-12-12')),'Days until assessments close','Closes 12 Dec 2026']])}</section>`}
 function findK(id){return coK.find(k=>k.id===id)||Object.values(deptK).flat().find(k=>k.id===id)||nd().flatMap(e=>e.kp).find(k=>k.id===id)}
-const krow=(k,lvl,owner,dep)=>{const p=prog(k),lo=k.g<k.s;
-  return `<tr class="lv${dep}"><td><div class="nm" style="padding-left:${dep*18}px"><b>${esc(k.t)}</b><span class="mute">${lvl}, ${esc(owner)}</span></div></td><td class="dir">${lo?'Lower is better':'Higher is better'}</td><td class="num">${fv(k.s,k.u)}</td><td class="num">${fv(k.g,k.u)}</td><td class="num">${k.mid!=null?fv(k.mid,k.u):''}</td><td class="num"><input class="cur" type="number" step="any" id="kc-${k.id}" data-kc="${k.id}" value="${k.c}" aria-label="Current value, ${esc(k.t)} (${esc(k.u)})"></td><td class="num">${Math.round(p)}%</td><td class="num"><b>${kr(p)}</b></td><td class="num">${k.w}%</td></tr>`};
-function pKpi(){
-  const ds=S.dept==='All'?ND:[S.dept];let rows='';
-  coK.forEach(c=>{rows+=krow(c,'Company','Leadership',0);ds.forEach(d=>(deptK[d]||[]).filter(k=>k.p===c.id).forEach(k=>{rows+=krow(k,'Department',d,1);nd().filter(e=>e.d===d).forEach(e=>e.kp.filter(x=>x.p===k.id).forEach(x=>{rows+=krow(x,'Individual',e.n,2)}))}))});
-  const owners=[['Company',coK],...ND.map(d=>[d,deptK[d]||[]]),...nd().map(e=>[e.n,e.kp])],bad=owners.filter(([,L])=>L.length&&sum(L.map(k=>k.w))!==100);
-  const b=CFG.band;
-  return `<div class="bar"><div><p class="sub" style="max-width:76ch">Progress = (current − start) ÷ (target − start), capped at ${CFG.cap}%. The same formula covers lower-is-better KPIs, because the target sits below the start. Each KPI then becomes a 1 to 4 rating: under ${b[0]}% is 1, ${b[0]}% to ${b[1]-1}% is 2, ${b[1]}% to ${b[2]-1}% is 3, ${b[2]}% and above is 4.</p></div><div class="btns">${deptSel(ND)}<button class="btn pri" data-act="addkpi" style="align-self:flex-end;margin-bottom:14px">Add KPI</button></div></div>
-  ${bad.length?`<p class="warn-t">Weights don't add up to 100% for: ${bad.map(([o,L])=>`${esc(o)} (${sum(L.map(k=>k.w))}%)`).join(', ')}.</p>`:''}
-  <div class="scroll"><table class="kt"><thead><tr><th>KPI</th><th>Direction</th><th class="num">Start</th><th class="num">Target</th><th class="num">Mid-year</th><th class="num">Current</th><th class="num">Progress</th><th class="num">Rating</th><th class="num">Weight</th></tr></thead><tbody>${rows}</tbody></table></div>
-  ${figs([[f1(coScore()),'Company KPI score','Out of 100'],...ds.map(d=>[f1(dScore(d)),`${d} KPI score`,'Out of 100'])])}`}
+const visible=e=>S.viewAs==='admin'||e.d===S.viewAs;
+function indRows(){
+  const L=nd().filter(e=>visible(e)&&(S.viewAs!=='admin'||inDept(e))&&(!S.q||(e.n+' '+e.r).toLowerCase().includes(S.q.toLowerCase())));
+  if(!L.length)return `<tr><td colspan="6"><div class="empty-in"><b>No one matches these filters.</b><button class="btn ghost" data-act="clearf">Clear filters</button></div></td></tr>`;
+  return L.map(e=>{const sc=setSc(e.kp),on=e.kp.filter(k=>kr(prog(k))>=3).length,wt=sum(e.kp.map(k=>k.w));
+    return `<tr><td><div class="nm"><button class="lnk" data-act="kpisel" data-id="${e.id}">KPI 2026 - ${esc(e.n)}</button><span class="mute">${esc(e.r)}</span></div></td><td>${e.d}</td><td>${esc(e.m)}</td><td class="num">${e.kp.length}${wt!==100?` <span class="warn-t">(weights ${wt}%)</span>`:''}</td><td class="num">${on} of ${e.kp.length}</td><td><div class="scw"><div class="pb" aria-hidden="true"><i class="${sc!=null&&sc<50?'off':''}" style="width:${sc||0}%"></i></div><b>${sc==null?'No KPIs':f1(sc)}</b></div></td></tr>`}).join('')}
+function pInd(){
+  const e=S.kpiSel&&emp(S.kpiSel);
+  if(e&&visible(e))return pIndD(e);
+  const adm=S.viewAs==='admin',vo=[['admin','HR admin, all departments'],...ND.map(d=>[d,`Manager: ${MGR[d]} (${d})`])];
+  return `<div class="fbar"><div class="fld"><label for="viewas">View as</label><select id="viewas" data-ch="viewas">${opts(vo,S.viewAs)}</select></div>${adm?deptSel(ND):''}<div class="fld"><label for="q">Search people</label><input id="q" type="search" value="${esc(S.q)}" placeholder="Name or role" autocomplete="off"></div></div>
+  <p class="sub">${adm?'HR admins see every non-delivery employee.':`${esc(MGR[S.viewAs])} sees only the ${S.viewAs} team.`} Individual KPI score is out of 100 and counts for ${effW().ik}% of the final score. Orange: under 50, an average KPI rating below 2.</p>
+  <div class="scroll"><table class="stack"><thead><tr><th>Employee</th><th>Department</th><th>Manager</th><th class="num">KPIs</th><th class="num">On target</th><th>Individual KPI score</th></tr></thead><tbody id="ptbody">${indRows()}</tbody></table></div>`}
+function pIndD(e){
+  const sc=setSc(e.kp),on=e.kp.filter(k=>kr(prog(k))>=3).length,wt=sum(e.kp.map(k=>k.w)),W=effW();
+  const chain=k=>{const d=findK(k.p),c=d&&findK(d.p);return [d&&`${d.t} (${e.d})`,c&&`${c.t} (company)`].filter(Boolean).join(' → ')||'No parent KPI'};
+  return `<button class="btn ghost back" data-act="kpiback">Back to all employees</button>
+  <div class="pdh"><div><h2>KPI 2026 - ${esc(e.n)}</h2><p class="sub">${esc(e.r)}, ${e.d}. Manager ${esc(e.m)}.</p></div><div class="btns"><button class="btn" data-act="card" data-id="${e.id}">Open scorecard</button><button class="btn pri" data-act="addkpi" data-id="${e.id}">Add KPI</button></div></div>
+  ${figs([[sc==null?'None':f1(sc),'Individual KPI score','Out of 100'],[`${on} of ${e.kp.length}`,'KPIs on target'],[`${wt}%`,'Total weight',wt===100?'Adds up to 100%':'Should add up to 100%'],[`${W.ik}%`,'Share of final score']])}
+  ${wt!==100?`<p class="warn-t">Weights add up to ${wt}%. Adjust them so the score is fair.</p>`:''}
+  ${e.kp.length?`<div class="kcards">${e.kp.map(k=>{const p=prog(k),r=kr(p);return `<article class="kc"><div class="kch"><div><h3>${esc(k.t)}</h3><p class="mute">Supports ${esc(chain(k))}</p></div><span class="tag ${r===1?'warn':''}">${KS[r]}</span></div>
+  ${pbar(k)}
+  <dl class="kgrid"><div><dt>Direction</dt><dd>${k.g<k.s?'Lower is better':'Higher is better'}</dd></div><div><dt>Start</dt><dd>${fv(k.s,k.u)}</dd></div><div><dt>Target</dt><dd>${fv(k.g,k.u)}</dd></div><div><dt>Mid-year</dt><dd>${k.mid!=null?fv(k.mid,k.u):'Not recorded'}</dd></div><div><dt><label for="kc-${k.id}">Current, ${esc(k.u)}</label></dt><dd><input class="cur" type="number" step="any" id="kc-${k.id}" data-kc="${k.id}" value="${k.c}"></dd></div><div><dt>Progress</dt><dd>${Math.round(p)}%</dd></div><div><dt>Rating</dt><dd><b>${r}</b> of 4</dd></div><div><dt>Weight</dt><dd>${k.w}%</dd></div></dl>
+  ${S.viewAs==='admin'?`<button class="btn ghost" data-act="delkpi" data-id="${e.id}:${k.id}">Remove KPI</button>`:''}</article>`}).join('')}</div>`:`<div class="state"><h2>No KPIs yet</h2><p>Add the first KPI. It must support a ${e.d} department KPI.</p></div>`}
+  <div class="quote"><b>Mid-year check-in</b><p>${esc(e.mn)}</p></div>`}
+function openUpd(scope){
+  const L=scope==='co'?coK:(deptK[scope]||[]);
+  openDlg(`<h2>Update ${scope==='co'?'company OKR':scope+' KPI'} values</h2><p class="sub">Enter the latest verified value for each KPI.</p>${L.map(k=>`<div class="fld"><label for="u-${k.id}">${esc(k.t)}, ${esc(k.u)} <span class="mute">(target ${fv(k.g,k.u)})</span></label><input type="number" step="any" id="u-${k.id}" name="${k.id}" value="${k.c}"></div>`).join('')}`,[['save','Save values']],f=>{
+    if(L.some(k=>(f.get(k.id)||'').trim()===''||Number.isNaN(+f.get(k.id))))return 'Every KPI needs a number.';
+    L.forEach(k=>k.c=+f.get(k.id));toast('Values saved. Scores recalculated.')})}
 function tscale(f){
   const T=[...CFG.tiers].sort((a,b)=>a.min-b.min),cur=tierOf(f);
   return `<div class="tsc" aria-hidden="true"><div class="tsb">${T.map((t,i)=>{const hi=i<T.length-1?T[i+1].min:100;return `<div class="tseg${cur&&cur.k===t.k?' on':''}" style="width:${hi-t.min}%"><span>${t.k}</span></div>`}).join('')}</div>${f!=null?`<div class="ptr${f>70?' flip':''}" style="left:${f}%"><b>${f1(f)}</b></div>`:''}</div><div class="ends"><span>0</span><span>100</span></div>`}
@@ -524,7 +560,7 @@ function pCard(){
   <div class="scroll"><table class="brk"><thead><tr><th>Part</th><th class="num">Score</th><th class="num">Weight</th><th class="num">Points</th></tr></thead><tbody>${rowsB.map(([l,v,w])=>`<tr><td>${l}</td><td class="num">${v==null?'<span class="mute">Pending</span>':f1(v)}</td><td class="num">${w}%</td><td class="num">${v==null?'':f1(v*w/100)}</td></tr>`).join('')}<tr class="tot"><td>Final</td><td></td><td class="num">100%</td><td class="num">${s.f==null?'':f1(s.f)}</td></tr></tbody></table></div></div>
   <h3>Individual KPIs</h3><div class="scroll"><table class="kt"><thead><tr><th>KPI</th><th>Supports</th><th class="num">Start</th><th class="num">Target</th><th class="num">Mid-year</th><th class="num">Current</th><th class="num">Progress</th><th class="num">Rating</th><th class="num">Weight</th></tr></thead><tbody>
   ${e.kp.map(x=>{const p=prog(x),par=findK(x.p);return `<tr><td><b>${esc(x.t)}</b><br><span class="mute">${x.g<x.s?'Lower is better':'Higher is better'}</span></td><td>${par?esc(par.t):''}</td><td class="num">${fv(x.s,x.u)}</td><td class="num">${fv(x.g,x.u)}</td><td class="num">${fv(x.mid,x.u)}</td><td class="num">${fv(x.c,x.u)}</td><td class="num">${Math.round(p)}%</td><td class="num"><b>${kr(p)}</b></td><td class="num">${x.w}%</td></tr>`}).join('')}</tbody></table></div>
-  <p class="hint">Current values are edited in the KPI matrix by the KPI owner and verified before calibration.</p>
+  <p class="hint">Current values are updated under Individual KPI by the employee or manager and verified before calibration.</p>
   <div class="quote"><b>Mid-year check-in</b><p>${esc(e.mn)}</p></div>
   <h3>Competencies</h3><p class="sub">Manager rating counts. Self rating is shown for the conversation. ${editable?'':'Locked: the assessment is approved.'}</p>
   ${comps.map(c=>`<fieldset class="comp"><legend>${esc(c.n)}</legend><p class="mute" style="margin:0 0 8px">Self: ${e.sc[c.id]?`${e.sc[c.id]}, ${LV[e.sc[c.id]-1]}`:'not rated'}</p><div class="rcards">${c.d.map((d,j)=>`<div class="rcard"><input type="radio" id="mc-${e.id}-${c.id}-${j+1}" name="mc-${c.id}" data-mc="${e.id}:${c.id}" value="${j+1}" ${e.mc[c.id]===j+1?'checked':''} ${editable?'':'disabled'}><label for="mc-${e.id}-${c.id}-${j+1}"><b>${j+1}. ${LV[j]}</b><span>${esc(d)}</span></label></div>`).join('')}</div></fieldset>`).join('')}
@@ -561,10 +597,10 @@ function pCfg(){
   <div class="row4">${c.d.map((d,j)=>`<div class="fld"><label for="cd-${c.id}-${j}">${j+1}. ${LV[j]}</label><textarea id="cd-${c.id}-${j}" name="d${j}" rows="3">${esc(d)}</textarea></div>`).join('')}</div>
   <p class="ferr" role="alert"></p><div class="btns"><button class="btn">Save ${esc(c.n)}</button><button type="button" class="btn ghost" data-act="delcomp" data-id="${c.id}" ${comps.length<2?'disabled':''}>Remove</button></div></fieldset></form>`).join('')}
   <form data-form="addcomp" class="cfg" novalidate><div class="fbar"><div class="fld"><label for="ncn">New competency</label><input type="text" id="ncn" name="n" placeholder="e.g. Customer focus"></div><button class="btn" style="margin-bottom:14px">Add competency</button></div><p class="ferr" role="alert"></p></form>`}
-function openKpi(){
+function openKpi(pre){
   const own=[['co','Company (Leadership)'],...ND.map(d=>['d:'+d,'Department: '+d]),...nd().map(e=>['e:'+e.id,'Person: '+e.n])];
   const par=[['','None (company KPI)'],...coK.map(k=>[k.id,'Company: '+k.t]),...ND.flatMap(d=>(deptK[d]||[]).map(k=>[k.id,d+': '+k.t]))];
-  openDlg(`<h2>Add KPI</h2><div class="row2"><div class="fld"><label for="ko">Owner</label><select id="ko" name="o">${opts(own)}</select></div><div class="fld"><label for="kp">Supports</label><select id="kp" name="p">${opts(par)}</select></div></div>
+  openDlg(`<h2>Add KPI</h2><div class="row2"><div class="fld"><label for="ko">Owner</label><select id="ko" name="o">${opts(own,pre?'e:'+pre:'co')}</select></div><div class="fld"><label for="kp">Supports</label><select id="kp" name="p">${opts(par,pre?((deptK[emp(pre).d]||[])[0]||{}).id:'')}</select></div></div>
   <div class="row2"><div class="fld"><label for="kt">KPI</label><input type="text" id="kt" name="t" placeholder="e.g. Invoice accuracy"></div><div class="fld"><label for="ku">Unit</label><input type="text" id="ku" name="u" placeholder="%, days, IDR m"></div></div>
   <div class="row4"><div class="fld"><label for="ks">Start</label><input type="number" step="any" id="ks" name="s"></div><div class="fld"><label for="kg">Target</label><input type="number" step="any" id="kg" name="g"></div><div class="fld"><label for="kc">Current</label><input type="number" step="any" id="kc" name="c"></div><div class="fld"><label for="kw">Weight %</label><input type="number" step="any" id="kw" name="w"></div></div>
   <p class="hint">For a lower-is-better KPI, set the target below the start. Department KPIs support a company KPI; individual KPIs support a KPI of their own department.</p>`,[['add','Add KPI']],f=>{
@@ -728,8 +764,11 @@ document.addEventListener('click',ev=>{
   else if(a==='remind'){emp(id).reminded=true;toast(`Reminder sent to ${emp(id).n}.`);render()}
   else if(a==='remindall'){let k=0;emps.forEach(e=>{if(!e.reminded&&pendOf(e)){e.reminded=true;k++}});toast(`Reminders sent to ${k} people.`);render()}
   else if(a==='clearf'){S.q='';S.dept='All';render('q')}
-  else if(a==='addkpi')openKpi();
-  else if(a==='gokpi'){S.dept=b.dataset.v;S.perfTab='kpi';render();main.querySelector('h1').focus()}
+  else if(a==='addkpi')openKpi(id);
+  else if(a==='kpisel'){S.kpiSel=id;render();main.querySelector('.pdh h2')?.setAttribute('tabindex','-1');main.querySelector('.pdh h2')?.focus()}
+  else if(a==='kpiback'){const was=S.kpiSel;S.kpiSel=null;render();main.querySelector(`[data-act=kpisel][data-id="${was}"]`)?.focus()}
+  else if(a==='updk')openUpd(b.dataset.v);
+  else if(a==='delkpi'){const[eid,kid]=id.split(':'),e=emp(eid),k=e.kp.find(x=>x.id===kid);openDlg(`<h2>Remove ${esc(k.t)}?</h2><p>This removes the KPI from ${esc(e.n)}'s 2026 plan and recalculates the score. Remaining weights won't add up to 100% until you adjust them.</p>`,[['rm','Remove KPI']],()=>{e.kp=e.kp.filter(x=>x.id!==kid);toast('KPI removed.')})}
   else if(a==='mgrsubmit'){const e=emp(id);if(comps.some(c=>!e.mc[c.id])){toast('Rate every competency before submitting.');return}e.st.mgr='s';if(e.st.self!=='s')e.st.self='s';toast(`Manager assessment for ${e.n} submitted. Waiting for ${APPR}.`);render()}
   else if(a==='approve'){const e=emp(id);e.st.appr='s';toast(`Approved. ${e.n} is ready for calibration.`);render()}
   else if(a==='lock'){
@@ -758,6 +797,7 @@ document.addEventListener('change',ev=>{
   const t=ev.target,d=t.dataset;
   if(t.id==='pv'){S.pv=t.value;render();return}
   if(d.ch==='dept'){S.dept=t.value;render('dept')}
+  else if(d.ch==='viewas'){S.viewAs=t.value;S.kpiSel=null;render('viewas')}
   else if(d.ch==='card'){S.card=t.value;render('cardp')}
   else if(['pot','risk','ready'].includes(d.ch)){const e=emp(S.sel9);e[d.ch]=d.ch==='pot'?+t.value:t.value;render(t.id)}
   else if(d.kc){const k=findK(d.kc),v=parseFloat(t.value);if(Number.isNaN(v)){t.value=k.c;toast('Enter a number.');return}k.c=v;render(t.id)}
@@ -769,7 +809,7 @@ document.addEventListener('change',ev=>{
 });
 document.addEventListener('input',ev=>{
   const t=ev.target;
-  if(t.id==='q'){S.q=t.value;const tb=document.getElementById('ptbody');if(tb)tb.innerHTML=prows()}
+  if(t.id==='q'){S.q=t.value;const tb=document.getElementById('ptbody');if(tb)tb.innerHTML=S.perfTab==='ind'?indRows():prows()}
 });
 main.addEventListener('submit',ev=>{
   ev.preventDefault();const f=ev.target,k=f.dataset.form,fd0=new FormData(f),v=Object.fromEntries(fd0),err=m=>{f.querySelector('.ferr').textContent=m};
