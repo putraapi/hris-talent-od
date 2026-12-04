@@ -267,8 +267,33 @@ input.cur{width:7.5em;text-align:right;font-variant-numeric:tabular-nums}
 .rcard input:disabled+label{cursor:not-allowed;opacity:.6}
 .row4{display:grid;grid-template-columns:repeat(4,minmax(0,1fr));gap:12px}
 .cfg fieldset{margin-bottom:18px}
+.find{font-size:26px;line-height:1.2;margin:4px 0 6px;text-wrap:balance}
+.ovco{display:grid;grid-template-columns:minmax(0,240px) minmax(0,1fr);gap:36px;align-items:start;margin:22px 0 34px}
+.ovco h3{margin-top:0}
+.klist{border-top:1px solid var(--line)}
+.kl{display:grid;grid-template-columns:minmax(0,1.4fr) minmax(0,1.3fr) minmax(0,1fr) 11em;gap:16px;align-items:center;padding:12px 0;border-bottom:1px solid var(--line);font-size:15px}
+.kl>div:first-child{display:flex;flex-direction:column}
+.kl .mute{font-size:14px}
+.kv2{font-variant-numeric:tabular-nums}
+.kv2 .mute{white-space:nowrap}
+.pb{position:relative;height:14px;background:var(--soft);border-radius:3px}
+.pb i{position:absolute;left:0;top:0;bottom:0;background:var(--ink);border-radius:3px}
+.pb i.off{background:var(--acc)}
+.pb s{position:absolute;top:-5px;bottom:-5px;width:2px;background:var(--mute)}
+.dhead,.dep summary{display:grid;grid-template-columns:minmax(0,1.4fr) minmax(0,1.3fr) 5.5em minmax(0,1fr) 11em;gap:16px;align-items:center}
+.dhead{font-size:13px;font-weight:600;color:var(--mute);padding:8px 0;border-bottom:1px solid var(--line2)}
+.dep{border-bottom:1px solid var(--line)}
+.dep summary{padding:14px 0;min-height:44px;list-style:none;cursor:pointer}
+.dep summary::-webkit-details-marker{display:none}
+.dep summary:hover{background:var(--soft)}
+.dn{display:flex;flex-direction:column}
+.car{display:inline-block;width:0;height:0;border:5px solid transparent;border-left:7px solid var(--ink);margin-right:8px;transition:transform .15s}
+.dep[open] .car{transform:rotate(90deg) translateX(2px)}
+.sc{font-size:22px;font-weight:600;font-variant-numeric:tabular-nums}
+.dep .inner{padding:0 0 18px 18px}
+.dep .inner .btn{margin-top:12px}
 @media(max-width:1100px){.sct{grid-template-columns:minmax(0,1fr)}.split{grid-template-columns:minmax(0,1fr)}.panel{position:static}.cols{grid-template-columns:minmax(0,1fr)}}
-@media(max-width:900px){.app{grid-template-columns:minmax(0,1fr)}.side{position:static;height:auto;padding:12px max(3vw,16px);gap:10px;flex-direction:row;flex-wrap:wrap;align-items:center}.brand{padding:0;flex:1}.nav{flex-direction:row;gap:4px;overflow-x:auto;order:3;width:100%}.nav a{white-space:nowrap;flex:none}.foot{margin:0;padding:0;display:flex;gap:10px;align-items:center}.foot .fld{margin:0}.foot p{display:none}.stages,.stages.s6{grid-template-columns:minmax(0,1fr)}.rcards,.row4{grid-template-columns:repeat(2,minmax(0,1fr))}.stages li{flex-direction:row;flex-wrap:wrap;gap:4px 12px}.idp{grid-template-columns:minmax(0,1fr)}.ilist{flex-direction:row;overflow-x:auto}.iitem{min-width:230px}.g{grid-template-columns:minmax(0,1fr) 180px}.g .gst{grid-column:1/-1}.drow{grid-template-columns:minmax(0,1fr) auto}.drow .dbar{grid-column:1/-1;grid-row:2}.row3{grid-template-columns:minmax(0,1fr)}}
+@media(max-width:900px){.app{grid-template-columns:minmax(0,1fr)}.side{position:static;height:auto;padding:12px max(3vw,16px);gap:10px;flex-direction:row;flex-wrap:wrap;align-items:center}.brand{padding:0;flex:1}.nav{flex-direction:row;gap:4px;overflow-x:auto;order:3;width:100%}.nav a{white-space:nowrap;flex:none}.foot{margin:0;padding:0;display:flex;gap:10px;align-items:center}.foot .fld{margin:0}.foot p{display:none}.stages,.stages.s6{grid-template-columns:minmax(0,1fr)}.rcards,.row4{grid-template-columns:repeat(2,minmax(0,1fr))}.ovco{grid-template-columns:minmax(0,1fr);gap:8px}.kl{grid-template-columns:minmax(0,1fr) minmax(0,1fr)}.kl>div:first-child{grid-column:1/-1}.kl .pb{grid-column:1/-1}.dhead{display:none}.dep summary{grid-template-columns:minmax(0,1fr) auto}.dep summary .pb{grid-column:1/-1;grid-row:2}.dep summary>span:nth-of-type(3),.dep summary>span:nth-of-type(4){font-size:14px;color:var(--mute)}.stages li{flex-direction:row;flex-wrap:wrap;gap:4px 12px}.idp{grid-template-columns:minmax(0,1fr)}.ilist{flex-direction:row;overflow-x:auto}.iitem{min-width:230px}.g{grid-template-columns:minmax(0,1fr) 180px}.g .gst{grid-column:1/-1}.drow{grid-template-columns:minmax(0,1fr) auto}.drow .dbar{grid-column:1/-1;grid-row:2}.row3{grid-template-columns:minmax(0,1fr)}}
 @media(max-width:600px){h1{font-size:28px}table{font-size:14px}th,td{padding:6px 4px}.stack thead{display:none}.stack tr{display:grid;padding-block:10px;border-bottom:1px solid var(--line)}.stack td{display:flex;justify-content:space-between;align-items:center;gap:12px;border:0;text-align:right}.stack td::before{content:attr(data-l);color:var(--mute);font-size:13px;text-align:left;flex:none}.stack td .nm{text-align:right}.g,.g.d1,.g.d2{grid-template-columns:minmax(0,1fr)}.g.d1{padding-left:14px}.g.d2{padding-left:28px}.rate{grid-template-columns:minmax(0,1fr)}.rate legend{float:none}.row2,.rcards{grid-template-columns:minmax(0,1fr)}.cell{min-height:120px;padding:6px}.cell .hint{display:none}.ch{font-size:13px;flex-direction:column}.chip{padding:4px 8px 4px 4px;font-size:13px}.chip .av{width:28px;height:28px}.xlab{margin-left:40px}.mixl{grid-template-columns:minmax(0,1fr)}.foot .fld label{display:none}}
 @media(prefers-reduced-motion:reduce){*{transition:none!important;animation:none!important}}
 </style>
@@ -450,16 +475,27 @@ function prows(){
   if(!L.length)return `<tr><td colspan="7"><div class="empty-in"><b>No one matches these filters.</b><button class="btn ghost" data-act="clearf">Clear filters</button></div></td></tr>`;
   return L.map(e=>{const s=score(e),t=tierOf(s.f),pd=e.st.self!=='s'||e.st.mgr!=='s';
     return `<tr><td><div class="nm"><b>${esc(e.n)}</b><span class="mute">${esc(e.r)}, ${e.d}</span></div></td><td>${st(e.st.self)}</td><td>${st(e.st.mgr)}</td><td>${st(e.st.appr)}</td><td class="num">${s.f==null?'<span class="mute">Pending</span>':f1(s.f)}</td><td>${t?`<span class="tag">Tier ${t.k}</span>`:''}</td><td><div class="rowact"><button class="btn" data-act="card" data-id="${e.id}">Scorecard</button>${pd?`<button class="btn ghost" data-act="remind" data-id="${e.id}" ${e.reminded?'disabled':''}>${e.reminded?'Reminded':'Remind'}</button>`:''}</div></td></tr>`}).join('')}
+const KS=['','Off target','Close to target','On target','Above target'];
+const pbar=k=>{const p=prog(k),r=kr(p);return `<div class="pb" role="img" aria-label="${Math.round(p)}% of target"><i class="${r===1?'off':''}" style="width:${p/CFG.cap*100}%"></i><s style="left:${100/CFG.cap*100}%"></s></div>`};
+const kline=k=>{const p=prog(k),r=kr(p);return `<div class="kl"><div><b>${esc(k.t)}</b><span class="mute">Weight ${k.w}%, ${k.g<k.s?'lower is better':'higher is better'}${k.mid!=null?`, mid-year ${fv(k.mid,k.u)}`:''}</span></div>${pbar(k)}<span class="kv2">${fv(k.c,k.u)} <span class="mute">of ${fv(k.g,k.u)}</span></span><span class="${r===1?'warn-t':''}">${Math.round(p)}%, ${KS[r].toLowerCase()}</span></div>`};
 function pOver(){
-  const L=nd(),n=L.length,c=k=>L.filter(e=>e.st[k]==='s').length,W=effW();
+  const L=nd(),n=L.length,c=k=>L.filter(e=>e.st[k]==='s').length,co=coScore();
   const segs=ST.map(([l,a,b])=>({l,a,b:addDays(b,1),c:b<TD?'done':a<=TD?'cur':''}));
   const pendN=L.filter(e=>!e.reminded&&(e.st.self!=='s'||e.st.mgr!=='s')).length;
-  return `<section aria-label="Cycle timeline">${scale('2026-01-01','2027-01-31',segs)}
-  <ol class="stages s6">${ST.map(([l,a,b])=>{const x=b<TD?'Done':a<=TD?'In progress':'Upcoming';return `<li class="${x==='In progress'?'cur':''}"><b>${l}</b><span>${fds(a)} to ${fds(b)}</span><span class="mute">${x}</span></li>`}).join('')}</ol></section>
-  ${figs([[`${c('self')}/${n}`,'Self assessments'],[`${c('mgr')}/${n}`,'Manager assessments'],[`${c('appr')}/${n}`,'Approved by next-level manager'],[Math.max(0,days(TD,'2026-12-12')),'Days until assessments close','Closes 12 Dec 2026']])}
-  <div class="bar"><p class="sub">Final score out of 100: individual KPI ${W.ik}%, competency ${W.cs}%, department KPI ${W.ds}%, company KPI ${W.co}%.</p><button class="btn" data-act="remindall" ${pendN?'':'disabled'}>Remind everyone pending (${pendN})</button></div>
-  <div class="fbar"><div class="fld"><label for="q">Search people</label><input id="q" type="search" value="${esc(S.q)}" placeholder="Name or role" autocomplete="off"></div>${deptSel(ND)}</div>
-  <div class="scroll"><table class="stack"><thead><tr><th>Employee</th><th>Self</th><th>Manager</th><th>Approver</th><th class="num">Final score</th><th>Tier</th><th><span class="vh">Actions</span></th></tr></thead><tbody id="ptbody">${prows()}</tbody></table></div>`}
+  const dl=ND.map(d=>{const K=deptK[d]||[],P=L.filter(e=>e.d===d);return{d,s:dScore(d),K,on:K.filter(k=>kr(prog(k))>=3).length,P,done:P.filter(e=>e.st.mgr==='s').length}});
+  const low=dl.filter(x=>x.s!=null).reduce((a,b)=>b.s<a.s?b:a);
+  return `<h2 class="find">Company OKR at ${f1(co)} out of 100. ${low.d} is the lowest department at ${f1(low.s)}.</h2>
+  <p class="sub">Scores use each KPI's 1 to 4 rating converted to 100. Bars run to the ${CFG.cap}% cap; the grey line is the target. Orange means under ${CFG.band[0]}% of target.</p>
+  <section class="ovco" aria-labelledby="h-co"><div><h3 id="h-co">Company OKR</h3><p class="big">${f1(co)}</p><p class="sub">out of 100, ${coK.filter(k=>kr(prog(k))>=3).length} of ${coK.length} KPIs on target. Counts for ${CFG.w.co}% of everyone's final score.</p></div>
+  <div class="klist">${coK.map(kline).join('')}</div></section>
+  <section aria-labelledby="h-dep"><div class="bar"><h3 id="h-dep" style="margin:0">Department KPI, non-delivery</h3><p class="sub">Open a department to see its KPIs. Counts for ${CFG.w.dept}% of each member's final score.</p></div>
+  <div class="dhead" aria-hidden="true"><span>Department</span><span>Score out of 100</span><span></span><span>KPIs</span><span>Manager assessments</span></div>
+  ${dl.map(x=>`<details class="dep"><summary><span class="dn"><b><span class="car" aria-hidden="true"></span>${x.d}</b><span class="mute">Head: ${esc(MGR[x.d])}</span></span><div class="pb" role="img" aria-label="Score ${f1(x.s)} of 100"><i class="${x===low?'off':''}" style="width:${x.s||0}%"></i></div><span class="sc">${x.s==null?'No KPIs':f1(x.s)}</span><span class="${x.on<x.K.length?'':'mute'}">${x.on} of ${x.K.length} on target</span><span>${x.done} of ${x.P.length} assessed</span></summary>
+  <div class="inner"><div class="klist">${x.K.length?x.K.map(kline).join(''):'<p class="mute">No department KPIs set yet.</p>'}</div><button class="btn" data-act="gokpi" data-v="${x.d}">Open ${x.d} in the KPI matrix</button></div></details>`).join('')}</section>
+  <section aria-labelledby="h-cyc" style="margin-top:34px"><div class="bar"><h3 id="h-cyc" style="margin:0">Assessment progress</h3><button class="btn" data-act="remindall" ${pendN?'':'disabled'}>Remind everyone pending (${pendN})</button></div>
+  ${scale('2026-01-01','2027-01-31',segs)}
+  <ol class="stages s6">${ST.map(([l,a,b])=>{const x=b<TD?'Done':a<=TD?'In progress':'Upcoming';return `<li class="${x==='In progress'?'cur':''}"><b>${l}</b><span>${fds(a)} to ${fds(b)}</span><span class="mute">${x}</span></li>`}).join('')}</ol>
+  ${figs([[`${c('self')}/${n}`,'Self assessments'],[`${c('mgr')}/${n}`,'Manager assessments'],[`${c('appr')}/${n}`,'Approved by next-level manager'],[Math.max(0,days(TD,'2026-12-12')),'Days until assessments close','Closes 12 Dec 2026']])}</section>`}
 function findK(id){return coK.find(k=>k.id===id)||Object.values(deptK).flat().find(k=>k.id===id)||nd().flatMap(e=>e.kp).find(k=>k.id===id)}
 const krow=(k,lvl,owner,dep)=>{const p=prog(k),lo=k.g<k.s;
   return `<tr class="lv${dep}"><td><div class="nm" style="padding-left:${dep*18}px"><b>${esc(k.t)}</b><span class="mute">${lvl}, ${esc(owner)}</span></div></td><td class="dir">${lo?'Lower is better':'Higher is better'}</td><td class="num">${fv(k.s,k.u)}</td><td class="num">${fv(k.g,k.u)}</td><td class="num">${k.mid!=null?fv(k.mid,k.u):''}</td><td class="num"><input class="cur" type="number" step="any" id="kc-${k.id}" data-kc="${k.id}" value="${k.c}" aria-label="Current value, ${esc(k.t)} (${esc(k.u)})"></td><td class="num">${Math.round(p)}%</td><td class="num"><b>${kr(p)}</b></td><td class="num">${k.w}%</td></tr>`};
@@ -693,6 +729,7 @@ document.addEventListener('click',ev=>{
   else if(a==='remindall'){let k=0;emps.forEach(e=>{if(!e.reminded&&pendOf(e)){e.reminded=true;k++}});toast(`Reminders sent to ${k} people.`);render()}
   else if(a==='clearf'){S.q='';S.dept='All';render('q')}
   else if(a==='addkpi')openKpi();
+  else if(a==='gokpi'){S.dept=b.dataset.v;S.perfTab='kpi';render();main.querySelector('h1').focus()}
   else if(a==='mgrsubmit'){const e=emp(id);if(comps.some(c=>!e.mc[c.id])){toast('Rate every competency before submitting.');return}e.st.mgr='s';if(e.st.self!=='s')e.st.self='s';toast(`Manager assessment for ${e.n} submitted. Waiting for ${APPR}.`);render()}
   else if(a==='approve'){const e=emp(id);e.st.appr='s';toast(`Approved. ${e.n} is ready for calibration.`);render()}
   else if(a==='lock'){
