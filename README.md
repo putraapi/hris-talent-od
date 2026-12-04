@@ -16,7 +16,7 @@ Final score (0 to 100) = 70% individual (70% individual KPI + 30% competency) + 
 - Ratings convert to a score as rating ÷ 4 × 100.
 - Competency is rated by the line manager; the self rating is for the conversation only.
 - The final score maps to five tiers, shared with delivery: tier 1 is 90 to 100 (merit 11%), tier 2 is 80 to below 90 (7%), tier 3 is 70 to below 80 (5%), tier 4 is 60 to below 70 (4%), tier 5 is 50 to below 60 (3%).
-- Merit is fitted to a company-wide budget: if the tier guide adds up to more than the budget, every tier is scaled down by the same factor. The prototype weights by headcount and uses a sample 5% budget.
+- Merit is fitted to a company-wide budget: every tier is scaled by the same factor so total merit equals the budget (down when over, up when under). Scores under 50 get no tier and no merit. The prototype weights by headcount and uses a sample 5% budget.
 
 ## Delivery scoring (Pearl)
 
