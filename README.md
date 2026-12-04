@@ -25,6 +25,7 @@ Both tracks have a View as menu: HR admin, department head, manager or employee.
 - **Performance axis:** two-year average of the 2025 and 2026 final scores (equal weight), mapped to tiers: tier 1-2 high, tier 3 moderate, tier 4-5 or none low. People without a 2025 score use 2026 only. HR uploads last year's results as a CSV (matched by employee ID, then name) and matches leftover rows by hand.
 - **Potential axis:** five criteria rated 1 to 4 (learning agility, drive and aspiration, ability at the next level, influence and leading others, adaptability). Average 3.2 or more is High, 2.4 to below 3.2 Medium, below 2.4 Low.
 - **Flow:** line manager proposes with evidence, department head agrees or sends back (skipped when the head is the line manager), HR calibrates and can change the level with a reason (also by dragging on the grid). Uncalibrated placements show with a dashed outline.
+- **Mid-year check-in (July):** only people whose placement may be out of date (no 2025 score, promoted or moved, on a PIP, on the retention watch). The manager updates potential, flight risk and readiness, the head agrees, HR applies the changes to the 9-box.
 - **Talent actions:** succession slate, promotion candidates (ready now), retention watch (medium or high flight risk), suggested PIP (Risk box) and IDP required (high potential without an IDP).
 
 ## Non-delivery scoring

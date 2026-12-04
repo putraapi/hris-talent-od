@@ -421,7 +421,7 @@ Dl('e18','Tech - AiOps','Rizky Amelia','AIOps Engineer',3,'High','1-2 years',[3,
 Dl('e19','Tech - DFIR','Arif Budiman','DFIR Analyst',2,'Medium','3+ years',[2,3,2],{mgr:'s',appr:'s'},[2.8,3.0,2.9,2.6],2.9)];
 const emp=id=>emps.find(e=>e.id===id);
 ['e5','e6','e7'].forEach(i=>emp(i).m='Bagus Pratama');emp('e13').m='Wahyu Setiawan';
-['e1','e2','e4'].forEach(i=>emp(i).m='Galih Ramadhan');emp('e14').r='Team Lead, Offensive Security';
+['e1','e2','e4'].forEach(i=>emp(i).m='Galih Ramadhan');emp('e14').r='Team Lead, Offensive Security';emp('e14').moved='Promoted to Team Lead in 2026';
 const nd=()=>emps.filter(e=>e.tr==='N');
 
 const prog=k=>{const den=k.g-k.s;const p=den===0?(k.c===k.g?1:0):(k.c-k.s)/den;return Math.max(0,Math.min(CFG.cap/100,p))*100};
@@ -1067,11 +1067,11 @@ function sel9opts(){
   const M=[...new Set(emps.map(e=>e.m))].filter(n=>!Object.values(MGR).includes(n)),o=(v,l)=>`<option value="${esc(v)}" ${S.v9===v?'selected':''}>${esc(l)}</option>`;
   return `<div class="fld"><label for="v9">View as</label><select id="v9" class="vsel" data-ch="v9">${o('admin','HR admin')}<optgroup label="Department heads">${DEPTS.map(d=>o('h:'+d,`Head: ${MGR[d]}, ${shortD(d)}`)).join('')}</optgroup><optgroup label="Managers">${M.map(n=>{const e=emps.find(x=>x.n===n);return o(n,`Manager: ${n}${e?', '+shortD(e.d):''}`)}).join('')}</optgroup></select></div>`}
 function v9(){
-  const v=v9of(),L=scope9(v),n=L.filter(e=>todo9(v,e)).length;
+  const v=v9of(),L=scope9(v),n=L.filter(e=>todo9(v,e)).length,m=L.filter(e=>midWhy(e).length&&midTodo(v,e)).length;
   if(v.k==='admin'&&S.t9==='mine')S.t9='grid';if(v.k!=='admin'&&S.t9==='py')S.t9='grid';
-  const T=[['grid','Grid'],['pot',`Potential reviews${n?` (${n} to do)`:''}`],['out','Talent actions'],...(v.k==='admin'?[['py',"Last year's results"]]:[])];
-  const sub=v.k==='admin'?'Once a year, after performance calibration is locked. Managers propose potential, heads review it, HR calibrates it in the talent review.':v.k==='head'?`${v.d}: you review the potential your managers propose and propose it yourself for people who report to you.`:'You propose the potential of the people who report to you. Your department head reviews it, then HR calibrates it.';
-  return head('Career development: 9-box',sub+' Employees don\'t see their placement.',`<div class="fbar" style="margin:0">${sel9opts()}${v.k==='admin'?deptSel():''}</div>`)+wrap(tabs('t9',T)+({grid:g9,pot:pot9,out:out9,py:py9}[S.t9]||g9)(v,L))}
+  const T=[['grid','Grid'],['pot',`Potential reviews${n?` (${n} to do)`:''}`],['mid',`Mid-year check-in${m?` (${m} to do)`:''}`],['out','Talent actions'],...(v.k==='admin'?[['py',"Last year's results"]]:[])];
+  const sub=v.k==='admin'?'Once a year in January, after performance calibration is locked, with a short check-in in July for people whose placement may be out of date. Managers propose potential, heads review it, HR calibrates it in the talent review.':v.k==='head'?`${v.d}: you review the potential your managers propose and propose it yourself for people who report to you.`:'You propose the potential of the people who report to you. Your department head reviews it, then HR calibrates it.';
+  return head('Career development: 9-box',sub+' Employees don\'t see their placement.',`<div class="fbar" style="margin:0">${sel9opts()}${v.k==='admin'?deptSel():''}</div>`)+wrap(tabs('t9',T)+({grid:g9,pot:pot9,mid:mid9,out:out9,py:py9}[S.t9]||g9)(v,L))}
 function g9(v,L){
   const R=L.filter(e=>band9(e)!=null&&e.pot),U=L.filter(e=>!R.includes(e)),T=tiersDesc();let c='';
   for(let p=2;p>=0;p--){c+=`<div class="rh">${POTL[p]}</div>`;for(let b=0;b<3;b++){const ps=R.filter(e=>e.pot-1===p&&band9(e)===b);c+=`<div class="cell" data-pot="${p+1}" data-band="${b}"><div class="ch"><b>${BOX[p][b]}</b><span>${ps.length}</span></div><p class="hint">${HINT[p][b]}</p><div class="chips">${ps.map(chip).join('')}</div></div>`}}
@@ -1115,7 +1115,7 @@ function out9(v,L){
   const ord={'Ready now':0,'1-2 years':1,'3+ years':2,'Not assessed':3};
   const S1=P.filter(e=>e.pot===3&&band9(e)>=1).sort((a,b)=>ord[a.ready]-ord[b.ready]);
   const S2=P.filter(e=>(e.pot===3||band9(e)===2)&&e.ready==='Ready now');
-  const S3=P.filter(e=>(e.pot===3||band9(e)===2)&&e.risk!=='Low').sort((a,b)=>(a.risk==='High'?0:1)-(b.risk==='High'?0:1));
+  const S3=P.filter(retW).sort((a,b)=>(a.risk==='High'?0:1)-(b.risk==='High'?0:1));
   const S4=P.filter(e=>e.pot===1&&band9(e)===0);
   const S5=P.filter(e=>e.pot===3&&!hasIdp(e));
   const sec=(id,t,why,L,cols,row)=>`<section aria-labelledby="o-${id}" class="osec"><h3 id="o-${id}">${t} <span class="mute">${L.length}</span></h3><p class="sub">${why}</p>${L.length?`<div class="scroll"><table class="stack"><thead><tr><th>Person</th>${cols.map(c=>`<th>${c}</th>`).join('')}<th></th></tr></thead><tbody>${L.map(e=>`<tr><td>${nm(e)}</td>${row(e)}</tr>`).join('')}</tbody></table></div>`:'<p class="mute">No one right now.</p>'}</section>`;
@@ -1143,6 +1143,31 @@ function importPY(file,text){
     const e=emp(id)||emps.find(x=>x.n.toLowerCase()===n.toLowerCase());if(e){PY[e.id]=s;ok++}else un.push({n:n||id,s,id:''})});
   PYM.file=file;PYM.at=new Date().toLocaleString('en-GB',{day:'numeric',month:'short',hour:'2-digit',minute:'2-digit'});PYM.un=un;
   PYM.msg={ok:true,t:`Matched ${ok} row${ok===1?'':'s'}.${un.length?` ${un.length} need matching by hand.`:''}${bad?` Skipped ${bad} without a score from 0 to 100.`:''}`};render('imp-py')}
+
+/* ---------- 9-box: mid-year check-in ---------- */
+const MIDW='1 to 31 Jul 2027';
+const retW=e=>band9(e)!=null&&e.pot&&(e.pot===3||band9(e)===2)&&e.risk!=='Low';
+function midWhy(e){const r=[];if(PY[e.id]==null)r.push('No 2025 score (new joiner or not matched)');if(e.moved)r.push(e.moved);if(pips.some(p=>p.eid===e.id&&p.status==='Active'))r.push('On a PIP');if(retW(e))r.push('Retention watch');return r}
+const midSt=e=>(e.c9=e.c9||{st:'n'}).st;
+const MIDST={n:'Not started',m:'With head',h:'Waiting for HR',c:'Applied'};
+const midTodo=(v,e)=>{const s=midSt(e);return v.k!=='admin'&&v.n===e.m&&s==='n'||v.k==='head'&&v.n===headOf(e)&&!selfHead(e)&&s==='m'||v.k==='admin'&&s==='h'};
+function mid9(v,L){
+  const M=L.filter(e=>midWhy(e).length),n=M.filter(e=>midTodo(v,e)).length;
+  const chg=e=>{const c=e.c9;if(!c||c.st==='n')return '<span class="mute">None yet</span>';const x=[];if(c.pot!==e.pot)x.push(`Potential ${e.pot?POTL[e.pot-1]:'none'} to ${POTL[c.pot-1]}`);if(c.risk!==e.risk)x.push(`Flight risk ${e.risk} to ${c.risk}`);if(c.ready!==e.ready)x.push(`Readiness ${e.ready} to ${c.ready}`);return c.st==='c'?esc(c.sum):x.length?x.map(esc).join('<br>'):'No change'};
+  return `<h2 class="find">${n?`${n} check-in${n===1?'':'s'} waiting for you.`:'Nothing waiting for you.'}</h2>
+  <p class="sub">A short update in the middle of the year, ${MIDW}, alongside the mid-year performance check-in. Only people whose placement may be out of date are in it: new joiners, people promoted or moved to a new role, people on a PIP, and people on the retention watch. The manager updates potential, flight risk and readiness; the head agrees; HR applies the changes. Prototype: you can try it now.</p>
+  ${M.length?`<div class="scroll"><table class="stack"><thead><tr><th>Person</th><th>Why they're in it</th><th>Status</th><th>Changes</th><th></th></tr></thead><tbody>${M.map(e=>{const s=midSt(e),w=midTodo(v,e);return `<tr><td><div class="nm"><b>${esc(e.n)}</b><span class="mute">${esc(e.r)}, ${shortD(e.d)}. Manager: ${esc(e.m)}</span></div></td><td>${midWhy(e).map(esc).join('<br>')}</td><td>${w?'<span class="warn-t">Waiting for you</span>':MIDST[s]}</td><td>${chg(e)}</td><td>${w?`<button class="btn pri" data-act="midgo" data-id="${e.id}">${s==='n'?'Update':s==='m'?'Review':'Apply'}<span class="vh"> ${esc(e.n)}</span></button>`:''}</td></tr>`}).join('')}</tbody></table></div>`:'<p class="mute">No one in your scope needs a check-in.</p>'}`}
+function midGo(id){
+  const e=emp(id),c=e.c9,s=c.st,v=v9of();
+  if(s==='n'){openDlg(`<h2>Mid-year check-in: ${esc(e.n)}</h2><p>${midWhy(e).map(esc).join(', ')}. Keep what still holds, change what doesn't.</p>
+  <div class="row2"><div class="fld"><label for="mc-p">Potential</label><select id="mc-p" name="p">${opts([[1,'Low'],[2,'Medium'],[3,'High']],e.pot||2)}</select></div><div class="fld"><label for="mc-r">Flight risk</label><select id="mc-r" name="r">${opts(['Low','Medium','High'],e.risk)}</select></div></div>
+  <div class="fld"><label for="mc-y">Ready for next role</label><select id="mc-y" name="y">${opts(['Ready now','1-2 years','3+ years','Not assessed'],e.ready)}</select></div>
+  <div class="fld"><label for="mc-n">What changed since January?</label><textarea id="mc-n" name="n" rows="3"></textarea></div>`,[['s',selfHead(e)?'Submit to HR':`Submit to ${esc(headOf(e))}`]],f=>{const n=(f.get('n')||'').trim();if(!n)return 'Say what changed, or that nothing did.';Object.assign(c,{pot:+f.get('p'),risk:f.get('r'),ready:f.get('y'),note:n,st:selfHead(e)?'h':'m'});toast(`Check-in for ${e.n} submitted.`)});return}
+  const sum=`${c.pot!==e.pot?`Potential to ${POTL[c.pot-1]}. `:''}${c.risk!==e.risk?`Flight risk to ${c.risk}. `:''}${c.ready!==e.ready?`Readiness to ${c.ready}. `:''}`||'No change. ';
+  openDlg(`<h2>${s==='m'?'Review':'Apply'} check-in: ${esc(e.n)}</h2><p><b>${esc(e.m)}:</b> ${esc(c.note)}</p><p>${esc(sum)}</p>`,[['ok',s==='m'?'Agree and send to HR':'Apply changes']],()=>{
+    if(s==='m'){c.st='h';toast(`You agreed. ${e.n}'s check-in goes to HR.`);return}
+    if(c.pot!==e.pot){e.p9.ov=c.pot;e.p9.why='Mid-year check-in: '+c.note;e.p9.st='c';syncPot(e)}
+    e.risk=c.risk;e.ready=c.ready;c.st='c';c.sum=sum.trim();toast(`${e.n}: check-in applied to the 9-box.`)})}
 
 /* ---------- PIP ---------- */
 function vPip(){
@@ -1287,6 +1312,7 @@ document.addEventListener('click',ev=>{
   else if(a==='tsel'){S.tSel=id;render();const h=main.querySelector('.pdh h2');if(h){h.setAttribute('tabindex','-1');h.focus()}}
   else if(a==='tback'){const was=S.tSel;S.tSel=null;render();main.querySelector(`[data-act=tsel][data-id="${was}"]`)?.focus()}
   else if(a==='p9open'){S.t9='pot';S.p9Sel=id;render();main.querySelector('h2')?.focus?.()}
+  else if(a==='midgo')midGo(id);
   else if(a==='p9back'){S.p9Sel=null;render()}
   else if(a==='p9sub'){const e=emp(id);if(POTQ.some(q=>!e.p9.a[q.id])){toast('Rate all five criteria before submitting.');return}if(!e.p9.note.trim()){toast('Add the evidence behind your ratings.');return}e.p9.st=selfHead(e)?'h':'m';e.p9.hn='';syncPot(e);toast(`Potential for ${e.n} submitted to ${selfHead(e)?'HR':headOf(e)}.`);render()}
   else if(a==='p9agree'){const e=emp(id);e.p9.st='h';toast(`You agreed. ${e.n}'s potential goes to HR calibration.`);render()}
