@@ -26,6 +26,7 @@ Final score (0 to 100) = 70% individual + 20% team utilisation + 10% company KPI
 - 360 + CSAT score = 55% 360-degree assessment result (Pearl's four criteria) + 45% client CSAT, both on a 1 to 4 scale.
 - 360 reviewers come from the PSOhub timesheet CSV: the 10 people with the most shared project hours (at least 40 hours together), line manager excluded.
 - CSAT comes from a CSV of each person's overall score, worked out by the internal CSAT tool. Both CSVs are uploaded under Delivery > Data imports.
+- Six delivery departments: Tech - Offensive Security, MSS, IT GRC, Security Solution, AiOps and DFIR. Each department's KPI is its own utilisation rate.
 - Team utilisation uses Pearl's step function: under 70% is 1, 70-79% is 2, 80-89% is 3, 90% and above is 4.
 - Individual utilisation is context only; team utilisation is what counts.
 

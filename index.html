@@ -368,8 +368,9 @@ const fv=(v,u)=>v==null||v===''?'':u==='%'?`${v}%`:u.startsWith('IDR ')?`IDR ${v
 
 /* ---------- Org and scoring config ---------- */
 const ND=['Sales','Finance','People','General Affairs'];
-const DEPTS=['Delivery',...ND];
-const MGR={Delivery:'Bima Santoso',Sales:'Citra Wulandari',Finance:'Fajar Nugroho',People:'Rina Kusuma','General Affairs':'Hendra Wijaya'};
+const DD=['Tech - Offensive Security','Tech - MSS','Tech - IT GRC','Tech - Security Solution','Tech - AiOps','Tech - DFIR'];
+const DEPTS=[...DD,...ND];
+const MGR={'Tech - Offensive Security':'Bima Santoso','Tech - MSS':'Hadi Saputra','Tech - IT GRC':'Lukas Hartanto','Tech - Security Solution':'Agus Setiawan','Tech - AiOps':'Teddy Wirawan','Tech - DFIR':'Ratna Kumala',Sales:'Citra Wulandari',Finance:'Fajar Nugroho',People:'Rina Kusuma','General Affairs':'Hendra Wijaya'};
 const APPR='Anton Gunawan';
 const LV=['Below','Partly meets','Meets','Exceeds'];
 const comps=[
@@ -391,7 +392,7 @@ People:[{id:'d5',t:'Regretted attrition',u:'%',s:12,g:8,mid:10.4,c:8.3,w:50,p:'c
 'General Affairs':[{id:'d7',t:'Procurement savings',u:'IDR m',s:0,g:800,mid:350,c:860,w:50,p:'c2'},{id:'d8',t:'Office cost per head',u:'IDR m',s:4.2,g:3.8,mid:4.05,c:3.84,w:50,p:'c2'}]};
 const K=(id,t,u,s,g,mid,c,w,p)=>({id,t,u,s,g,mid,c,w,p});
 const N=(id,n,r,d,st,kp,sc,mc,mn,pot,risk,ready)=>({id,n,r,d,m:MGR[d],tr:'N',st,kp,sc,mc,mn,pot,risk,ready,reminded:false});
-const Dl=(id,n,r,pot,risk,ready,mr,st,b,csat)=>({id,n,r,d:'Delivery',m:MGR.Delivery,tr:'D',pot,risk,ready,mr:mr?{w:mr[0],q:mr[1],t:mr[2]}:{},st,b,csat});
+const Dl=(id,d,n,r,pot,risk,ready,mr,st,b,csat)=>({id,n,r,d,m:MGR[d],tr:'D',pot,risk,ready,mr:mr?{w:mr[0],q:mr[1],t:mr[2]}:{},st,b,csat});
 const rc=a=>a?Object.fromEntries(a.map((v,i)=>['k'+(i+1),v])):{};
 const emps=[
 N('e5','Sari Handayani','Account Executive','Sales',{self:'s',mgr:'s',appr:'s'},[K('i1','New contract value','IDR bn',0,15,6,16.2,60,'d1'),K('i2','Qualified pipeline added','IDR bn',0,45,20,41,40,'d1')],rc([4,3,3,4]),rc([4,3,3,4]),'Ahead on contract value; pipeline thin for Q4.',2,'Low','1-2 years'),
@@ -403,13 +404,16 @@ N('e10','Arif Hidayat','HR Generalist','People',{self:'s',mgr:'s',appr:'p'},[K('
 N('e11','Putri Ramadhani','L&D Specialist','People',{self:'s',mgr:'p',appr:'n'},[K('i13','Onboarding satisfaction','/5',3.6,4.3,4.0,4.4,50,'d5'),K('i14','Training hours per employee','hours',8,20,12,17,50,'d5')],rc([4,3,3,4]),rc([3,3]),'Rebuilt onboarding; scores up.',2,'Low','1-2 years'),
 N('e12','Wahyu Setiawan','GA Supervisor','General Affairs',{self:'s',mgr:'s',appr:'s'},[K('i15','Facility tickets closed within SLA','%',75,95,85,93,60,'d8'),K('i16','Office cost per head','IDR m',4.2,3.8,4.1,3.82,40,'d8')],rc([3,3,3,3]),rc([3,3,3,3]),'SLA improving; cleaning contract renewed at lower cost.',2,'Low','1-2 years'),
 N('e13','Dewi Safitri','Procurement Officer','General Affairs',{self:'n',mgr:'n',appr:'n'},[K('i17','Procurement savings','IDR m',0,500,210,540,60,'d7'),K('i18','PO cycle time','days',9,5,7,6,40,'d7')],{},{},'Savings ahead of plan.',1,'Low','Not assessed'),
-Dl('e1','Ayu Lestari','Senior Penetration Tester',3,'Medium','1-2 years',[4,4,3],{mgr:'s',appr:'s'},[3.6,3.8,3.6,3.4],3.65),
-Dl('e2','Dimas Pratama','Security Consultant',2,'Low','3+ years',[3,2,3],{mgr:'s',appr:'p'},[2.8,2.6,2.9,2.7],3.0),
-Dl('e3','Nadia Putri','SOC Analyst',3,'High','1-2 years',[4,3,4],{mgr:'s',appr:'s'},[3.8,3.7,3.7,3.6],3.75),
-Dl('e4','Reza Maulana','Security Consultant',1,'Medium','Not assessed',[2,1,2],{mgr:'s',appr:'s'},[2.3,2.2,2.4,2.1],2.3),
-Dl('e14','Galih Ramadhan','Senior Security Consultant',2,'High','Ready now',[4,4,4],{mgr:'s',appr:'s'},[3.9,3.9,3.8,3.9],4.0),
-Dl('e15','Intan Permata','Security Consultant',2,'Low','3+ years',null,{mgr:'p',appr:'n'},[3.2,3.3,3.1,3.2],null),
-Dl('e16','Bayu Kurniawan','SOC Analyst',2,'Medium','1-2 years',[3,3,3],{mgr:'s',appr:'p'},[3.0,3.1,3.2,3.0],3.6)];
+Dl('e1','Tech - Offensive Security','Ayu Lestari','Senior Penetration Tester',3,'Medium','1-2 years',[4,4,3],{mgr:'s',appr:'s'},[3.6,3.8,3.6,3.4],3.65),
+Dl('e2','Tech - Offensive Security','Dimas Pratama','Security Consultant',2,'Low','3+ years',[3,2,3],{mgr:'s',appr:'p'},[2.8,2.6,2.9,2.7],3.0),
+Dl('e3','Tech - MSS','Nadia Putri','SOC Analyst',3,'High','1-2 years',[4,3,4],{mgr:'s',appr:'s'},[3.8,3.7,3.7,3.6],3.75),
+Dl('e4','Tech - Offensive Security','Reza Maulana','Security Consultant',1,'Medium','Not assessed',[2,1,2],{mgr:'s',appr:'s'},[2.3,2.2,2.4,2.1],2.3),
+Dl('e14','Tech - Offensive Security','Galih Ramadhan','Senior Security Consultant',2,'High','Ready now',[4,4,4],{mgr:'s',appr:'s'},[3.9,3.9,3.8,3.9],4.0),
+Dl('e15','Tech - IT GRC','Intan Permata','Security Consultant',2,'Low','3+ years',null,{mgr:'p',appr:'n'},[3.2,3.3,3.1,3.2],null),
+Dl('e16','Tech - MSS','Bayu Kurniawan','SOC Analyst',2,'Medium','1-2 years',[3,3,3],{mgr:'s',appr:'p'},[3.0,3.1,3.2,3.0],3.6),
+Dl('e17','Tech - Security Solution','Yoga Prasetyo','Security Solution Engineer',2,'Low','1-2 years',[3,3,3],{mgr:'s',appr:'s'},[3.2,3.1,3.3,3.0],3.3),
+Dl('e18','Tech - AiOps','Rizky Amelia','AIOps Engineer',3,'High','1-2 years',[3,4,3],{mgr:'s',appr:'p'},[3.5,3.4,3.6,3.3],3.4),
+Dl('e19','Tech - DFIR','Arif Budiman','DFIR Analyst',2,'Medium','3+ years',[2,3,2],{mgr:'s',appr:'s'},[2.8,3.0,2.9,2.6],2.9)];
 const emp=id=>emps.find(e=>e.id===id);
 const nd=()=>emps.filter(e=>e.tr==='N');
 
@@ -472,13 +476,13 @@ const idps=[
 const DRV=['Recognition','Growth','Manager support','Workload','Belonging','Alignment'];
 const surveys=[
 {id:'s1',name:'Q4 2026 engagement pulse',type:'Pulse',start:'2026-11-03',end:'2026-11-14',aud:[...DEPTS],th:5,drv:[...DRV],status:'Closed',
- res:{inv:{Delivery:45,Sales:30,Finance:14,People:6,'General Affairs':40},n:{Delivery:38,Sales:24,Finance:11,People:4,'General Affairs':29},
-  fav:{Delivery:[68,61,78,52,74,70],Sales:[55,48,66,58,69,62],Finance:[72,57,81,64,77,75],People:[80,70,85,60,82,79],'General Affairs':[49,44,63,46,60,58]},
+ res:{inv:{'Tech - Offensive Security':14,'Tech - MSS':12,'Tech - IT GRC':6,'Tech - Security Solution':7,'Tech - AiOps':4,'Tech - DFIR':6,Sales:30,Finance:14,People:6,'General Affairs':40},n:{'Tech - Offensive Security':12,'Tech - MSS':10,'Tech - IT GRC':5,'Tech - Security Solution':6,'Tech - AiOps':3,'Tech - DFIR':5,Sales:24,Finance:11,People:4,'General Affairs':29},
+  fav:{'Tech - Offensive Security':[66,58,76,48,73,69],'Tech - MSS':[64,60,77,50,72,68],'Tech - IT GRC':[74,66,82,62,78,73],'Tech - Security Solution':[70,63,79,55,75,72],'Tech - AiOps':[78,72,80,66,79,77],'Tech - DFIR':[69,62,78,49,74,70],Sales:[55,48,66,58,69,62],Finance:[72,57,81,64,77,75],People:[80,70,85,60,82,79],'General Affairs':[49,44,63,46,60,58]},
   nps:[38,41,27],prev:{fav:62,enps:4},
   com:[{d:'Growth',t:'I don\'t know what the next role after mine looks like or what it takes to get there.'},{d:'Workload',t:'Back-to-back engagements with no buffer for report writing.'},{d:'Manager support',t:'My lead makes time for 1:1s even in busy weeks. That matters.'},{d:'Recognition',t:'Wins get mentioned in the town hall, but only for sales.'},{d:'Growth',t:'Certification budget exists but nobody tells us how to use it.'},{d:'Workload',t:'Night shift overtime has been constant since September.'},{d:'Alignment',t:'Yearly KPIs are clear now. The cascade helped.'},{d:'Belonging',t:'New joiners are welcomed well. Onboarding buddies work.'}]}},
 {id:'s2',name:'Q1 2027 engagement survey',type:'Full',start:'2027-02-02',end:'2027-02-16',aud:[...DEPTS],th:5,drv:[...DRV],status:'Draft',res:null}];
 const HC=surveys[0].res.inv;
-const plans=[{id:'ap1',drv:'Growth',dept:'General Affairs',t:'Publish a career path for every GA role',owner:'Hendra Wijaya',due:'2027-02-28'},{id:'ap2',drv:'Workload',dept:'Delivery',t:'Two report-writing days after every engagement',owner:'Bima Santoso',due:'2027-01-31'}];
+const plans=[{id:'ap1',drv:'Growth',dept:'General Affairs',t:'Publish a career path for every GA role',owner:'Hendra Wijaya',due:'2027-02-28'},{id:'ap2',drv:'Workload',dept:'Tech - Offensive Security',t:'Two report-writing days after every engagement',owner:'Bima Santoso',due:'2027-01-31'}];
 const ST=[['KPI setting','2026-01-05','2026-01-30'],['Mid-year check-in','2026-07-01','2026-07-31'],['Self assessment','2026-11-10','2026-11-21'],['Manager assessment and approval','2026-11-24','2026-12-12'],['Calibration','2026-12-15','2026-12-19'],['Sharing and sign-off','2027-01-05','2027-01-16']];
 const EMPTY={performance:['No performance cycle running','Start the yearly cycle to cascade KPIs and collect assessments.'],'nine-box':['No one placed yet','People appear on the grid once their final score is in.'],pip:['No improvement plans','Plans you start show up here with their objectives and check-ins.'],idp:['No development plans yet','Create an IDP here or from someone\'s 9-box card.'],engagement:['No survey results yet','Results appear once a survey closes with at least 5 responses in a group.']};
 const S={route:'performance',dTab:'dover',dSel:null,dcal:{},dlocked:false,sync:null,viewAs:'admin',kpiSel:null,pv:'live',track:'N',perfTab:'over',dept:'All',q:'',locked:false,cal:{},card:'e5',sel9:null,pipFilter:'Active',pipSel:'p1',idpSel:'i1',engTab:'results',drv:null,fn:null,ret:null,n:100};
@@ -509,7 +513,7 @@ function wrap(h){
 
 /* ---------- Performance ---------- */
 function vPerf(){
-  const sub=S.track==='D'?`Yearly cycle for ${dl().length} delivery consultants. Manager review is written here; the 360 reviewers and utilisation come from PSOhub, CSAT from the internal CSAT tool.`:`Yearly cycle for ${nd().length} people in ${ND.length} support departments. KPIs cascade from company to department to person.`;
+  const sub=S.track==='D'?`Yearly cycle for ${dl().length} consultants in ${DD.length} Tech departments. Manager review is written here; the 360 reviewers and utilisation come from PSOhub, CSAT from the internal CSAT tool.`:`Yearly cycle for ${nd().length} people in ${ND.length} support departments. KPIs cascade from company to department to person.`;
   let b;
   if(S.track==='D')b=vDel();
   else b={over:pOver,ind:pInd,card:pCard,cal:pCal,cfg:pCfg}[S.perfTab]();
@@ -534,6 +538,12 @@ const PRJ=[
 ['ISO 27001 gap assessment',[['Intan Permata',760],['Lia Kartika',260],['Rudi Hartono',180],['Maya Sari',90]]],
 ['Phishing simulation, bank',[['Intan Permata',420],['Joko Susilo',150],['Ayu Lestari',60],['Sinta Dewi',35]]],
 ['Threat hunting retainer',[['Bayu Kurniawan',380],['Galih Ramadhan',600],['Hadi Saputra',120],['Nadia Putri',60],['Dimas Pratama',420]]],
+['SIEM deployment, bank',[['Yoga Prasetyo',900],['Kevin Halim',200],['Fitri Ananda',150],['Yusuf Hakim',100],['Oscar Tan',120]]],
+['Firewall migration, insurer',[['Yoga Prasetyo',700],['Rudi Hartono',200],['Sinta Dewi',80],['Joko Susilo',60]]],
+['AIOps platform rollout',[['Rizky Amelia',950],['Kevin Halim',150],['Lia Kartika',90],['Maya Sari',100],['Teddy Wirawan',200]]],
+['Log analytics automation',[['Rizky Amelia',600],['Fitri Ananda',120],['Oscar Tan',60]]],
+['Incident response, retailer',[['Arif Budiman',700],['Hadi Saputra',120],['Nadia Putri',90],['Tari Maharani',80],['Ratna Kumala',100]]],
+['Forensic investigation, fintech',[['Arif Budiman',760],['Andi Wijaya',60],['Sinta Dewi',70],['Galih Ramadhan',50]]],
 ['Source code review, fintech',[['Ayu Lestari',120],['Dimas Pratama',90],['Galih Ramadhan',70],['Reza Maulana',220],['Andi Wijaya',90]]]];
 let TS=PRJ.flatMap(([p,m])=>m.map(([n,h])=>({n,p,h})));
 const IMP={ts:{file:'Sample data',at:null,msg:null},cs:{file:'Sample data',at:null,msg:null}};
@@ -542,7 +552,7 @@ const dl=()=>emps.filter(e=>e.tr==='D');
 const roleOf=n=>{const e=emps.find(x=>x.n===n);return e?e.r:CW[n]||'Not in this HRIS'};
 const hrs=n=>sum(TS.filter(r=>r.n===n).map(r=>r.h));
 const utilR=p=>p>=DCFG.util[2]?4:p>=DCFG.util[1]?3:p>=DCFG.util[0]?2:1;
-const teamUtil=()=>{const L=dl();return sum(L.map(e=>hrs(e.n)))/(XP*L.length)*100};
+const teamUtil=d=>{const L=dl().filter(e=>!d||e.d===d);return L.length?sum(L.map(e=>hrs(e.n)))/(XP*L.length)*100:0};
 function shared(n){const mine={},out={};TS.filter(r=>r.n===n).forEach(r=>mine[r.p]=(mine[r.p]||0)+r.h);
   TS.forEach(r=>{if(r.n!==n&&mine[r.p]!=null)out[r.n]=(out[r.n]||0)+r.h});
   Object.keys(out).forEach(o=>{out[o]=sum(Object.keys(mine).map(p=>Math.min(mine[p],sum(TS.filter(r=>r.n===o&&r.p===p).map(r=>r.h)))))});return out}
@@ -563,7 +573,7 @@ function dScoreOf(e){
   if(ca!=null&&cs!=null)pearl=(ca*W.col+cs*W.csat)/(W.col+W.csat);
   else if(ca!=null&&DCFG.noCsat==='renorm')pearl=ca;
   const ind=mr!=null&&pearl!=null&&e.st.mgr==='s'?(W.mgr*mr+W.pearl*pearl)/(W.mgr+W.pearl):null;
-  const u=teamUtil(),ds=cv(utilR(u)),co=coScore();
+  const u=teamUtil(e.d),ds=cv(utilR(u)),co=coScore();
   const f=ind==null?null:W.ind/100*cv(ind)+W.dept/100*ds+W.co/100*co;
   return{ca,cs,mr,pearl,ind,indS:ind==null?null:cv(ind),u,ds,co,f}}
 const dEff=()=>{const W=DCFG.w,i=W.ind/100,pe=W.pearl/(W.mgr+W.pearl),cs=W.csat/(W.col+W.csat);return{mgr:i*(1-pe)*100,col:i*pe*(1-cs)*100,csat:i*pe*cs*100,util:W.dept,co:W.co}};
@@ -572,45 +582,44 @@ function uscale(u){
   return `<div class="tsc" aria-hidden="true"><div class="tsb">${[1,2,3,4].map(i=>`<div class="tseg${i===r?' on':''}" style="width:${P(b[i])-P(b[i-1])}%"><span>${i}</span></div>`).join('')}</div><div class="ptr${P(u)>70?' flip':''}" style="left:${P(u)}%"><b>${f1(u)}%</b></div></div><div class="ends"><span>${lo}%</span><span>${hi}%</span></div>`}
 const srcLine=()=>`PSOhub timesheets: ${esc(IMP.ts.file)}${IMP.ts.at?`, imported ${esc(IMP.ts.at)}`:''}. CSAT: ${esc(IMP.cs.file)}${IMP.cs.at?`, imported ${esc(IMP.cs.at)}`:''}.`;
 function vDel(){return {dover:dOver,dlist:dList,dcal:dCal,dimp:dImp,dcfg:dCfg}[S.dTab]()}
+const DST=[['Mid-year check-in','2026-07-01','2026-07-31'],['360 reviews','2026-11-10','2026-11-28'],['Manager review and approval','2026-11-24','2026-12-12'],['Calibration','2026-12-15','2026-12-19'],['Sharing and sign-off','2027-01-05','2027-01-16']];
+function coSection(){const co=coScore();return `<section class="ovco" aria-labelledby="h-co"><div><h3 id="h-co">Company OKR</h3><p class="big">${f1(co)}</p><p class="sub">out of 100, ${coK.filter(k=>kr(prog(k))>=3).length} of ${coK.length} KPIs on target. Counts for ${CFG.w.co}% of everyone's final score.</p><button class="btn" data-act="updk" data-v="co">Update company values</button></div>
+  <div class="klist">${coK.map(kline).join('')}</div></section>`}
+const waitAll=()=>dl().flatMap(e=>pool(e).sel.filter(([o])=>{const r=rsp(e,o);return !r||r.st!=='s'}));
 function dOver(){
-  const L=dl(),u=teamUtil(),r=utilR(u),sc=L.map(e=>({e,s:dScoreOf(e)})),done=sc.filter(x=>x.s.f!=null),E=dEff(),W=DCFG.w,T=tiersDesc();
-  const enough=L.filter(e=>resp(e).length>=DCFG.minCol).length,withC=L.filter(e=>e.csat!=null).length,mgrDone=L.filter(e=>e.st.mgr==='s').length;
-  const cnt=T.map(t=>{const c=done.filter(x=>tierOf(x.s.f).k===t.k).length;return{t,c,p:done.length?Math.round(c/done.length*100):0}}),M=Math.max(60,...cnt.map(x=>x.p));
-  return `<h2 class="find">Delivery team utilisation at ${f1(u)}%, rating ${r} of 4. ${done.length} of ${L.length} consultants have a final score.</h2>
-  <p class="sub">${srcLine()} <button class="btn ghost" data-act="tab" data-k="dTab" data-v="dimp">Open data imports</button></p>
-  <section class="ovco" aria-labelledby="h-ut"><div><h3 id="h-ut">Team utilisation</h3><p class="big">${f1(u)}%</p><p class="sub">${fh(sum(L.map(e=>hrs(e.n))))} of ${fh(XP*L.length)} expected hours, from PSOhub timesheets. Department KPI, ${W.dept}% of each consultant's final score.</p></div>
-  <div><p class="lbl">Rating band, step function</p>${uscale(u)}<p class="hint">Under ${DCFG.util[0]}% is 1, ${DCFG.util[0]}% to ${DCFG.util[1]-1}% is 2, ${DCFG.util[1]}% to ${DCFG.util[2]-1}% is 3, ${DCFG.util[2]}% and above is 4. Rating ${r} converts to ${f1(cv(r))} out of 100.</p></div></section>
-  ${figs([[`${mgrDone}/${L.length}`,'Manager reviews submitted'],[`${enough}/${L.length}`,`At least ${DCFG.minCol} 360 responses`],[`${withC}/${L.length}`,'Have an overall CSAT','From the CSAT import'],[`${f1(coScore())}`,'Company OKR score',`${W.co}% of final`]])}
-  <div class="cols"><div><h3>How a consultant's score is built</h3><div class="led">
-  <div class="r"><span>Manager review</span><span>${f1(E.mgr)}%</span></div>
-  <div class="r"><span>360-degree assessment result</span><span>${f1(E.col)}%</span></div>
-  <div class="r"><span>Client CSAT</span><span>${f1(E.csat)}%</span></div>
-  <div class="r"><span>Team utilisation</span><span>${f1(E.util)}%</span></div>
-  <div class="r"><span>Company OKR</span><span>${f1(E.co)}%</span></div>
-  <div class="r t"><span>Final score</span><span>100%</span></div></div>
-  <p class="hint">Share of the final score after the nested weights: individual ${W.ind}% split ${W.mgr}/${W.pearl} between manager review and the 360 + CSAT score, which splits ${W.col}/${W.csat} between the 360 result and CSAT.</p></div>
-  <div><h3>Where each input comes from</h3><ul class="plain diff">
-  <li><b>360 reviewers</b> are picked from PSOhub timesheets: the ${DCFG.maxR} people with the most project hours shared with the consultant, at least ${DCFG.minH} hours together. The line manager is left out because they write the manager review.</li>
-  <li><b>CSAT</b> is worked out per person by the internal CSAT tool. Its CSV brings each person's overall score in as it is.</li>
-  <li><b>Utilisation</b> counts at team level only. Individual utilisation is shown on each consultant for context.</li>
-  <li>With <b>no CSAT</b>, ${DCFG.noCsat==='renorm'?'the 360 + CSAT score uses the 360 result only':'the final score waits until CSAT arrives'}.</li></ul></div></div>
-  <h3>Tier distribution, delivery</h3><div class="dist">${cnt.map(x=>`<div class="drow"><span>Tier ${x.t.k}, ${esc(x.t.lb)}</span><div class="dbar"><i style="width:${x.p/M*100}%"></i></div><span class="dv">${x.c} ${x.c===1?'person':'people'}, ${x.p}% <span class="mute">(merit ${fp(merit().adj(x.t))})</span></span></div>`).join('')}</div>`}
+  const L=dl(),co=coScore(),W=DCFG.w;
+  const segs=DST.map(([l,a,b])=>({l,a,b:addDays(b,1),c:b<TD?'done':a<=TD?'cur':''}));
+  const dd=DD.map(d=>{const P=L.filter(e=>e.d===d),u=P.length?teamUtil(d):null;return{d,P,u,r:u==null?null:utilR(u),s:u==null?null:cv(utilR(u)),done:P.filter(e=>e.st.mgr==='s').length}});
+  const low=dd.filter(x=>x.u!=null).reduce((a,b)=>b.u<a.u?b:a);
+  const asked=sum(L.map(e=>pool(e).sel.length)),got=sum(L.map(e=>resp(e).length)),wN=waitAll().length,mN=L.filter(e=>e.st.mgr!=='s').length;
+  return `<h2 class="find">Company OKR at ${f1(co)} out of 100. ${low.d} has the lowest utilisation at ${f1(low.u)}%.</h2>
+  <p class="sub">Delivery department KPI is the team utilisation rate from PSOhub, rated 1 to 4 on the step function and converted to 100. ${srcLine()}</p>
+  ${coSection()}
+  <section aria-labelledby="h-dep"><div class="bar"><h3 id="h-dep" style="margin:0">Department KPI, delivery: utilisation rate</h3><p class="sub">Open a department to see its people. Counts for ${W.dept}% of each member's final score.</p></div>
+  <div class="dhead" aria-hidden="true"><span>Department</span><span>Score out of 100</span><span></span><span>Utilisation</span><span>Manager reviews</span></div>
+  ${dd.map(x=>`<details class="dep"><summary><span class="dn"><b><span class="car" aria-hidden="true"></span>${x.d}</b><span class="mute">Head: ${esc(MGR[x.d])}</span></span><div class="pb" role="img" aria-label="Score ${x.s==null?'none':f1(x.s)} of 100"><i class="${x===low?'off':''}" style="width:${x.s||0}%"></i></div><span class="sc">${x.s==null?'No people':f1(x.s)}</span><span class="${x.r!=null&&x.r<3?'':'mute'}">${x.u==null?'':`${f1(x.u)}%, rating ${x.r}`}</span><span>${x.done} of ${x.P.length} reviewed</span></summary>
+  <div class="inner">${x.P.length?`<p class="lbl">Rating band</p>${uscale(x.u)}<div class="scroll"><table class="stack"><thead><tr><th>Person</th><th class="num">Hours in PSOhub</th><th class="num">Individual utilisation, context only</th></tr></thead><tbody>${x.P.map(e=>`<tr><td><div class="nm"><b>${esc(e.n)}</b><span class="mute">${esc(e.r)}</span></div></td><td class="num">${fh(hrs(e.n))} of ${fh(XP)}</td><td class="num">${f1(hrs(e.n)/XP*100)}%</td></tr>`).join('')}</tbody></table></div>`:'<p class="mute">No consultants in this department yet.</p>'}
+  <button class="btn" data-act="tab" data-k="dTab" data-v="dimp">Update with a PSOhub import</button></div></details>`).join('')}</section>
+  <section aria-labelledby="h-cyc" style="margin-top:34px"><div class="bar"><h3 id="h-cyc" style="margin:0">Review progress</h3><button class="btn" data-act="dremall" ${wN+mN?'':'disabled'}>Remind everyone pending (${wN+mN})</button></div>
+  ${scale('2026-01-01','2027-01-31',segs)}
+  <ol class="stages s6">${DST.map(([l,a,b])=>{const x=b<TD?'Done':a<=TD?'In progress':'Upcoming';return `<li class="${x==='In progress'?'cur':''}"><b>${l}</b><span>${fds(a)} to ${fds(b)}</span><span class="mute">${x}</span></li>`}).join('')}</ol>
+  ${figs([[`${got}/${asked}`,'360 responses received'],[`${L.length-mN}/${L.length}`,'Manager reviews'],[`${L.filter(e=>e.st.appr==='s').length}/${L.length}`,'Approved by next-level manager'],[`${L.filter(e=>e.csat!=null).length}/${L.length}`,'Have an overall CSAT']])}</section>`}
 function dRows(){
-  const L=dl().filter(e=>!S.q||(e.n+' '+e.r).toLowerCase().includes(S.q.toLowerCase()));
-  if(!L.length)return `<tr><td colspan="7"><div class="empty-in"><b>No one matches this search.</b><button class="btn ghost" data-act="clearf">Clear search</button></div></td></tr>`;
+  const L=dl().filter(e=>inDept(e)&&(!S.q||(e.n+' '+e.r).toLowerCase().includes(S.q.toLowerCase())));
+  if(!L.length)return `<tr><td colspan="8"><div class="empty-in"><b>No one matches this search.</b><button class="btn ghost" data-act="clearf">Clear search</button></div></td></tr>`;
   return L.map(e=>{const s=dScoreOf(e),t=tierOf(s.f),n=resp(e).length,m=pool(e).sel.length;
-    return `<tr><td><div class="nm"><button class="lnk" data-act="dsel" data-id="${e.id}">Performance 2026 - ${esc(e.n)}</button><span class="mute">${esc(e.r)}</span></div></td><td class="num">${e.st.mgr==='s'?f2(s.mr):`<span class="mute">${{p:'In progress',n:'Not started'}[e.st.mgr]}</span>`}</td><td class="num">${s.ca==null?'<span class="mute">None yet</span>':f2(s.ca)} <span class="${n<DCFG.minCol?'warn-t':'mute'}">(${n} of ${m})</span></td><td class="num">${s.cs==null?'<span class="warn-t">No CSAT</span>':f2(s.cs)}</td><td class="num">${s.indS==null?'':f1(s.indS)}</td><td class="num">${s.f==null?'<span class="mute">Pending</span>':f1(s.f)}</td><td>${t?`<span class="tag">${tn(t)}</span>`:''}</td></tr>`}).join('')}
+    return `<tr><td><div class="nm"><button class="lnk" data-act="dsel" data-id="${e.id}">Performance 2026 - ${esc(e.n)}</button><span class="mute">${esc(e.r)}</span></div></td><td>${e.d.replace('Tech - ','')}</td><td class="num">${e.st.mgr==='s'?f2(s.mr):`<span class="mute">${{p:'In progress',n:'Not started'}[e.st.mgr]}</span>`}</td><td class="num">${s.ca==null?'<span class="mute">None yet</span>':f2(s.ca)} <span class="${n<DCFG.minCol?'warn-t':'mute'}">(${n} of ${m})</span></td><td class="num">${s.cs==null?'<span class="warn-t">No CSAT</span>':f2(s.cs)}</td><td class="num">${s.indS==null?'':f1(s.indS)}</td><td class="num">${s.f==null?'<span class="mute">Pending</span>':f1(s.f)}</td><td>${t?`<span class="tag">${tn(t)}</span>`:''}</td></tr>`}).join('')}
 function dList(){
   const e=S.dSel&&emp(S.dSel);if(e)return dDetail(e);
-  return `<div class="fbar"><div class="fld"><label for="q">Search consultants</label><input id="q" type="search" value="${esc(S.q)}" placeholder="Name or role" autocomplete="off"></div></div>
+  return `<div class="fbar">${deptSel(DD)}<div class="fld"><label for="q">Search consultants</label><input id="q" type="search" value="${esc(S.q)}" placeholder="Name or role" autocomplete="off"></div></div>
   <p class="sub">Manager review, 360 result and CSAT are on a 1 to 4 scale; individual and final are out of 100. In brackets: 360 responses received of reviewers asked. Orange: fewer than ${DCFG.minCol} responses, or no CSAT yet.</p>
-  <div class="scroll"><table class="stack"><thead><tr><th>Consultant</th><th class="num">Manager review</th><th class="num">360-degree assessment result</th><th class="num">CSAT</th><th class="num">Individual</th><th class="num">Final</th><th>Tier</th></tr></thead><tbody id="ptbody">${dRows()}</tbody></table></div>`}
+  <div class="scroll"><table class="stack"><thead><tr><th>Consultant</th><th>Department</th><th class="num">Manager review</th><th class="num">360-degree assessment result</th><th class="num">CSAT</th><th class="num">Individual</th><th class="num">Final</th><th>Tier</th></tr></thead><tbody id="ptbody">${dRows()}</tbody></table></div>`}
 function dDetail(e){
   const s=dScoreOf(e),t=tierOf(s.f),W=DCFG.w,F=['Manager review','Approver','Calibration','Shared'],k=e.st.mgr!=='s'?0:e.st.appr!=='s'?1:S.dlocked?3:2,ed=e.st.appr!=='s'&&!S.dlocked,h=hrs(e.n),iu=h/XP*100,P=pool(e),nr=resp(e).length,wait=P.sel.filter(([o])=>{const r=rsp(e,o);return !r||r.st!=='s'}).length,mine=TS.filter(r=>r.n===e.n);
   const nx=e.st.mgr!=='s'?`<button class="btn pri" data-act="dmsub" data-id="${e.id}">Submit manager review</button>`:e.st.appr!=='s'?`<button class="btn pri" data-act="dappr" data-id="${e.id}">Approve as ${APPR}</button>`:'';
   const pv=v=>v==null?'<span class="mute">Pending</span>':f2(v);
   return `<button class="btn ghost back" data-act="dback">Back to all consultants</button>
-  <div class="pdh"><div><h2>Performance 2026 - ${esc(e.n)}</h2><p class="sub">${esc(e.r)}, Delivery. Manager ${esc(e.m)}, approver ${APPR}.</p></div>${nx}</div>
+  <div class="pdh"><div><h2>Performance 2026 - ${esc(e.n)}</h2><p class="sub">${esc(e.r)}, ${e.d}. Manager ${esc(e.m)}, approver ${APPR}.</p></div>${nx}</div>
   <ol class="flow" aria-label="Review status">${F.map((f,j)=>`<li class="${j<k?'done':j===k?'cur':''}" ${j===k?'aria-current="step"':''}>${f}</li>`).join('')}</ol>
   <div class="sct"><div><p class="lbl">Final score</p><p class="big">${s.f==null?'Pending':f1(s.f)}</p><p class="sub">${t?`${tn(t)}${t.none?'':`, ${esc(t.lb)}`}. ${meritTxt(t)}`:'Shows once the manager review is submitted and 360 responses are in.'}${S.dcal[e.id]?' Manager review adjusted in calibration.':''}</p>${tscale(s.f)}</div>
   <div class="led">
@@ -635,10 +644,12 @@ function dDetail(e){
   <div><h3>Individual utilisation, context only</h3><p>${f1(iu)}% (${fh(h)} of ${fh(XP)} expected hours), rating ${utilR(iu)} on the step function. Not part of the score.</p>
   ${mine.length?`<div class="scroll"><table><thead><tr><th>PSOhub project</th><th class="num">Hours</th></tr></thead><tbody>${mine.map(r=>`<tr><td>${esc(r.p)}</td><td class="num">${fh(r.h)}</td></tr>`).join('')}</tbody></table></div>`:'<p class="warn-t">No hours in the latest PSOhub import.</p>'}</div></div>`}
 function dCal(){
-  const R=dl().filter(e=>dScoreOf(e).f!=null),chg=dl().filter(e=>S.dcal[e.id]);
-  return `<div class="bar"><div><h2>Delivery calibration</h2><p class="sub">The 360 result, CSAT and utilisation come from imported data and stay as they are. Only the manager review is calibrated. ${dl().length-R.length?`${dl().length-R.length} without a final score are left out.`:''}</p></div>
+  const R=dl().filter(e=>inDept(e)&&dScoreOf(e).f!=null),chg=dl().filter(e=>S.dcal[e.id]);
+  return `<div class="bar"><div><h2>Delivery calibration</h2><p class="sub">The 360 result, CSAT and utilisation come from imported data and stay as they are. Only the manager review is calibrated. ${dl().filter(inDept).length-R.length?`${dl().filter(inDept).length-R.length} without a final score are left out.`:''}</p></div>
   <div class="btns">${S.dlocked?`<button class="btn" data-act="dlock">Unlock calibration</button>`:`<button class="btn pri" data-act="dlock" ${R.length?'':'disabled'}>Lock calibration</button>`}</div></div>
   <p class="ferr" id="dcalerr" role="alert"></p>${S.dlocked?'<p><b>Calibration is locked.</b> Tiers are final.</p>':''}
+  ${(()=>{const T=tiersDesc(),cnt=T.map(t=>{const c=R.filter(e=>tierOf(dScoreOf(e).f).k===t.k).length;return{t,c,p:R.length?Math.round(c/R.length*100):0}}),M=Math.max(60,...cnt.map(x=>x.p));return `<div class="dist">${cnt.map(x=>`<div class="drow"><span>Tier ${x.t.k}, ${esc(x.t.lb)}</span><div class="dbar"><i style="width:${x.p/M*100}%"></i></div><span class="dv">${x.c} ${x.c===1?'person':'people'}, ${x.p}% <span class="mute">(merit ${fp(merit().adj(x.t))})</span></span></div>`).join('')}</div>`})()}
+  <div class="fbar">${deptSel(DD)}</div>
   <div class="scroll"><table class="stack"><thead><tr><th>Consultant</th><th class="num">360 + CSAT score</th><th class="num">Manager review</th><th>Calibrated manager review</th><th>Reason for change</th><th class="num">Final</th><th>Tier</th></tr></thead><tbody>
   ${R.length?R.map(e=>{const s=dScoreOf(e),c=S.dcal[e.id],ma=mrAvg(e),t0=tierOf(dScoreOf({...e,id:'_'}).f),t=tierOf(s.f);return `<tr><td><div class="nm"><b>${esc(e.n)}</b><span class="mute">${esc(e.r)}</span></div></td><td class="num">${f2(s.pearl)}</td><td class="num">${f2(ma)}</td><td><label class="vh" for="dc-${e.id}">Calibrated manager review for ${esc(e.n)}</label><input class="cur" type="number" min="1" max="4" step="0.25" id="dc-${e.id}" data-dcc="${e.id}" value="${(c?c.c:ma).toFixed(2)}" ${S.dlocked?'disabled':''}></td><td>${c?`<label class="vh" for="dr-${e.id}">Reason for ${esc(e.n)}</label><input type="text" id="dr-${e.id}" data-dcr="${e.id}" value="${esc(c.r)}" placeholder="Required" ${S.dlocked?'disabled':''}>`:'<span class="mute">No change</span>'}</td><td class="num">${f1(s.f)}</td><td>${c&&t0.k!==t.k?`<span class="warn-t">${tn(t0)} to ${tn(t)}</span>`:tn(t)}</td></tr>`}).join(''):`<tr><td colspan="7"><div class="empty-in"><b>No final scores yet.</b></div></td></tr>`}</tbody></table></div>
   ${meritBox()}<h3>Change log</h3>${chg.length?`<ul class="com">${chg.map(e=>`<li><b>${esc(e.n)}</b>: manager review ${f2(mrAvg(e))} to ${f2(S.dcal[e.id].c)}. ${S.dcal[e.id].r?`Reason: ${esc(S.dcal[e.id].r)}`:'<span class="warn-t">Reason missing</span>'}</li>`).join('')}</ul>`:'<p class="mute">No changes yet. Every change is recorded with its reason.</p>'}`}
@@ -976,7 +987,7 @@ const pendOf=e=>e.tr==='N'&&(e.st.self!=='s'||e.st.mgr!=='s');
 document.addEventListener('click',ev=>{
   const b=ev.target.closest('[data-act]');if(!b||b.disabled)return;const id=b.dataset.id,a=b.dataset.act;
   if(a==='close'){dlg.close();return}
-  if(a==='tab'){S[b.dataset.k]=b.dataset.v;render()}
+  if(a==='tab'){S[b.dataset.k]=b.dataset.v;if(b.dataset.k==='track'){S.dept='All';S.q=''}render()}
   else if(a==='card'){S.card=id;S.track='N';S.perfTab='card';if(S.route!=='performance')location.hash='performance';else{render();main.querySelector('h2')?.scrollIntoView()}}
   else if(a==='remind'){emp(id).reminded=true;toast(`Reminder sent to ${emp(id).n}.`);render()}
   else if(a==='remindall'){let k=0;emps.forEach(e=>{if(!e.reminded&&pendOf(e)){e.reminded=true;k++}});toast(`Reminders sent to ${k} people.`);render()}
@@ -988,6 +999,7 @@ document.addEventListener('click',ev=>{
   else if(a==='dmsub'){const e=emp(id);if(MRC.some(c=>!e.mr[c.id])){toast('Rate every criterion before submitting.');return}e.st.mgr='s';toast(`Manager review for ${e.n} submitted. Waiting for ${APPR}.`);render()}
   else if(a==='dappr'){const e=emp(id);e.st.appr='s';toast(`Approved. ${e.n} is ready for calibration.`);render()}
   else if(a==='dlock'){if(!S.dlocked){const miss=dl().filter(e=>S.dcal[e.id]&&!S.dcal[e.id].r.trim());if(miss.length){document.getElementById('dcalerr').textContent=`Add a reason for: ${miss.map(e=>e.n).join(', ')}.`;return}}S.dlocked=!S.dlocked;toast(S.dlocked?'Delivery calibration locked. Tiers are final.':'Delivery calibration unlocked.');render()}
+  else if(a==='dremall'){const w=waitAll().length,m=dl().filter(e=>e.st.mgr!=='s');dl().forEach(e=>pool(e).sel.forEach(([o])=>{if(!RS[e.id+'|'+o])RS[e.id+'|'+o]={st:'p'}}));toast(`Reminder sent to ${w} 360 reviewer${w===1?'':'s'} and ${m.length} manager${m.length===1?'':'s'}.`);render()}
   else if(a==='dlcsv')csvOut(b.dataset.v)
   else if(a==='drem'){const e=emp(id),n=pool(e).sel.filter(([o])=>{const r=rsp(e,o);return !r||r.st!=='s'});n.forEach(([o])=>{if(!RS[e.id+'|'+o])RS[e.id+'|'+o]={st:'p'}});toast(`Reminder sent to ${n.length} reviewer${n.length===1?'':'s'} for ${e.n}.`);render()}
   else if(a==='kpisel'){S.kpiSel=id;render();main.querySelector('.pdh h2')?.setAttribute('tabindex','-1');main.querySelector('.pdh h2')?.focus()}
