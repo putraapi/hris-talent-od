@@ -579,7 +579,7 @@ function dOver(){
   return `<h2 class="find">Delivery team utilisation at ${f1(u)}%, rating ${r} of 4. ${done.length} of ${L.length} consultants have a final score.</h2>
   <p class="sub">${srcLine()} <button class="btn ghost" data-act="tab" data-k="dTab" data-v="dimp">Open data imports</button></p>
   <section class="ovco" aria-labelledby="h-ut"><div><h3 id="h-ut">Team utilisation</h3><p class="big">${f1(u)}%</p><p class="sub">${fh(sum(L.map(e=>hrs(e.n))))} of ${fh(XP*L.length)} expected hours, from PSOhub timesheets. Department KPI, ${W.dept}% of each consultant's final score.</p></div>
-  <div><p class="lbl">Rating band, same step function as Pearl</p>${uscale(u)}<p class="hint">Under ${DCFG.util[0]}% is 1, ${DCFG.util[0]}% to ${DCFG.util[1]-1}% is 2, ${DCFG.util[1]}% to ${DCFG.util[2]-1}% is 3, ${DCFG.util[2]}% and above is 4. Rating ${r} converts to ${f1(cv(r))} out of 100.</p></div></section>
+  <div><p class="lbl">Rating band, step function</p>${uscale(u)}<p class="hint">Under ${DCFG.util[0]}% is 1, ${DCFG.util[0]}% to ${DCFG.util[1]-1}% is 2, ${DCFG.util[1]}% to ${DCFG.util[2]-1}% is 3, ${DCFG.util[2]}% and above is 4. Rating ${r} converts to ${f1(cv(r))} out of 100.</p></div></section>
   ${figs([[`${mgrDone}/${L.length}`,'Manager reviews submitted'],[`${enough}/${L.length}`,`At least ${DCFG.minCol} 360 responses`],[`${withC}/${L.length}`,'Have an overall CSAT','From the CSAT import'],[`${f1(coScore())}`,'Company OKR score',`${W.co}% of final`]])}
   <div class="cols"><div><h3>How a consultant's score is built</h3><div class="led">
   <div class="r"><span>Manager review</span><span>${f1(E.mgr)}%</span></div>
@@ -588,12 +588,12 @@ function dOver(){
   <div class="r"><span>Team utilisation</span><span>${f1(E.util)}%</span></div>
   <div class="r"><span>Company OKR</span><span>${f1(E.co)}%</span></div>
   <div class="r t"><span>Final score</span><span>100%</span></div></div>
-  <p class="hint">Share of the final score after the nested weights: individual ${W.ind}% split ${W.mgr}/${W.pearl} between manager review and Pearl, Pearl split ${W.col}/${W.csat} between the 360 result and CSAT.</p></div>
+  <p class="hint">Share of the final score after the nested weights: individual ${W.ind}% split ${W.mgr}/${W.pearl} between manager review and the 360 + CSAT score, which splits ${W.col}/${W.csat} between the 360 result and CSAT.</p></div>
   <div><h3>Where each input comes from</h3><ul class="plain diff">
   <li><b>360 reviewers</b> are picked from PSOhub timesheets: the ${DCFG.maxR} people with the most project hours shared with the consultant, at least ${DCFG.minH} hours together. The line manager is left out because they write the manager review.</li>
   <li><b>CSAT</b> is worked out per person by the internal CSAT tool. Its CSV brings each person's overall score in as it is.</li>
   <li><b>Utilisation</b> counts at team level only. Individual utilisation is shown on each consultant for context.</li>
-  <li>With <b>no CSAT</b>, ${DCFG.noCsat==='renorm'?'the Pearl part uses the 360 result only':'the final score waits until CSAT arrives'}.</li></ul></div></div>
+  <li>With <b>no CSAT</b>, ${DCFG.noCsat==='renorm'?'the 360 + CSAT score uses the 360 result only':'the final score waits until CSAT arrives'}.</li></ul></div></div>
   <h3>Tier distribution, delivery</h3><div class="dist">${cnt.map(x=>`<div class="drow"><span>Tier ${x.t.k}, ${esc(x.t.lb)}</span><div class="dbar"><i style="width:${x.p/M*100}%"></i></div><span class="dv">${x.c} ${x.c===1?'person':'people'}, ${x.p}% <span class="mute">(merit ${fp(merit().adj(x.t))})</span></span></div>`).join('')}</div>`}
 function dRows(){
   const L=dl().filter(e=>!S.q||(e.n+' '+e.r).toLowerCase().includes(S.q.toLowerCase()));
@@ -617,8 +617,8 @@ function dDetail(e){
   <div class="r"><span>Manager review, average of ${MRC.length}</span><span>${pv(s.mr)}</span></div>
   <div class="r"><span>360-degree assessment result, ${nr} of ${P.sel.length} responded</span><span>${pv(s.ca)}</span></div>
   <div class="r"><span>Client CSAT, overall</span><span>${pv(s.cs)}</span></div>
-  <div class="r"><span>Pearl part: 360 ×${W.col/100} + CSAT ×${W.csat/100}</span><span>${pv(s.pearl)}</span></div>
-  <div class="r"><span>Individual: manager ×${W.mgr/100} + Pearl ×${W.pearl/100}</span><span>${s.ind==null?'<span class="mute">Pending</span>':`${f2(s.ind)} = ${f1(s.indS)}`}</span></div>
+  <div class="r"><span>360 + CSAT score: 360 ×${W.col/100} + CSAT ×${W.csat/100}</span><span>${pv(s.pearl)}</span></div>
+  <div class="r"><span>Individual: manager ×${W.mgr/100} + 360 + CSAT ×${W.pearl/100}</span><span>${s.ind==null?'<span class="mute">Pending</span>':`${f2(s.ind)} = ${f1(s.indS)}`}</span></div>
   <div class="r"><span>Team utilisation ${f1(s.u)}%, rating ${utilR(s.u)}</span><span>${f1(s.ds)}</span></div>
   <div class="r"><span>Company OKR</span><span>${f1(s.co)}</span></div>
   <div class="r t"><span>Final: individual ×${W.ind/100} + team ×${W.dept/100} + company ×${W.co/100}</span><span>${s.f==null?'':f1(s.f)}</span></div></div></div>
@@ -631,7 +631,7 @@ function dDetail(e){
   <div class="scroll"><table class="stack"><thead><tr><th>Reviewer</th><th class="num">Shared hours</th><th>Status</th></tr></thead><tbody>${P.sel.length?P.sel.map(([o,hh])=>{const r=rsp(e,o);return `<tr><td><div class="nm"><b>${esc(o)}</b><span class="mute">${esc(roleOf(o))}</span></div></td><td class="num">${fh(hh)}</td><td>${r&&r.st==='s'?'<span class="tag">Submitted</span>':r?'<span class="mute">Waiting</span>':'<span class="mute">Not sent yet</span>'}</td></tr>`}).join(''):`<tr><td colspan="3"><div class="empty-in"><b>No one logged ${DCFG.minH} hours with ${esc(e.n)}.</b></div></td></tr>`}</tbody></table></div>
   ${P.all.length>P.sel.length?`<details class="more"><summary>${P.all.length-P.sel.length} more eligible, not asked</summary><ul class="plain">${P.all.slice(P.sel.length).map(([o,hh])=>`<li>${esc(o)}, ${esc(roleOf(o))}, ${fh(hh)} hours</li>`).join('')}</ul></details>`:''}
   <p class="hint">Responses are anonymous to ${esc(e.n.split(' ')[0])}; only averages are shown to them.</p></div></div>
-  <div class="cols" style="margin-top:8px"><div><h3>Client CSAT</h3>${s.cs!=null?`<p class="big" style="font-size:40px">${f2(s.cs)}</p><p class="sub">Overall score from the internal CSAT tool, 1 to 4. Source: ${esc(IMP.cs.file)}.</p>`:`<p class="warn-t">No CSAT in the latest import. ${DCFG.noCsat==='renorm'?'The Pearl part uses the 360 result only.':'The final score waits for CSAT.'}</p>`}</div>
+  <div class="cols" style="margin-top:8px"><div><h3>Client CSAT</h3>${s.cs!=null?`<p class="big" style="font-size:40px">${f2(s.cs)}</p><p class="sub">Overall score from the internal CSAT tool, 1 to 4. Source: ${esc(IMP.cs.file)}.</p>`:`<p class="warn-t">No CSAT in the latest import. ${DCFG.noCsat==='renorm'?'The 360 + CSAT score uses the 360 result only.':'The final score waits for CSAT.'}</p>`}</div>
   <div><h3>Individual utilisation, context only</h3><p>${f1(iu)}% (${fh(h)} of ${fh(XP)} expected hours), rating ${utilR(iu)} on the step function. Not part of the score.</p>
   ${mine.length?`<div class="scroll"><table><thead><tr><th>PSOhub project</th><th class="num">Hours</th></tr></thead><tbody>${mine.map(r=>`<tr><td>${esc(r.p)}</td><td class="num">${fh(r.h)}</td></tr>`).join('')}</tbody></table></div>`:'<p class="warn-t">No hours in the latest PSOhub import.</p>'}</div></div>`}
 function dCal(){
@@ -639,7 +639,7 @@ function dCal(){
   return `<div class="bar"><div><h2>Delivery calibration</h2><p class="sub">The 360 result, CSAT and utilisation come from imported data and stay as they are. Only the manager review is calibrated. ${dl().length-R.length?`${dl().length-R.length} without a final score are left out.`:''}</p></div>
   <div class="btns">${S.dlocked?`<button class="btn" data-act="dlock">Unlock calibration</button>`:`<button class="btn pri" data-act="dlock" ${R.length?'':'disabled'}>Lock calibration</button>`}</div></div>
   <p class="ferr" id="dcalerr" role="alert"></p>${S.dlocked?'<p><b>Calibration is locked.</b> Tiers are final.</p>':''}
-  <div class="scroll"><table class="stack"><thead><tr><th>Consultant</th><th class="num">Pearl part</th><th class="num">Manager review</th><th>Calibrated manager review</th><th>Reason for change</th><th class="num">Final</th><th>Tier</th></tr></thead><tbody>
+  <div class="scroll"><table class="stack"><thead><tr><th>Consultant</th><th class="num">360 + CSAT score</th><th class="num">Manager review</th><th>Calibrated manager review</th><th>Reason for change</th><th class="num">Final</th><th>Tier</th></tr></thead><tbody>
   ${R.length?R.map(e=>{const s=dScoreOf(e),c=S.dcal[e.id],ma=mrAvg(e),t0=tierOf(dScoreOf({...e,id:'_'}).f),t=tierOf(s.f);return `<tr><td><div class="nm"><b>${esc(e.n)}</b><span class="mute">${esc(e.r)}</span></div></td><td class="num">${f2(s.pearl)}</td><td class="num">${f2(ma)}</td><td><label class="vh" for="dc-${e.id}">Calibrated manager review for ${esc(e.n)}</label><input class="cur" type="number" min="1" max="4" step="0.25" id="dc-${e.id}" data-dcc="${e.id}" value="${(c?c.c:ma).toFixed(2)}" ${S.dlocked?'disabled':''}></td><td>${c?`<label class="vh" for="dr-${e.id}">Reason for ${esc(e.n)}</label><input type="text" id="dr-${e.id}" data-dcr="${e.id}" value="${esc(c.r)}" placeholder="Required" ${S.dlocked?'disabled':''}>`:'<span class="mute">No change</span>'}</td><td class="num">${f1(s.f)}</td><td>${c&&t0.k!==t.k?`<span class="warn-t">${tn(t0)} to ${tn(t)}</span>`:tn(t)}</td></tr>`}).join(''):`<tr><td colspan="7"><div class="empty-in"><b>No final scores yet.</b></div></td></tr>`}</tbody></table></div>
   ${meritBox()}<h3>Change log</h3>${chg.length?`<ul class="com">${chg.map(e=>`<li><b>${esc(e.n)}</b>: manager review ${f2(mrAvg(e))} to ${f2(S.dcal[e.id].c)}. ${S.dcal[e.id].r?`Reason: ${esc(S.dcal[e.id].r)}`:'<span class="warn-t">Reason missing</span>'}</li>`).join('')}</ul>`:'<p class="mute">No changes yet. Every change is recorded with its reason.</p>'}`}
 function dImp(){
@@ -695,12 +695,12 @@ function dCfg(){
   return `<p class="sub">Visible to HR admins only. Delivery uses the same tiers, merit budget and rating-to-score conversion as non-delivery (HR settings on that tab).</p>
   <form data-form="dcfg" class="cfg" novalidate>
   <fieldset><legend>Score structure</legend><div class="row4">${num('dw_ind',W.ind,'Individual %')}${num('dw_dept',W.dept,'Team utilisation %')}${num('dw_co',W.co,'Company OKR %')}</div>
-  <div class="row4">${num('dw_mgr',W.mgr,'Manager review, inside individual %')}${num('dw_pearl',W.pearl,'Pearl, inside individual %')}${num('dw_col',W.col,'360 result, inside Pearl %')}${num('dw_csat',W.csat,'CSAT, inside Pearl %')}</div>
+  <div class="row4">${num('dw_mgr',W.mgr,'Manager review, inside individual %')}${num('dw_pearl',W.pearl,'360 + CSAT score, inside individual %')}${num('dw_col',W.col,'360 result, inside 360 + CSAT %')}${num('dw_csat',W.csat,'CSAT, inside 360 + CSAT %')}</div>
   <p class="hint">Share of the final score now: manager review ${f1(E.mgr)}%, 360 result ${f1(E.col)}%, CSAT ${f1(E.csat)}%, team utilisation ${f1(E.util)}%, company ${f1(E.co)}%.</p></fieldset>
   <fieldset><legend>Utilisation to rating</legend><div class="row4">${num('du0',DCFG.util[0],'Rating 2 from %')}${num('du1',DCFG.util[1],'Rating 3 from %')}${num('du2',DCFG.util[2],'Rating 4 from %')}</div></fieldset>
   <fieldset><legend>Who gives the 360</legend><div class="row4">${num('dminh',DCFG.minH,'Minimum shared hours')}${num('dmaxr',DCFG.maxR,'Reviewers per consultant')}${num('dmin',DCFG.minCol,'Minimum responses')}</div>
   <p class="hint">Reviewers are the people with the most shared project hours in PSOhub, up to the limit. The line manager is always left out.</p></fieldset>
-  <fieldset><legend>When a consultant has no CSAT</legend>${[['renorm','Use the 360 result only for the Pearl part'],['hold','Hold the final score until CSAT arrives']].map(([v,l])=>`<div class="opt"><input type="radio" id="dn-${v}" name="dnc" value="${v}" ${DCFG.noCsat===v?'checked':''}><label for="dn-${v}">${l}</label></div>`).join('')}</fieldset>
+  <fieldset><legend>When a consultant has no CSAT</legend>${[['renorm','Use the 360 result only for the 360 + CSAT score'],['hold','Hold the final score until CSAT arrives']].map(([v,l])=>`<div class="opt"><input type="radio" id="dn-${v}" name="dnc" value="${v}" ${DCFG.noCsat===v?'checked':''}><label for="dn-${v}">${l}</label></div>`).join('')}</fieldset>
   <p class="ferr" role="alert"></p><button class="btn pri">Save delivery settings</button></form>
   <h2 style="margin-top:34px">Manager review criteria</h2><p class="sub">Sample definitions. Managers see these when they rate.</p>
   ${MRC.map(c=>`<form data-form="mrc" data-id="${c.id}" class="cfg" novalidate><fieldset><legend>${esc(c.n)}</legend><div class="row4">${c.d.map((d,j)=>`<div class="fld"><label for="md-${c.id}-${j}">${j+1}. ${LV[j]}</label><textarea id="md-${c.id}-${j}" name="d${j}" rows="3">${esc(d)}</textarea></div>`).join('')}</div><p class="ferr" role="alert"></p><button class="btn">Save ${esc(c.n)}</button></fieldset></form>`).join('')}`}
@@ -1063,7 +1063,7 @@ main.addEventListener('submit',ev=>{
     const n=x=>+v[x],keys=['dw_ind','dw_dept','dw_co','dw_mgr','dw_pearl','dw_col','dw_csat','du0','du1','du2','dminh','dmaxr','dmin'];
     if(keys.some(x=>v[x]===''||Number.isNaN(n(x))))return err('Fill in every number.');
     if(n('dw_ind')+n('dw_dept')+n('dw_co')!==100)return err('Individual, team utilisation and company must add up to 100.');
-    if(n('dw_mgr')+n('dw_pearl')!==100)return err('Manager review and Pearl must add up to 100.');
+    if(n('dw_mgr')+n('dw_pearl')!==100)return err('Manager review and the 360 + CSAT score must add up to 100.');
     if(n('dw_col')+n('dw_csat')!==100)return err('360 result and CSAT must add up to 100.');
     if(!(n('du0')<n('du1')&&n('du1')<n('du2')))return err('Utilisation thresholds must go up.');
     if(n('dminh')<0)return err('Minimum shared hours cannot be negative.');

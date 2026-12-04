@@ -22,8 +22,8 @@ Final score (0 to 100) = 70% individual (70% individual KPI + 30% competency) + 
 
 Final score (0 to 100) = 70% individual + 20% team utilisation + 10% company KPI.
 
-- Individual = 40% manager review (work delivered, quality, targets; written in this HRIS) + 60% Pearl.
-- Pearl part = 55% 360-degree assessment result (Pearl's four criteria) + 45% client CSAT, both on a 1 to 4 scale.
+- Individual = 40% manager review (work delivered, quality, targets; written in this HRIS) + 60% 360 + CSAT score.
+- 360 + CSAT score = 55% 360-degree assessment result (Pearl's four criteria) + 45% client CSAT, both on a 1 to 4 scale.
 - 360 reviewers come from the PSOhub timesheet CSV: the 10 people with the most shared project hours (at least 40 hours together), line manager excluded.
 - CSAT comes from a CSV of each person's overall score, worked out by the internal CSAT tool. Both CSVs are uploaded under Delivery > Data imports.
 - Team utilisation uses Pearl's step function: under 70% is 1, 70-79% is 2, 80-89% is 3, 90% and above is 4.
