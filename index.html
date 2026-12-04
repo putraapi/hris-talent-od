@@ -487,7 +487,7 @@ const HC=surveys[0].res.inv;
 const plans=[{id:'ap1',drv:'Growth',dept:'General Affairs',t:'Publish a career path for every GA role',owner:'Hendra Wijaya',due:'2027-02-28'},{id:'ap2',drv:'Workload',dept:'Tech - Offensive Security',t:'Two report-writing days after every engagement',owner:'Bima Santoso',due:'2027-01-31'}];
 const ST=[['KPI setting','2026-01-05','2026-01-30'],['Mid-year check-in','2026-07-01','2026-07-31'],['Self assessment','2026-11-10','2026-11-21'],['Manager assessment and approval','2026-11-24','2026-12-12'],['Calibration','2026-12-15','2026-12-19'],['Sharing and sign-off','2027-01-05','2027-01-16']];
 const EMPTY={performance:['No performance cycle running','Start the yearly cycle to cascade KPIs and collect assessments.'],'nine-box':['No one placed yet','People appear on the grid once their final score is in.'],pip:['No improvement plans','Plans you start show up here with their objectives and check-ins.'],idp:['No development plans yet','Create an IDP here or from someone\'s 9-box card.'],engagement:['No survey results yet','Results appear once a survey closes with at least 5 responses in a group.']};
-const S={route:'performance',dTab:'dover',dSel:null,nview:'admin',nMeTab:'me',dview:'admin',dMeTab:'me',dGive:null,dshared:false,dcal:{},dlocked:false,sync:null,viewAs:'admin',kpiSel:null,pv:'live',track:'N',perfTab:'over',dept:'All',q:'',locked:false,cal:{},card:'e5',sel9:null,pipFilter:'Active',pipSel:'p1',idpSel:'i1',engTab:'results',drv:null,fn:null,ret:null,n:100};
+const S={route:'performance',dTab:'dover',dSel:null,nview:'admin',nMeTab:'over',dview:'admin',dMeTab:'over',dGive:null,dshared:false,dcal:{},dlocked:false,sync:null,viewAs:'admin',kpiSel:null,pv:'live',track:'N',perfTab:'over',dept:'All',q:'',locked:false,cal:{},card:'e5',sel9:null,pipFilter:'Active',pipSel:'p1',idpSel:'i1',engTab:'results',drv:null,fn:null,ret:null,n:100};
 const uid=p=>p+(++S.n);
 const main=document.getElementById('main'),dlg=document.getElementById('dlg'),toastEl=document.getElementById('toast');
 let tt;
@@ -519,7 +519,7 @@ function vPerf(){
   let b;
   if(S.track==='D')b=S.dview==='admin'?vDel():vMe();
   else b=S.nview==='admin'?{over:pOver,ind:pInd,card:pCard,cal:pCal,cfg:pCfg}[S.perfTab]():nMe();
-  return head('2026 performance cycle',sub)+tabs('track',[['N','Non-delivery'],['D','Delivery']],'tabs seg2')+(S.track==='N'?nViewSel()+(S.nview==='admin'?tabs('perfTab',[['over','Overview'],['ind','Individual KPI'],['card','Scorecard'],['cal','Calibration'],['cfg','HR settings']]):tabs('nMeTab',[['me','My review'],['kpi','My KPIs'],['self','Self assessment']])):dViewSel()+(S.dview==='admin'?tabs('dTab',[['dover','Overview'],['dlist','Consultants'],['dcal','Calibration'],['dimp','Data imports'],['dcfg','Settings']]):tabs('dMeTab',[['me','My review'],['give',`360 reviews to give (${toGive(emp(S.dview)).filter(x=>!gaveTo(emp(S.dview),x)).length})`]])))+wrap(b)}
+  return head('2026 performance cycle',sub)+tabs('track',[['N','Non-delivery'],['D','Delivery']],'tabs seg2')+(S.track==='N'?nViewSel()+(S.nview==='admin'?tabs('perfTab',[['over','Overview'],['ind','Individual KPI'],['card','Scorecard'],['cal','Calibration'],['cfg','HR settings']]):tabs('nMeTab',[['over','Overview'],['me','My review'],['kpi','My KPIs'],['self','Self assessment']])):dViewSel()+(S.dview==='admin'?tabs('dTab',[['dover','Overview'],['dlist','Consultants'],['dcal','Calibration'],['dimp','Data imports'],['dcfg','Settings']]):tabs('dMeTab',[['over','Overview'],['me','My review'],['give',`360 reviews to give (${toGive(emp(S.dview)).filter(x=>!gaveTo(emp(S.dview),x)).length})`]])))+wrap(b)}
 /* ---------- Delivery (Pearl) ---------- */
 const MRC=[{id:'w',n:'Work delivered',d:['Misses agreed deliverables','Delivers with reminders, or slips','Delivers the agreed scope on time','Delivers beyond scope; the team relies on it']},
 {id:'q',n:'Quality',d:['Reports need major rework','Needs several review rounds','Passes QA with minor fixes','Sets the quality bar for the team']},
@@ -585,7 +585,7 @@ function uscale(u){
 const srcLine=()=>`PSOhub timesheets: ${esc(IMP.ts.file)}${IMP.ts.at?`, imported ${esc(IMP.ts.at)}`:''}. CSAT: ${esc(IMP.cs.file)}${IMP.cs.at?`, imported ${esc(IMP.cs.at)}`:''}.`;
 function vDel(){return {dover:dOver,dlist:dList,dcal:dCal,dimp:dImp,dcfg:dCfg}[S.dTab]()}
 const DST=[['Mid-year check-in','2026-07-01','2026-07-31'],['360 reviews','2026-11-10','2026-12-12'],['Manager review and approval','2026-11-24','2026-12-12'],['Calibration','2026-12-15','2026-12-19'],['Sharing and sign-off','2027-01-05','2027-01-16']];
-function coSection(){const co=coScore();return `<section class="ovco" aria-labelledby="h-co"><div><h3 id="h-co">Company OKR</h3><p class="big">${f1(co)}</p><p class="sub">out of 100, ${coK.filter(k=>kr(prog(k))>=3).length} of ${coK.length} KPIs on target. Counts for ${CFG.w.co}% of everyone's final score.</p><button class="btn" data-act="updk" data-v="co">Update company values</button></div>
+function coSection(ro){const co=coScore();return `<section class="ovco" aria-labelledby="h-co"><div><h3 id="h-co">Company OKR</h3><p class="big">${f1(co)}</p><p class="sub">out of 100, ${coK.filter(k=>kr(prog(k))>=3).length} of ${coK.length} KPIs on target. Counts for ${CFG.w.co}% of everyone's final score.</p>${ro?'':'<button class="btn" data-act="updk" data-v="co">Update company values</button>'}</div>
   <div class="klist">${coK.map(kline).join('')}</div></section>`}
 const waitAll=()=>dl().flatMap(e=>pool(e).sel.filter(([o])=>{const r=rsp(e,o);return !r||r.st!=='s'}));
 function dOver(){
@@ -722,7 +722,7 @@ const DSHARE='2027-01-05',D360END='2026-12-12';
 const toGive=me=>dl().filter(e=>e.id!==me.id&&pool(e).sel.some(([o])=>o===me.n));
 const gaveTo=(me,e)=>{const r=rsp(e,me.n);return !!(r&&r.st==='s')};
 function dViewSel(){return `<div class="fbar"><div class="fld"><label for="dview">View as</label><select id="dview" data-ch="dview">${opts([['admin','HR admin, all consultants'],...dl().map(e=>[e.id,`Employee: ${e.n}, ${e.d.replace('Tech - ','')}`])],S.dview)}</select></div></div>`}
-function vMe(){const me=emp(S.dview);return S.dMeTab==='give'?meGive(me):meReview(me)}
+function vMe(){const me=emp(S.dview);return S.dMeTab==='give'?meGive(me):S.dMeTab==='over'?meOver(me):meReview(me)}
 function meReview(e){
   const s=dScoreOf(e),t=tierOf(s.f),P=pool(e),nr=resp(e).length,sh=S.dshared,h=hrs(e.n),iu=h/XP*100,E=dEff(),W=DCFG.w,todo=toGive(e).filter(x=>!gaveTo(e,x)).length;
   const F=['360 reviews','Manager review','Approval','Calibration','Shared with you'],k=sh?4:e.st.mgr!=='s'?1:e.st.appr!=='s'?2:3;
@@ -774,7 +774,7 @@ function giveForm(me,e){
 /* ---------- Non-delivery: employee view ---------- */
 const NSHARE='2027-01-05',NMGREND='2026-12-12';
 function nViewSel(){return `<div class="fbar"><div class="fld"><label for="nview">View as</label><select id="nview" class="vsel" data-ch="nview">${opts([['admin','HR admin'],...nd().map(e=>[e.id,`Employee: ${e.n}, ${e.d}`])],S.nview)}</select></div></div>`}
-function nMe(){const e=emp(S.nview);return {me:nReview,kpi:x=>pIndD(x,true),self:nSelf}[S.nMeTab](e)}
+function nMe(){const e=emp(S.nview);return {over:meOver,me:nReview,kpi:x=>pIndD(x,true),self:nSelf}[S.nMeTab](e)}
 function nReview(e){
   const s=score(e),t=tierOf(s.f),sh=S.dshared,W=effW(),ik=setSc(e.kp),on=e.kp.filter(k=>kr(prog(k))>=3).length;
   const F=['Self assessment','Manager assessment','Approval','Calibration','Shared with you'],k=sh?4:e.st.self!=='s'?0:e.st.mgr!=='s'?1:e.st.appr!=='s'?2:3;
@@ -806,6 +806,19 @@ function nSelf(e){
   <form data-form="self" data-id="${e.id}" class="cfg" novalidate>
   ${comps.map(c=>`<fieldset class="comp"><legend>${esc(c.n)}</legend><div class="rcards">${c.d.map((d,j)=>`<div class="rcard"><input type="radio" id="sf-${c.id}-${j+1}" name="${c.id}" value="${j+1}" ${e.sc[c.id]===j+1?'checked':''} ${ed?'':'disabled'}><label for="sf-${c.id}-${j+1}"><b>${j+1}. ${LV[j]}</b><span>${esc(d)}</span></label></div>`).join('')}</div></fieldset>`).join('')}
   ${ed?'<p class="ferr" role="alert"></p><button class="btn pri">Submit self assessment</button>':''}</form>`}
+
+function meOver(e){
+  const co=coScore(),del=e.tr==='D';
+  let dep;
+  if(del){const u=teamUtil(e.d),r=utilR(u),P=dl().filter(x=>x.d===e.d);
+    dep=`<section class="ovco" aria-labelledby="h-mdep"><div><h3 id="h-mdep">${e.d} KPI: utilisation rate</h3><p class="big">${f1(cv(r))}</p><p class="sub">out of 100. The team logged ${f1(u)}% of expected hours, rating ${r} of 4. Counts for ${DCFG.w.dept}% of the final score of everyone in ${e.d}.</p></div>
+    <div><p class="lbl">Rating band</p>${uscale(u)}<p class="hint">${fh(sum(P.map(x=>hrs(x.n))))} of ${fh(XP*P.length)} expected hours across ${P.length} ${P.length===1?'person':'people'}, from PSOhub. Under ${DCFG.util[0]}% is 1, ${DCFG.util[0]}% to ${DCFG.util[1]-1}% is 2, ${DCFG.util[1]}% to ${DCFG.util[2]-1}% is 3, ${DCFG.util[2]}% and above is 4.</p></div></section>`}
+  else{const K=deptK[e.d]||[],ds=dScore(e.d);
+    dep=`<section class="ovco" aria-labelledby="h-mdep"><div><h3 id="h-mdep">${e.d} department KPI</h3><p class="big">${ds==null?'None':f1(ds)}</p><p class="sub">out of 100, ${K.filter(k=>kr(prog(k))>=3).length} of ${K.length} KPIs on target. Counts for ${CFG.w.dept}% of the final score of everyone in ${e.d}.</p></div>
+    <div class="klist">${K.length?K.map(kline).join(''):'<p class="mute">No department KPIs set yet.</p>'}</div></section>`}
+  return `<h2 class="find">Company OKR at ${f1(co)} out of 100. ${e.d} is at ${f1(del?cv(utilR(teamUtil(e.d))):dScore(e.d))}.</h2>
+  <p class="sub">Shared with everyone so the whole company sees the same numbers. HR updates these values; they move your score as they change.</p>
+  ${coSection(true)}${dep}`}
 function prows(){
   const L=fe();
   if(!L.length)return `<tr><td colspan="7"><div class="empty-in"><b>No one matches these filters.</b><button class="btn ghost" data-act="clearf">Clear filters</button></div></td></tr>`;
@@ -1128,8 +1141,8 @@ document.addEventListener('change',ev=>{
   const t=ev.target,d=t.dataset;
   if(t.id==='pv'){S.pv=t.value;render();return}
   if(d.ch==='dept'){S.dept=t.value;render('dept')}
-  else if(d.ch==='nview'){S.nview=t.value;S.nMeTab='me';S.dshared=false;render('nview')}
-  else if(d.ch==='dview'){S.dview=t.value;S.dMeTab='me';S.dGive=null;S.dSel=null;S.dshared=false;render('dview')}
+  else if(d.ch==='nview'){S.nview=t.value;S.nMeTab='over';S.dshared=false;render('nview')}
+  else if(d.ch==='dview'){S.dview=t.value;S.dMeTab='over';S.dGive=null;S.dSel=null;S.dshared=false;render('dview')}
   else if(d.ch==='dshared'){S.dshared=t.checked;render('dshared')}
   else if(d.ch==='viewas'){S.viewAs=t.value;S.kpiSel=null;render('viewas')}
   else if(d.ch==='card'){S.card=t.value;render('cardp')}
