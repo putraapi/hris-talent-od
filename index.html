@@ -372,8 +372,8 @@ const comps=[
 {id:'k3',n:'Communication',d:['Updates are late or unclear','Clear when prompted','Keeps stakeholders informed without being asked','Shapes decisions with clear, well-argued writing']},
 {id:'k4',n:'Continuous improvement',d:['Repeats the same issues','Fixes issues in own work','Improves the process, not only the output','Leads improvements other teams adopt']}];
 const CFG={w:{ind:70,dept:20,co:10,kpi:70,comp:30},band:[70,90,110],cap:120,conv:'a',
- tiers:[{k:'A',min:87.5,lb:'Outstanding',m:'8%'},{k:'B',min:75,lb:'Strong',m:'5%'},{k:'C',min:62.5,lb:'Developing',m:'2%'},{k:'D',min:0,lb:'Below expectations',m:'0%'}],
- guide:{A:15,B:50,C:25,D:10}};
+ tiers:[{k:'1',min:90,lb:'Outstanding',m:11},{k:'2',min:80,lb:'Strong',m:7},{k:'3',min:70,lb:'Solid',m:5},{k:'4',min:60,lb:'Developing',m:4},{k:'5',min:50,lb:'Needs improvement',m:3}],
+ budget:5};
 const coK=[
 {id:'c1',t:'Revenue',u:'IDR bn',s:120,g:150,mid:131,c:148,w:40},
 {id:'c2',t:'Gross margin',u:'%',s:32,g:36,mid:33.5,c:35.8,w:30},
@@ -423,8 +423,21 @@ function score(e){
   const f=done?W.ind/100*(W.kpi/100*ik+W.comp/100*cs)+W.dept/100*ds+W.co/100*co:null;
   return{ik,ca,cs,ds,co,f}}
 const tiersDesc=()=>[...CFG.tiers].sort((a,b)=>b.min-a.min);
-const tierOf=f=>f==null?null:tiersDesc().find(t=>f>=t.min)||tiersDesc().at(-1);
-function band9(e){const s=score(e);if(!s||s.f==null)return null;const i=tiersDesc().indexOf(tierOf(s.f));return i===0?2:i===1?1:0}
+const NT={k:'-',lb:'Under the lowest tier',m:0,none:true};
+const tierOf=f=>f==null?null:tiersDesc().find(t=>f>=t.min)||NT;
+const tn=t=>t.none?'No tier':`Tier ${t.k}`;
+/* Merit: tier guide % scaled down to fit the budget, company-wide (both tracks). Headcount-weighted in this prototype; the real version weights by salary. */
+function merit(){
+  const R=emps.map(e=>score(e)).filter(s=>s&&s.f!=null).map(s=>tierOf(s.f)),n=R.length,need=n?avg(R.map(t=>t.m)):0,fac=need>CFG.budget?CFG.budget/need:1;
+  return{n,need,fac,adj:t=>t.m*fac,cnt:t=>R.filter(x=>x.k===t.k).length}}
+const fp=v=>(Math.round(v*10)/10).toFixed(1)+'%';
+const meritTxt=t=>{const M=merit();return M.fac<1?`Merit guide ${fp(t.m)}, ${fp(M.adj(t))} after fitting the budget.`:`Merit ${fp(t.m)}.`};
+function meritBox(){
+  const M=merit(),T=tiersDesc();
+  return `<h3>Merit budget, company-wide</h3><p class="sub">${M.n} people with a final score across delivery and non-delivery. At each tier's guide, merit would average <b>${fp(M.need)}</b> of payroll against a budget of <b>${fp(CFG.budget)}</b>. ${M.fac<1?`Every tier is scaled by ${f2(M.fac)} so the total fits.`:'This fits, so the guide applies as it is.'}</p>
+  <div class="scroll"><table><thead><tr><th>Tier</th><th>Score</th><th class="num">People</th><th class="num">Merit guide</th><th class="num">Merit after budget</th></tr></thead><tbody>${T.map((t,i)=>`<tr><td>Tier ${t.k}, ${esc(t.lb)}</td><td>${t.min} to ${i?`below ${T[i-1].min}`:'100'}</td><td class="num">${M.cnt(t)}</td><td class="num">${fp(t.m)}</td><td class="num"><b>${fp(M.adj(t))}</b></td></tr>`).join('')}</tbody></table></div>
+  <p class="hint">Prototype: weighted by headcount. In production the budget is checked against each person's salary. Scores under ${T.at(-1).min} get no tier and no merit; HR to confirm.</p>`}
+function band9(e){const s=score(e);if(!s||s.f==null)return null;const i=tiersDesc().indexOf(tierOf(s.f));return i===0||i===1?2:i===2?1:0}
 const BOX=[['Risk','Average performer','Solid professional'],['Inconsistent player','Core player','High performer'],['Potential gem','High potential','Star']];
 const HINT=[['Agree a PIP or a role change','Coach on clear, short targets','Recognise expertise, keep engaged'],['Find the blocker, coach closely','Develop in the current role','Stretch work, widen scope'],['Check fit, short focused IDP','IDP toward the next role','Succession slate and retention plan']];
 const place=e=>{const b=band9(e);return b==null?'':BOX[e.pot-1][b]};
@@ -548,12 +561,12 @@ function dOver(){
   <li>Pearl's total gives <b>individual utilisation 25%</b>. Here only <b>team utilisation</b> counts, at the department layer. Individual utilisation is shown on each consultant for context.</li>
   <li>Pearl blends the <b>manager's ratings into the 360</b> (superior bucket, ×0.6). Here the manager already scores 40% through the manager review, so manager ratings are ${DCFG.types.manager?'<b>still included</b>':'<b>left out</b>'} of "colleagues". Direct reports, peers and voluntary reviews count.</li>
   <li>When a consultant has <b>no CSAT</b>, Pearl renormalises over what exists. This HRIS ${DCFG.noCsat==='renorm'?'does the same: Pearl part = colleagues only':'holds the final score until CSAT arrives'}.</li></ul></div></div>
-  <h3>Tier distribution, delivery</h3><div class="dist">${cnt.map(x=>{const g=CFG.guide[x.t.k]||0,over=x.p>g+10;return `<div class="drow"><span>Tier ${x.t.k}, ${esc(x.t.lb)}</span><div class="dbar"><i class="${over?'over':''}" style="width:${x.p/M*100}%"></i><s style="left:${g/M*100}%"></s></div><span class="dv">${x.c} ${x.c===1?'person':'people'}, ${x.p}% <span class="mute">(guideline ${g}%)</span>${over?' <em>above guideline</em>':''}</span></div>`}).join('')}</div>`}
+  <h3>Tier distribution, delivery</h3><div class="dist">${cnt.map(x=>`<div class="drow"><span>Tier ${x.t.k}, ${esc(x.t.lb)}</span><div class="dbar"><i style="width:${x.p/M*100}%"></i></div><span class="dv">${x.c} ${x.c===1?'person':'people'}, ${x.p}% <span class="mute">(merit ${fp(merit().adj(x.t))})</span></span></div>`).join('')}</div>`}
 function dRows(){
   const L=dl().filter(e=>!S.q||(e.n+' '+e.r).toLowerCase().includes(S.q.toLowerCase()));
   if(!L.length)return `<tr><td colspan="7"><div class="empty-in"><b>No one matches this search.</b><button class="btn ghost" data-act="clearf">Clear search</button></div></td></tr>`;
   return L.map(e=>{const s=dScoreOf(e),t=tierOf(s.f),n=colRv(e).length;
-    return `<tr><td><div class="nm"><button class="lnk" data-act="dsel" data-id="${e.id}">Performance 2026 - ${esc(e.n)}</button><span class="mute">${esc(e.r)}</span></div></td><td class="num">${e.st.mgr==='s'?f2(s.mr):`<span class="mute">${{p:'In progress',n:'Not started'}[e.st.mgr]}</span>`}</td><td class="num">${s.ca==null?'<span class="mute">None</span>':f2(s.ca)} <span class="${n<DCFG.minCol?'warn-t':'mute'}">(${n})</span></td><td class="num">${s.cs==null?'<span class="warn-t">No CSAT</span>':`${f2(s.cs)} <span class="mute">(${e.cs.length})</span>`}</td><td class="num">${s.indS==null?'':f1(s.indS)}</td><td class="num">${s.f==null?'<span class="mute">Pending</span>':f1(s.f)}</td><td>${t?`<span class="tag">Tier ${t.k}</span>`:''}</td></tr>`}).join('')}
+    return `<tr><td><div class="nm"><button class="lnk" data-act="dsel" data-id="${e.id}">Performance 2026 - ${esc(e.n)}</button><span class="mute">${esc(e.r)}</span></div></td><td class="num">${e.st.mgr==='s'?f2(s.mr):`<span class="mute">${{p:'In progress',n:'Not started'}[e.st.mgr]}</span>`}</td><td class="num">${s.ca==null?'<span class="mute">None</span>':f2(s.ca)} <span class="${n<DCFG.minCol?'warn-t':'mute'}">(${n})</span></td><td class="num">${s.cs==null?'<span class="warn-t">No CSAT</span>':`${f2(s.cs)} <span class="mute">(${e.cs.length})</span>`}</td><td class="num">${s.indS==null?'':f1(s.indS)}</td><td class="num">${s.f==null?'<span class="mute">Pending</span>':f1(s.f)}</td><td>${t?`<span class="tag">${tn(t)}</span>`:''}</td></tr>`}).join('')}
 function dList(){
   const e=S.dSel&&emp(S.dSel);if(e)return dDetail(e);
   return `<div class="fbar"><div class="fld"><label for="q">Search consultants</label><input id="q" type="search" value="${esc(S.q)}" placeholder="Name or role" autocomplete="off"></div></div>
@@ -566,7 +579,7 @@ function dDetail(e){
   return `<button class="btn ghost back" data-act="dback">Back to all consultants</button>
   <div class="pdh"><div><h2>Performance 2026 - ${esc(e.n)}</h2><p class="sub">${esc(e.r)}, Delivery. Manager ${esc(e.m)}, approver ${APPR}.</p></div>${nx}</div>
   <ol class="flow" aria-label="Review status">${F.map((f,j)=>`<li class="${j<k?'done':j===k?'cur':''}" ${j===k?'aria-current="step"':''}>${f}</li>`).join('')}</ol>
-  <div class="sct"><div><p class="lbl">Final score</p><p class="big">${s.f==null?'Pending':f1(s.f)}</p><p class="sub">${t?`Tier ${t.k}, ${esc(t.lb)}. Merit guide ${esc(t.m)}.`:'Shows once the manager review is submitted and Pearl has colleague reviews.'}${S.dcal[e.id]?' Manager review adjusted in calibration.':''}</p>${tscale(s.f)}</div>
+  <div class="sct"><div><p class="lbl">Final score</p><p class="big">${s.f==null?'Pending':f1(s.f)}</p><p class="sub">${t?`${tn(t)}${t.none?'':`, ${esc(t.lb)}`}. ${meritTxt(t)}`:'Shows once the manager review is submitted and Pearl has colleague reviews.'}${S.dcal[e.id]?' Manager review adjusted in calibration.':''}</p>${tscale(s.f)}</div>
   <div class="led">
   <div class="r"><span>Manager review, average of ${MRC.length}</span><span>${pv(s.mr)}</span></div>
   <div class="r"><span>Colleagues, ${colRv(e).length} reviews</span><span>${pv(s.ca)}</span></div>
@@ -591,11 +604,11 @@ function dCal(){
   <div class="btns">${S.dlocked?`<button class="btn" data-act="dlock">Unlock calibration</button>`:`<button class="btn pri" data-act="dlock" ${R.length?'':'disabled'}>Lock calibration</button>`}</div></div>
   <p class="ferr" id="dcalerr" role="alert"></p>${S.dlocked?'<p><b>Calibration is locked.</b> Tiers are final.</p>':''}
   <div class="scroll"><table class="stack"><thead><tr><th>Consultant</th><th class="num">Pearl part</th><th class="num">Manager review</th><th>Calibrated manager review</th><th>Reason for change</th><th class="num">Final</th><th>Tier</th></tr></thead><tbody>
-  ${R.length?R.map(e=>{const s=dScoreOf(e),c=S.dcal[e.id],ma=mrAvg(e),t0=tierOf(dScoreOf({...e,id:'_'}).f),t=tierOf(s.f);return `<tr><td><div class="nm"><b>${esc(e.n)}</b><span class="mute">${esc(e.r)}</span></div></td><td class="num">${f2(s.pearl)}</td><td class="num">${f2(ma)}</td><td><label class="vh" for="dc-${e.id}">Calibrated manager review for ${esc(e.n)}</label><input class="cur" type="number" min="1" max="4" step="0.25" id="dc-${e.id}" data-dcc="${e.id}" value="${(c?c.c:ma).toFixed(2)}" ${S.dlocked?'disabled':''}></td><td>${c?`<label class="vh" for="dr-${e.id}">Reason for ${esc(e.n)}</label><input type="text" id="dr-${e.id}" data-dcr="${e.id}" value="${esc(c.r)}" placeholder="Required" ${S.dlocked?'disabled':''}>`:'<span class="mute">No change</span>'}</td><td class="num">${f1(s.f)}</td><td>${c&&t0.k!==t.k?`<span class="warn-t">${t0.k} to ${t.k}</span>`:`Tier ${t.k}`}</td></tr>`}).join(''):`<tr><td colspan="7"><div class="empty-in"><b>No final scores yet.</b></div></td></tr>`}</tbody></table></div>
-  <h3>Change log</h3>${chg.length?`<ul class="com">${chg.map(e=>`<li><b>${esc(e.n)}</b>: manager review ${f2(mrAvg(e))} to ${f2(S.dcal[e.id].c)}. ${S.dcal[e.id].r?`Reason: ${esc(S.dcal[e.id].r)}`:'<span class="warn-t">Reason missing</span>'}</li>`).join('')}</ul>`:'<p class="mute">No changes yet. Every change is recorded with its reason.</p>'}`}
+  ${R.length?R.map(e=>{const s=dScoreOf(e),c=S.dcal[e.id],ma=mrAvg(e),t0=tierOf(dScoreOf({...e,id:'_'}).f),t=tierOf(s.f);return `<tr><td><div class="nm"><b>${esc(e.n)}</b><span class="mute">${esc(e.r)}</span></div></td><td class="num">${f2(s.pearl)}</td><td class="num">${f2(ma)}</td><td><label class="vh" for="dc-${e.id}">Calibrated manager review for ${esc(e.n)}</label><input class="cur" type="number" min="1" max="4" step="0.25" id="dc-${e.id}" data-dcc="${e.id}" value="${(c?c.c:ma).toFixed(2)}" ${S.dlocked?'disabled':''}></td><td>${c?`<label class="vh" for="dr-${e.id}">Reason for ${esc(e.n)}</label><input type="text" id="dr-${e.id}" data-dcr="${e.id}" value="${esc(c.r)}" placeholder="Required" ${S.dlocked?'disabled':''}>`:'<span class="mute">No change</span>'}</td><td class="num">${f1(s.f)}</td><td>${c&&t0.k!==t.k?`<span class="warn-t">${tn(t0)} to ${tn(t)}</span>`:tn(t)}</td></tr>`}).join(''):`<tr><td colspan="7"><div class="empty-in"><b>No final scores yet.</b></div></td></tr>`}</tbody></table></div>
+  ${meritBox()}<h3>Change log</h3>${chg.length?`<ul class="com">${chg.map(e=>`<li><b>${esc(e.n)}</b>: manager review ${f2(mrAvg(e))} to ${f2(S.dcal[e.id].c)}. ${S.dcal[e.id].r?`Reason: ${esc(S.dcal[e.id].r)}`:'<span class="warn-t">Reason missing</span>'}</li>`).join('')}</ul>`:'<p class="mute">No changes yet. Every change is recorded with its reason.</p>'}`}
 function dCfg(){
   const W=DCFG.w,E=dEff(),num=(id,v,l)=>`<div class="fld"><label for="${id}">${l}</label><input type="number" step="any" id="${id}" name="${id}" value="${v}"></div>`;
-  return `<p class="sub">Visible to HR admins only. Delivery uses the same tiers, merit guide and rating-to-score conversion as non-delivery (HR settings on that tab).</p>
+  return `<p class="sub">Visible to HR admins only. Delivery uses the same tiers, merit budget and rating-to-score conversion as non-delivery (HR settings on that tab).</p>
   <form data-form="dcfg" class="cfg" novalidate>
   <fieldset><legend>Score structure</legend><div class="row4">${num('dw_ind',W.ind,'Individual %')}${num('dw_dept',W.dept,'Team utilisation %')}${num('dw_co',W.co,'Company OKR %')}</div>
   <div class="row4">${num('dw_mgr',W.mgr,'Manager review, inside individual %')}${num('dw_pearl',W.pearl,'Pearl, inside individual %')}${num('dw_col',W.col,'Colleagues, inside Pearl %')}${num('dw_csat',W.csat,'CSAT, inside Pearl %')}</div>
@@ -611,7 +624,7 @@ function prows(){
   const L=fe();
   if(!L.length)return `<tr><td colspan="7"><div class="empty-in"><b>No one matches these filters.</b><button class="btn ghost" data-act="clearf">Clear filters</button></div></td></tr>`;
   return L.map(e=>{const s=score(e),t=tierOf(s.f),pd=e.st.self!=='s'||e.st.mgr!=='s';
-    return `<tr><td><div class="nm"><b>${esc(e.n)}</b><span class="mute">${esc(e.r)}, ${e.d}</span></div></td><td>${st(e.st.self)}</td><td>${st(e.st.mgr)}</td><td>${st(e.st.appr)}</td><td class="num">${s.f==null?'<span class="mute">Pending</span>':f1(s.f)}</td><td>${t?`<span class="tag">Tier ${t.k}</span>`:''}</td><td><div class="rowact"><button class="btn" data-act="card" data-id="${e.id}">Scorecard</button>${pd?`<button class="btn ghost" data-act="remind" data-id="${e.id}" ${e.reminded?'disabled':''}>${e.reminded?'Reminded':'Remind'}</button>`:''}</div></td></tr>`}).join('')}
+    return `<tr><td><div class="nm"><b>${esc(e.n)}</b><span class="mute">${esc(e.r)}, ${e.d}</span></div></td><td>${st(e.st.self)}</td><td>${st(e.st.mgr)}</td><td>${st(e.st.appr)}</td><td class="num">${s.f==null?'<span class="mute">Pending</span>':f1(s.f)}</td><td>${t?`<span class="tag">${tn(t)}</span>`:''}</td><td><div class="rowact"><button class="btn" data-act="card" data-id="${e.id}">Scorecard</button>${pd?`<button class="btn ghost" data-act="remind" data-id="${e.id}" ${e.reminded?'disabled':''}>${e.reminded?'Reminded':'Remind'}</button>`:''}</div></td></tr>`}).join('')}
 const KS=['','Off target','Close to target','On target','Above target'];
 const pbar=k=>{const p=prog(k),r=kr(p);return `<div class="pb" role="img" aria-label="${Math.round(p)}% of target"><i class="${r===1?'off':''}" style="width:${p/CFG.cap*100}%"></i><s style="left:${100/CFG.cap*100}%"></s></div>`};
 const kline=k=>{const p=prog(k),r=kr(p);return `<div class="kl"><div><b>${esc(k.t)}</b><span class="mute">Weight ${k.w}%, ${k.g<k.s?'lower is better':'higher is better'}${k.mid!=null?`, mid-year ${fv(k.mid,k.u)}`:''}</span></div>${pbar(k)}<span class="kv2">${fv(k.c,k.u)} <span class="mute">of ${fv(k.g,k.u)}</span></span><span class="${r===1?'warn-t':''}">${Math.round(p)}%, ${KS[r].toLowerCase()}</span></div>`};
@@ -666,7 +679,7 @@ function openUpd(scope){
     L.forEach(k=>k.c=+f.get(k.id));toast('Values saved. Scores recalculated.')})}
 function tscale(f){
   const T=[...CFG.tiers].sort((a,b)=>a.min-b.min),cur=tierOf(f);
-  return `<div class="tsc" aria-hidden="true"><div class="tsb">${T.map((t,i)=>{const hi=i<T.length-1?T[i+1].min:100;return `<div class="tseg${cur&&cur.k===t.k?' on':''}" style="width:${hi-t.min}%"><span>${t.k}</span></div>`}).join('')}</div>${f!=null?`<div class="ptr${f>70?' flip':''}" style="left:${f}%"><b>${f1(f)}</b></div>`:''}</div><div class="ends"><span>0</span><span>100</span></div>`}
+  return `<div class="tsc" aria-hidden="true"><div class="tsb"><div class="tseg${cur&&cur.none?' on':''}" style="width:${T[0].min}%"><span>No tier</span></div>${T.map((t,i)=>{const hi=i<T.length-1?T[i+1].min:100;return `<div class="tseg${cur&&cur.k===t.k?' on':''}" style="width:${hi-t.min}%"><span>${t.k}</span></div>`}).join('')}</div>${f!=null?`<div class="ptr${f>70?' flip':''}" style="left:${f}%"><b>${f1(f)}</b></div>`:''}</div><div class="ends"><span>0</span><span>100</span></div>`}
 function pCard(){
   const L=nd(),e=emp(S.card)||L[0],s=score(e),t=tierOf(s.f),W=effW(),F=['Self','Manager','Approver','Calibration','Shared'];
   const k=e.st.self!=='s'?0:e.st.mgr!=='s'?1:e.st.appr!=='s'?2:S.locked?4:3;
@@ -676,29 +689,29 @@ function pCard(){
   return `<div class="fbar"><div class="fld"><label for="cardp">Person</label><select id="cardp" data-ch="card">${opts(L.map(x=>[x.id,`${x.n}, ${x.d}`]),e.id)}</select></div></div>
   <div class="pdh"><div><h2>${esc(e.n)}</h2><p class="sub">${esc(e.r)}, ${e.d}. Manager ${esc(e.m)}, approver ${APPR}.</p></div>${nx}</div>
   <ol class="flow" aria-label="Assessment status">${F.map((f,j)=>`<li class="${j<k?'done':j===k?'cur':''}" ${j===k?'aria-current="step"':''}>${f}</li>`).join('')}</ol>
-  <div class="sct"><div><p class="lbl">Final score</p><p class="big">${s.f==null?'Pending':f1(s.f)}</p><p class="sub">${t?`Tier ${t.k}, ${esc(t.lb)}. Merit guide ${esc(t.m)}.`:'Shows once the manager assessment is submitted.'}${S.cal[e.id]?' Competency adjusted in calibration.':''}</p>${tscale(s.f)}</div>
+  <div class="sct"><div><p class="lbl">Final score</p><p class="big">${s.f==null?'Pending':f1(s.f)}</p><p class="sub">${t?`${tn(t)}${t.none?'':`, ${esc(t.lb)}`}. ${meritTxt(t)}`:'Shows once the manager assessment is submitted.'}${S.cal[e.id]?' Competency adjusted in calibration.':''}</p>${tscale(s.f)}</div>
   <div class="scroll"><table class="brk"><thead><tr><th>Part</th><th class="num">Score</th><th class="num">Weight</th><th class="num">Points</th></tr></thead><tbody>${rowsB.map(([l,v,w])=>`<tr><td>${l}</td><td class="num">${v==null?'<span class="mute">Pending</span>':f1(v)}</td><td class="num">${w}%</td><td class="num">${v==null?'':f1(v*w/100)}</td></tr>`).join('')}<tr class="tot"><td>Final</td><td></td><td class="num">100%</td><td class="num">${s.f==null?'':f1(s.f)}</td></tr></tbody></table></div></div>
   <h3>Individual KPIs</h3><div class="scroll"><table class="kt"><thead><tr><th>KPI</th><th>Supports</th><th class="num">Start</th><th class="num">Target</th><th class="num">Mid-year</th><th class="num">Current</th><th class="num">Progress</th><th class="num">Rating</th><th class="num">Weight</th></tr></thead><tbody>
   ${e.kp.map(x=>{const p=prog(x),par=findK(x.p);return `<tr><td><b>${esc(x.t)}</b><br><span class="mute">${x.g<x.s?'Lower is better':'Higher is better'}</span></td><td>${par?esc(par.t):''}</td><td class="num">${fv(x.s,x.u)}</td><td class="num">${fv(x.g,x.u)}</td><td class="num">${fv(x.mid,x.u)}</td><td class="num">${fv(x.c,x.u)}</td><td class="num">${Math.round(p)}%</td><td class="num"><b>${kr(p)}</b></td><td class="num">${x.w}%</td></tr>`}).join('')}</tbody></table></div>
   <p class="hint">Current values are updated under Individual KPI by the employee or manager and verified before calibration.</p>
   <div class="quote"><b>Mid-year check-in</b><p>${esc(e.mn)}</p></div>
-  <h3>Competencies</h3><p class="sub">Manager rating counts. Self rating is shown for the conversation. ${editable?'':'Locked: the assessment is approved.'}</p>
-  ${comps.map(c=>`<fieldset class="comp"><legend>${esc(c.n)}</legend><p class="mute" style="margin:0 0 8px">Self: ${e.sc[c.id]?`${e.sc[c.id]}, ${LV[e.sc[c.id]-1]}`:'not rated'}</p><div class="rcards">${c.d.map((d,j)=>`<div class="rcard"><input type="radio" id="mc-${e.id}-${c.id}-${j+1}" name="mc-${c.id}" data-mc="${e.id}:${c.id}" value="${j+1}" ${e.mc[c.id]===j+1?'checked':''} ${editable?'':'disabled'}><label for="mc-${e.id}-${c.id}-${j+1}"><b>${j+1}. ${LV[j]}</b><span>${esc(d)}</span></label></div>`).join('')}</div></fieldset>`).join('')}
+  <h3>Competencies</h3><p class="sub">Rated by the line manager, ${esc(e.m)}; only that rating counts. The self rating is shown for the conversation. ${editable?'':'Locked: the assessment is approved.'}</p>
+  ${comps.map(c=>`<fieldset class="comp"><legend>${esc(c.n)}</legend><p class="mute" style="margin:0 0 8px">Self, not scored: ${e.sc[c.id]?`${e.sc[c.id]}, ${LV[e.sc[c.id]-1]}`:'not rated'}</p><div class="rcards">${c.d.map((d,j)=>`<div class="rcard"><input type="radio" id="mc-${e.id}-${c.id}-${j+1}" name="mc-${c.id}" data-mc="${e.id}:${c.id}" value="${j+1}" ${e.mc[c.id]===j+1?'checked':''} ${editable?'':'disabled'}><label for="mc-${e.id}-${c.id}-${j+1}"><b>${j+1}. ${LV[j]}</b><span>${esc(d)}</span></label></div>`).join('')}</div></fieldset>`).join('')}
   <p class="sub">Competency average: <b>${mgrAvg(e)==null?'not rated':mgrAvg(e).toFixed(2)}</b>${S.cal[e.id]?`, calibrated to <b>${S.cal[e.id].c.toFixed(2)}</b>`:''}.</p>`}
 function pCal(){
   const L=nd().filter(e=>inDept(e)),R=L.filter(e=>score(e).f!=null),n=R.length,T=tiersDesc();
   const cnt=T.map(t=>{const c=R.filter(e=>tierOf(score(e).f).k===t.k).length;return{t,c,p:n?Math.round(c/n*100):0}}),M=Math.max(60,...cnt.map(x=>x.p));
   const chg=nd().filter(e=>S.cal[e.id]);
-  return `<div class="bar"><div><h2>Tier distribution${S.dept==='All'?'':`, ${S.dept}`}</h2><p class="sub">${n} with a final score.${L.length-n?` ${L.length-n} still waiting for a manager assessment.`:''} KPI values are verified and locked before this step; only the competency part is calibrated. Grey line: guideline.</p></div>
+  return `<div class="bar"><div><h2>Tier distribution${S.dept==='All'?'':`, ${S.dept}`}</h2><p class="sub">${n} with a final score.${L.length-n?` ${L.length-n} still waiting for a manager assessment.`:''} KPI values are verified and locked before this step; only the competency part is calibrated.</p></div>
   <div class="btns">${S.locked?`<button class="btn" data-act="lock">Unlock calibration</button>`:`<button class="btn pri" data-act="lock" ${n?'':'disabled'}>Lock calibration</button>`}</div></div>
   <p class="ferr" id="calerr" role="alert"></p>
   ${S.locked?'<p><b>Calibration is locked.</b> Tiers are final and go to the merit cycle, the 9-box and the PIP trigger.</p>':''}
-  <div class="dist">${cnt.map(x=>{const g=CFG.guide[x.t.k]||0,over=x.p>g+10;return `<div class="drow"><span>Tier ${x.t.k}, ${esc(x.t.lb)}</span><div class="dbar"><i class="${over?'over':''}" style="width:${x.p/M*100}%"></i><s style="left:${g/M*100}%"></s></div><span class="dv">${x.c} ${x.c===1?'person':'people'}, ${x.p}% <span class="mute">(guideline ${g}%)</span>${over?' <em>above guideline</em>':''}</span></div>`}).join('')}</div>
+  <div class="dist">${cnt.map(x=>`<div class="drow"><span>Tier ${x.t.k}, ${esc(x.t.lb)}</span><div class="dbar"><i style="width:${x.p/M*100}%"></i></div><span class="dv">${x.c} ${x.c===1?'person':'people'}, ${x.p}% <span class="mute">(merit ${fp(merit().adj(x.t))})</span></span></div>`).join('')}</div>
   <div class="fbar">${deptSel(ND)}</div>
   <div class="scroll"><table class="stack"><thead><tr><th>Employee</th><th class="num">KPI part</th><th class="num">Manager competency</th><th>Calibrated competency</th><th>Reason for change</th><th class="num">Final</th><th>Tier</th></tr></thead><tbody>
-  ${R.length?R.map(e=>{const s=score(e),c=S.cal[e.id],ma=mgrAvg(e),t0=tierOf(score({...e,id:'_'}).f),t=tierOf(s.f);return `<tr><td><div class="nm"><b>${esc(e.n)}</b><span class="mute">${e.d}</span></div></td><td class="num">${f1(s.ik)}</td><td class="num">${ma.toFixed(2)}</td><td><label class="vh" for="cc-${e.id}">Calibrated competency for ${esc(e.n)}</label><input class="cur" type="number" min="1" max="4" step="0.25" id="cc-${e.id}" data-cc="${e.id}" value="${(c?c.c:ma).toFixed(2)}" ${S.locked?'disabled':''}></td><td>${c?`<label class="vh" for="cr-${e.id}">Reason for ${esc(e.n)}</label><input type="text" id="cr-${e.id}" data-cr="${e.id}" value="${esc(c.r)}" placeholder="Required" ${S.locked?'disabled':''}>`:'<span class="mute">No change</span>'}</td><td class="num">${f1(s.f)}</td><td>${c&&t0.k!==t.k?`<span class="warn-t">${t0.k} to ${t.k}</span>`:`Tier ${t.k}`}</td></tr>`}).join(''):`<tr><td colspan="7"><div class="empty-in"><b>No final scores in this department yet.</b></div></td></tr>`}
+  ${R.length?R.map(e=>{const s=score(e),c=S.cal[e.id],ma=mgrAvg(e),t0=tierOf(score({...e,id:'_'}).f),t=tierOf(s.f);return `<tr><td><div class="nm"><b>${esc(e.n)}</b><span class="mute">${e.d}</span></div></td><td class="num">${f1(s.ik)}</td><td class="num">${ma.toFixed(2)}</td><td><label class="vh" for="cc-${e.id}">Calibrated competency for ${esc(e.n)}</label><input class="cur" type="number" min="1" max="4" step="0.25" id="cc-${e.id}" data-cc="${e.id}" value="${(c?c.c:ma).toFixed(2)}" ${S.locked?'disabled':''}></td><td>${c?`<label class="vh" for="cr-${e.id}">Reason for ${esc(e.n)}</label><input type="text" id="cr-${e.id}" data-cr="${e.id}" value="${esc(c.r)}" placeholder="Required" ${S.locked?'disabled':''}>`:'<span class="mute">No change</span>'}</td><td class="num">${f1(s.f)}</td><td>${c&&t0.k!==t.k?`<span class="warn-t">${tn(t0)} to ${tn(t)}</span>`:tn(t)}</td></tr>`}).join(''):`<tr><td colspan="7"><div class="empty-in"><b>No final scores in this department yet.</b></div></td></tr>`}
   </tbody></table></div>
-  <h3>Change log</h3>${chg.length?`<ul class="com">${chg.map(e=>`<li><b>${esc(e.n)}</b>: competency ${mgrAvg(e).toFixed(2)} to ${S.cal[e.id].c.toFixed(2)}. ${S.cal[e.id].r?`Reason: ${esc(S.cal[e.id].r)}`:'<span class="warn-t">Reason missing</span>'}</li>`).join('')}</ul>`:'<p class="mute">No changes yet. Every change is recorded with its reason.</p>'}`}
+  ${meritBox()}<h3>Change log</h3>${chg.length?`<ul class="com">${chg.map(e=>`<li><b>${esc(e.n)}</b>: competency ${mgrAvg(e).toFixed(2)} to ${S.cal[e.id].c.toFixed(2)}. ${S.cal[e.id].r?`Reason: ${esc(S.cal[e.id].r)}`:'<span class="warn-t">Reason missing</span>'}</li>`).join('')}</ul>`:'<p class="mute">No changes yet. Every change is recorded with its reason.</p>'}`}
 function pCfg(){
   const W=CFG.w,E=effW(),T=tiersDesc(),num=(id,v,l,x='')=>`<div class="fld"><label for="${id}">${l}</label><input type="number" step="any" id="${id}" name="${id}" value="${v}" ${x}></div>`;
   return `<p class="sub">Visible to HR admins only. Changes recalculate every score in this cycle.</p>
@@ -708,9 +721,9 @@ function pCfg(){
   <p class="hint">Share of the final score now: individual KPI ${E.ik}%, competency ${E.cs}%, department ${E.ds}%, company ${E.co}%.</p></fieldset>
   <fieldset><legend>KPI progress to rating</legend><div class="row4">${num('b0',CFG.band[0],'Rating 2 from %')}${num('b1',CFG.band[1],'Rating 3 from %')}${num('b2',CFG.band[2],'Rating 4 from %')}${num('cap',CFG.cap,'Progress cap %')}</div></fieldset>
   <fieldset><legend>Rating to score (KPI and competency)</legend>${[['a','Rating ÷ 4 × 100 (1 = 25, 4 = 100)'],['b','(Rating − 1) ÷ 3 × 100 (1 = 0, 4 = 100)']].map(([v,l])=>`<div class="opt"><input type="radio" id="cv-${v}" name="conv" value="${v}" ${CFG.conv===v?'checked':''}><label for="cv-${v}">${l}</label></div>`).join('')}</fieldset>
-  <fieldset><legend>Tiers and merit</legend><p class="hint" style="margin:0 0 10px">Proposed bands and sample merit figures until Compensation confirms them.</p>
-  ${T.map((t,i)=>`<div class="row4"><div class="fld"><span class="lb">Tier</span><b style="min-height:44px;display:flex;align-items:center">${t.k}</b></div>${num('tmin_'+t.k,t.min,'From score',i===T.length-1?'readonly':'')}<div class="fld"><label for="tlb_${t.k}">Label</label><input type="text" id="tlb_${t.k}" name="tlb_${t.k}" value="${esc(t.lb)}"></div><div class="fld"><label for="tm_${t.k}">Merit increase</label><input type="text" id="tm_${t.k}" name="tm_${t.k}" value="${esc(t.m)}"></div></div>`).join('')}</fieldset>
-  <fieldset><legend>Calibration guideline (% of people per tier)</legend><div class="row4">${T.map(t=>num('g_'+t.k,CFG.guide[t.k],'Tier '+t.k)).join('')}</div></fieldset>
+  <fieldset><legend>Tiers and merit</legend><p class="hint" style="margin:0 0 10px">Each tier runs from its start score to below the next tier up. Labels are placeholders.</p>
+  ${T.map((t,i)=>`<div class="row4"><div class="fld"><span class="lb">Tier</span><b style="min-height:44px;display:flex;align-items:center">${t.k}</b></div>${num('tmin_'+t.k,t.min,'From score')}<div class="fld"><label for="tlb_${t.k}">Label</label><input type="text" id="tlb_${t.k}" name="tlb_${t.k}" value="${esc(t.lb)}"></div><div class="fld"><label for="tm_${t.k}">Merit guide %</label><input type="number" step="any" id="tm_${t.k}" name="tm_${t.k}" value="${t.m}"></div></div>`).join('')}</fieldset>
+  <fieldset><legend>Merit budget</legend><div class="row4">${num('budget',CFG.budget,'Budget, % of payroll')}</div><p class="hint">Sample figure. When the tier guide adds up to more than the budget, every tier is scaled down by the same factor.</p></fieldset>
   <p class="ferr" role="alert"></p><button class="btn pri">Save settings</button></form>
   <h2 style="margin-top:34px">Competency library</h2><p class="sub">Each competency has its own definition for every level. Managers see these when they rate.</p>
   ${comps.map(c=>`<form data-form="comp" data-id="${c.id}" class="cfg" novalidate><fieldset><legend>${esc(c.n)}</legend><div class="fld"><label for="cn-${c.id}">Name</label><input type="text" id="cn-${c.id}" name="n" value="${esc(c.n)}"></div>
@@ -740,7 +753,7 @@ function v9(){
   const L=emps.filter(inDept),R=L.filter(e=>band9(e)!=null),U=L.filter(e=>band9(e)==null),T=tiersDesc();
   let c='';
   for(let p=2;p>=0;p--){c+=`<div class="rh">${['Low','Medium','High'][p]}</div>`;for(let b=0;b<3;b++){const ps=R.filter(e=>e.pot-1===p&&band9(e)===b);c+=`<div class="cell" data-pot="${p+1}" data-band="${b}"><div class="ch"><b>${BOX[p][b]}</b><span>${ps.length}</span></div><p class="hint">${HINT[p][b]}</p><div class="chips">${ps.map(chip).join('')}</div></div>`}}
-  c+=`<div></div>${[`Low (tier ${T.slice(2).map(t=>t.k).join(', ')})`,`Moderate (tier ${T[1].k})`,`High (tier ${T[0].k})`].map(x=>`<div class="chd">${x}</div>`).join('')}`;
+  c+=`<div></div>${[`Low (tier ${T.slice(3).map(t=>t.k).join(', ')}, or none)`,`Moderate (tier ${T[2].k})`,`High (tier ${T[0].k}, ${T[1].k})`].map(x=>`<div class="chd">${x}</div>`).join('')}`;
   return head('Career development: 9-box','Performance comes from the 2026 final score tier. Potential, flight risk and readiness are set here by managers and HRBPs.',`<div class="fbar" style="margin:0">${deptSel()}</div>`)+wrap(`<div class="split"><section aria-label="9-box grid"><div class="nb"><div class="ylab">Potential</div><div class="grid9">${c}</div></div><p class="xlab">Performance, final score tier</p>
   ${U.length?`<div class="tray"><b>Not placed yet</b> <span class="mute">Waiting for the manager review or assessment, or for Pearl data.</span><div class="chips">${U.map(chip).join('')}</div></div>`:''}
 </section><aside class="panel" aria-label="Person details">${d9()}</aside></div>`)}
@@ -749,7 +762,7 @@ function d9(){
   if(!e)return `<div class="empty-in"><b>Select a person</b>Pick someone on the grid to see their placement, set potential, and open their IDP or PIP. On a laptop you can also drag people up or down to change potential.</div>`;
   const s=score(e),t=s?tierOf(s.f):null,b=band9(e),idp=idps.find(i=>i.eid===e.id),pip=pips.find(p=>p.eid===e.id&&p.status==='Active');
   return `<h2>${esc(e.n)}</h2><p class="sub">${esc(e.r)}, ${e.d}. Manager: ${esc(e.m)}.</p>
-  <dl class="kv"><dt>Performance</dt><dd>${t?`${f1(s.f)}, tier ${t.k}`:'No final score yet'}</dd>${b!=null?`<dt>Placement</dt><dd><b>${BOX[e.pot-1][b]}</b><br><span class="mute">${HINT[e.pot-1][b]}</span></dd>`:''}${idp?`<dt>IDP</dt><dd>${esc(idp.target)}, ${idp.status.toLowerCase()}</dd>`:''}</dl>
+  <dl class="kv"><dt>Performance</dt><dd>${t?`${f1(s.f)}, ${tn(t).toLowerCase()}`:'No final score yet'}</dd>${b!=null?`<dt>Placement</dt><dd><b>${BOX[e.pot-1][b]}</b><br><span class="mute">${HINT[e.pot-1][b]}</span></dd>`:''}${idp?`<dt>IDP</dt><dd>${esc(idp.target)}, ${idp.status.toLowerCase()}</dd>`:''}</dl>
   <div class="fld"><label for="pot">Potential</label><select id="pot" data-ch="pot">${opts([[1,'Low'],[2,'Medium'],[3,'High']],e.pot)}</select></div>
   <div class="fld"><label for="risk">Flight risk</label><select id="risk" data-ch="risk">${opts(['Low','Medium','High'],e.risk)}</select></div>
   <div class="fld"><label for="ready">Ready for next role</label><select id="ready" data-ch="ready">${opts(['Ready now','1-2 years','3+ years','Not assessed'],e.ready)}</select></div>
@@ -947,16 +960,17 @@ main.addEventListener('submit',ev=>{
   else if(k==='addact'){if(!(v.t||'').trim())return err('Describe the action.');if(!v.due)return err('Pick a due date.');idps.find(x=>x.id===f.dataset.id).acts.push({id:uid('a'),type:v.type,t:v.t.trim(),due:v.due,done:false});toast('Action added.');render('att')}
   else if(k==='addplan'){if(!(v.t||'').trim())return err('Describe the action.');if(!(v.owner||'').trim())return err('Name an owner.');if(!v.due)return err('Pick a due date.');plans.push({id:uid('ap'),drv:v.drv,dept:v.dept,t:v.t.trim(),owner:v.owner.trim(),due:v.due});toast('Action plan added.');render('apt')}
   else if(k==='cfg'){
-    const n=x=>+v[x];const keys=['w_ind','w_dept','w_co','w_kpi','w_comp','b0','b1','b2','cap',...CFG.tiers.flatMap(t=>['tmin_'+t.k,'g_'+t.k])];
+    const n=x=>+v[x];const keys=['w_ind','w_dept','w_co','w_kpi','w_comp','b0','b1','b2','cap',...CFG.tiers.flatMap(t=>['tmin_'+t.k,'tm_'+t.k]),'budget'];
     if(keys.some(x=>v[x]===''||Number.isNaN(n(x))))return err('Fill in every number.');
     if(n('w_ind')+n('w_dept')+n('w_co')!==100)return err('Individual, department and company must add up to 100.');
     if(n('w_kpi')+n('w_comp')!==100)return err('Individual KPI and competency must add up to 100.');
     if(!(n('b0')<n('b1')&&n('b1')<n('b2')))return err('Rating thresholds must go up: rating 2 < rating 3 < rating 4.');
     if(n('cap')<n('b2'))return err('The progress cap must be at least the rating 4 threshold.');
     const T=tiersDesc(),mins=T.map(t=>n('tmin_'+t.k));if(mins.some((m,i)=>i&&m>=mins[i-1]))return err('Tier start scores must go down from the top tier.');
-    if(sum(T.map(t=>n('g_'+t.k)))!==100)return err('The guideline percentages must add up to 100.');
+    if(mins.some(m=>m<0||m>100))return err('Tier start scores must be between 0 and 100.');
+    if(T.some(t=>n('tm_'+t.k)<0)||n('budget')<=0)return err('Merit figures must be positive.');
     CFG.w={ind:n('w_ind'),dept:n('w_dept'),co:n('w_co'),kpi:n('w_kpi'),comp:n('w_comp')};CFG.band=[n('b0'),n('b1'),n('b2')];CFG.cap=n('cap');CFG.conv=v.conv;
-    CFG.tiers.forEach(t=>{t.min=n('tmin_'+t.k);t.lb=(v['tlb_'+t.k]||'').trim()||t.lb;t.m=(v['tm_'+t.k]||'').trim()});T.forEach(t=>CFG.guide[t.k]=n('g_'+t.k));
+    CFG.tiers.forEach(t=>{t.min=n('tmin_'+t.k);t.lb=(v['tlb_'+t.k]||'').trim()||t.lb;t.m=n('tm_'+t.k)});CFG.budget=n('budget');
     toast('Settings saved. Every score recalculated.');render()}
   else if(k==='comp'){const c=comps.find(x=>x.id===f.dataset.id),nm=(v.n||'').trim(),ds=[0,1,2,3].map(j=>(v['d'+j]||'').trim());if(!nm)return err('Name the competency.');if(ds.some(x=>!x))return err('Describe all four levels.');c.n=nm;c.d=ds;toast(`${nm} saved.`);render()}
   else if(k==='dcfg'){
