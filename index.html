@@ -317,6 +317,8 @@ input.cur{width:7.5em;text-align:right;font-variant-numeric:tabular-nums}
 .diff li{margin-bottom:10px}
 .imp{border:1px solid var(--line);border-radius:8px;padding:4px 18px 18px}
 .imp .fld{margin:12px 0}
+.proto{margin:0 0 14px;color:var(--mute);font-size:14px}
+#dview{min-width:min(24em,100%)}
 input[type=file]{min-height:44px;font:inherit;color:var(--ink)}
 input[type=file]::file-selector-button{min-height:44px;padding:0 14px;margin-right:12px;border:1px solid var(--line);border-radius:6px;background:transparent;color:var(--ink);font:inherit;font-weight:500;cursor:pointer}
 .okmsg{color:var(--ink);font-weight:500}
@@ -485,7 +487,7 @@ const HC=surveys[0].res.inv;
 const plans=[{id:'ap1',drv:'Growth',dept:'General Affairs',t:'Publish a career path for every GA role',owner:'Hendra Wijaya',due:'2027-02-28'},{id:'ap2',drv:'Workload',dept:'Tech - Offensive Security',t:'Two report-writing days after every engagement',owner:'Bima Santoso',due:'2027-01-31'}];
 const ST=[['KPI setting','2026-01-05','2026-01-30'],['Mid-year check-in','2026-07-01','2026-07-31'],['Self assessment','2026-11-10','2026-11-21'],['Manager assessment and approval','2026-11-24','2026-12-12'],['Calibration','2026-12-15','2026-12-19'],['Sharing and sign-off','2027-01-05','2027-01-16']];
 const EMPTY={performance:['No performance cycle running','Start the yearly cycle to cascade KPIs and collect assessments.'],'nine-box':['No one placed yet','People appear on the grid once their final score is in.'],pip:['No improvement plans','Plans you start show up here with their objectives and check-ins.'],idp:['No development plans yet','Create an IDP here or from someone\'s 9-box card.'],engagement:['No survey results yet','Results appear once a survey closes with at least 5 responses in a group.']};
-const S={route:'performance',dTab:'dover',dSel:null,dcal:{},dlocked:false,sync:null,viewAs:'admin',kpiSel:null,pv:'live',track:'N',perfTab:'over',dept:'All',q:'',locked:false,cal:{},card:'e5',sel9:null,pipFilter:'Active',pipSel:'p1',idpSel:'i1',engTab:'results',drv:null,fn:null,ret:null,n:100};
+const S={route:'performance',dTab:'dover',dSel:null,dview:'admin',dMeTab:'me',dGive:null,dshared:false,dcal:{},dlocked:false,sync:null,viewAs:'admin',kpiSel:null,pv:'live',track:'N',perfTab:'over',dept:'All',q:'',locked:false,cal:{},card:'e5',sel9:null,pipFilter:'Active',pipSel:'p1',idpSel:'i1',engTab:'results',drv:null,fn:null,ret:null,n:100};
 const uid=p=>p+(++S.n);
 const main=document.getElementById('main'),dlg=document.getElementById('dlg'),toastEl=document.getElementById('toast');
 let tt;
@@ -515,9 +517,9 @@ function wrap(h){
 function vPerf(){
   const sub=S.track==='D'?`Yearly cycle for ${dl().length} consultants in ${DD.length} Tech departments. Manager review is written here; the 360 reviewers and utilisation come from PSOhub, CSAT from the internal CSAT tool.`:`Yearly cycle for ${nd().length} people in ${ND.length} support departments. KPIs cascade from company to department to person.`;
   let b;
-  if(S.track==='D')b=vDel();
+  if(S.track==='D')b=S.dview==='admin'?vDel():vMe();
   else b={over:pOver,ind:pInd,card:pCard,cal:pCal,cfg:pCfg}[S.perfTab]();
-  return head('2026 performance cycle',sub)+tabs('track',[['N','Non-delivery'],['D','Delivery']],'tabs seg2')+(S.track==='N'?tabs('perfTab',[['over','Overview'],['ind','Individual KPI'],['card','Scorecard'],['cal','Calibration'],['cfg','HR settings']]):tabs('dTab',[['dover','Overview'],['dlist','Consultants'],['dcal','Calibration'],['dimp','Data imports'],['dcfg','Settings']]))+wrap(b)}
+  return head('2026 performance cycle',sub)+tabs('track',[['N','Non-delivery'],['D','Delivery']],'tabs seg2')+(S.track==='N'?tabs('perfTab',[['over','Overview'],['ind','Individual KPI'],['card','Scorecard'],['cal','Calibration'],['cfg','HR settings']]):dViewSel()+(S.dview==='admin'?tabs('dTab',[['dover','Overview'],['dlist','Consultants'],['dcal','Calibration'],['dimp','Data imports'],['dcfg','Settings']]):tabs('dMeTab',[['me','My review'],['give',`360 reviews to give (${toGive(emp(S.dview)).filter(x=>!gaveTo(emp(S.dview),x)).length})`]])))+wrap(b)}
 /* ---------- Delivery (Pearl) ---------- */
 const MRC=[{id:'w',n:'Work delivered',d:['Misses agreed deliverables','Delivers with reminders, or slips','Delivers the agreed scope on time','Delivers beyond scope; the team relies on it']},
 {id:'q',n:'Quality',d:['Reports need major rework','Needs several review rounds','Passes QA with minor fixes','Sets the quality bar for the team']},
@@ -582,7 +584,7 @@ function uscale(u){
   return `<div class="tsc" aria-hidden="true"><div class="tsb">${[1,2,3,4].map(i=>`<div class="tseg${i===r?' on':''}" style="width:${P(b[i])-P(b[i-1])}%"><span>${i}</span></div>`).join('')}</div><div class="ptr${P(u)>70?' flip':''}" style="left:${P(u)}%"><b>${f1(u)}%</b></div></div><div class="ends"><span>${lo}%</span><span>${hi}%</span></div>`}
 const srcLine=()=>`PSOhub timesheets: ${esc(IMP.ts.file)}${IMP.ts.at?`, imported ${esc(IMP.ts.at)}`:''}. CSAT: ${esc(IMP.cs.file)}${IMP.cs.at?`, imported ${esc(IMP.cs.at)}`:''}.`;
 function vDel(){return {dover:dOver,dlist:dList,dcal:dCal,dimp:dImp,dcfg:dCfg}[S.dTab]()}
-const DST=[['Mid-year check-in','2026-07-01','2026-07-31'],['360 reviews','2026-11-10','2026-11-28'],['Manager review and approval','2026-11-24','2026-12-12'],['Calibration','2026-12-15','2026-12-19'],['Sharing and sign-off','2027-01-05','2027-01-16']];
+const DST=[['Mid-year check-in','2026-07-01','2026-07-31'],['360 reviews','2026-11-10','2026-12-12'],['Manager review and approval','2026-11-24','2026-12-12'],['Calibration','2026-12-15','2026-12-19'],['Sharing and sign-off','2027-01-05','2027-01-16']];
 function coSection(){const co=coScore();return `<section class="ovco" aria-labelledby="h-co"><div><h3 id="h-co">Company OKR</h3><p class="big">${f1(co)}</p><p class="sub">out of 100, ${coK.filter(k=>kr(prog(k))>=3).length} of ${coK.length} KPIs on target. Counts for ${CFG.w.co}% of everyone's final score.</p><button class="btn" data-act="updk" data-v="co">Update company values</button></div>
   <div class="klist">${coK.map(kline).join('')}</div></section>`}
 const waitAll=()=>dl().flatMap(e=>pool(e).sel.filter(([o])=>{const r=rsp(e,o);return !r||r.st!=='s'}));
@@ -715,6 +717,60 @@ function dCfg(){
   <p class="ferr" role="alert"></p><button class="btn pri">Save delivery settings</button></form>
   <h2 style="margin-top:34px">Manager review criteria</h2><p class="sub">Sample definitions. Managers see these when they rate.</p>
   ${MRC.map(c=>`<form data-form="mrc" data-id="${c.id}" class="cfg" novalidate><fieldset><legend>${esc(c.n)}</legend><div class="row4">${c.d.map((d,j)=>`<div class="fld"><label for="md-${c.id}-${j}">${j+1}. ${LV[j]}</label><textarea id="md-${c.id}-${j}" name="d${j}" rows="3">${esc(d)}</textarea></div>`).join('')}</div><p class="ferr" role="alert"></p><button class="btn">Save ${esc(c.n)}</button></fieldset></form>`).join('')}`}
+/* ---------- Delivery: employee view ---------- */
+const DSHARE='2027-01-05',D360END='2026-12-12';
+const toGive=me=>dl().filter(e=>e.id!==me.id&&pool(e).sel.some(([o])=>o===me.n));
+const gaveTo=(me,e)=>{const r=rsp(e,me.n);return !!(r&&r.st==='s')};
+function dViewSel(){return `<div class="fbar"><div class="fld"><label for="dview">View as</label><select id="dview" data-ch="dview">${opts([['admin','HR admin, all consultants'],...dl().map(e=>[e.id,`Employee: ${e.n}, ${e.d.replace('Tech - ','')}`])],S.dview)}</select></div></div>`}
+function vMe(){const me=emp(S.dview);return S.dMeTab==='give'?meGive(me):meReview(me)}
+function meReview(e){
+  const s=dScoreOf(e),t=tierOf(s.f),P=pool(e),nr=resp(e).length,sh=S.dshared,h=hrs(e.n),iu=h/XP*100,E=dEff(),W=DCFG.w,todo=toGive(e).filter(x=>!gaveTo(e,x)).length;
+  const F=['360 reviews','Manager review','Approval','Calibration','Shared with you'],k=sh?4:e.st.mgr!=='s'?1:e.st.appr!=='s'?2:3;
+  const pv=v=>v==null?'<span class="mute">Not available</span>':f2(v);
+  const top=`<div class="pdh"><div><h2>My performance 2026</h2><p class="sub">${esc(e.r)}, ${e.d}. Line manager ${esc(e.m)}.</p></div></div>
+  <ol class="flow" aria-label="Review status">${F.map((f,j)=>`<li class="${j<k?'done':j===k?'cur':''}" ${j===k?'aria-current="step"':''}>${f}</li>`).join('')}</ol>
+  <div class="opt proto"><input type="checkbox" id="dshared" data-ch="dshared" ${sh?'checked':''}><label for="dshared">Prototype only: show this page as it will look after results are shared on ${fd(DSHARE)}</label></div>
+  ${todo?`<p class="quote"><b>You have ${todo} 360 review${todo===1?'':'s'} to give</b> before ${fd(D360END)}. <button class="btn" data-act="tab" data-k="dMeTab" data-v="give">Give 360 reviews</button></p>`:''}`;
+  const built=`<h3>What makes up your score</h3><div class="led">
+  <div class="r"><span>Manager review, by ${esc(e.m)}</span><span>${f1(E.mgr)}%</span></div>
+  <div class="r"><span>360-degree assessment from up to ${DCFG.maxR} colleagues you worked with most</span><span>${f1(E.col)}%</span></div>
+  <div class="r"><span>Client CSAT, your overall score</span><span>${f1(E.csat)}%</span></div>
+  <div class="r"><span>${e.d} utilisation</span><span>${f1(E.util)}%</span></div>
+  <div class="r"><span>Company OKR</span><span>${f1(E.co)}%</span></div></div>`;
+  const util=`<h3>Utilisation</h3><p>You: ${f1(iu)}% (${fh(h)} of ${fh(XP)} expected hours in PSOhub). This is for context and does not count on its own.</p><p>${e.d}: <b>${f1(teamUtil(e.d))}%</b>, rating ${utilR(teamUtil(e.d))}. This counts for ${W.dept}% of your score.</p>`;
+  if(!sh)return top+`<div class="quote"><b>Your results are shared on ${fd(DSHARE)}</b><p>After calibration, ${esc(e.m)} goes through your score with you in a 1:1. Until then you can follow the progress here.</p></div>
+  ${figs([[`${nr} of ${P.sel.length}`,'Colleagues have given your 360','Answers are anonymous'],[e.st.mgr==='s'?'Done':'Not yet','Manager review'],[e.st.appr==='s'?'Done':'Not yet','Approved by next-level manager']])}
+  <div class="cols"><div>${built}</div><div>${util}</div></div>`;
+  if(s.f==null)return top+`<div class="state" style="text-align:left"><h2>Your result isn't ready</h2><p>${e.st.mgr!=='s'?`${esc(e.m)} hasn't submitted your manager review yet.`:'Not enough 360 responses have come in yet.'} HR will share it once it's complete.</p></div><div class="cols"><div>${built}</div><div>${util}</div></div>`;
+  const anon=nr>=DCFG.minCol;
+  return top+`<div class="sct"><div><p class="lbl">Your final score</p><p class="big">${f1(s.f)}</p><p class="sub">${tn(t)}${t.none?'':`, ${esc(t.lb)}`}. ${t.none?'No merit increase this cycle.':`Merit increase ${fp(merit().adj(t))}.`}</p>${tscale(s.f)}</div>
+  <div class="led">
+  <div class="r"><span>Manager review</span><span>${pv(s.mr)}</span></div>
+  <div class="r"><span>360-degree assessment result</span><span>${pv(s.ca)}</span></div>
+  <div class="r"><span>Client CSAT</span><span>${pv(s.cs)}</span></div>
+  <div class="r"><span>Individual, out of 100</span><span>${f1(s.indS)}</span></div>
+  <div class="r"><span>${e.d} utilisation</span><span>${f1(s.ds)}</span></div>
+  <div class="r"><span>Company OKR</span><span>${f1(s.co)}</span></div>
+  <div class="r t"><span>Final score</span><span>${f1(s.f)}</span></div></div></div>
+  <h3>Manager review</h3><div class="scroll"><table class="stack"><thead><tr><th>Criterion</th><th>Rating</th><th>What it means</th></tr></thead><tbody>${MRC.map(c=>{const r=e.mr[c.id];return `<tr><td><b>${esc(c.n)}</b></td><td>${r?`${r}, ${LV[r-1]}`:''}</td><td>${r?esc(c.d[r-1]):''}</td></tr>`}).join('')}</tbody></table></div>${S.dcal[e.id]?'<p class="hint">Your manager review was adjusted in calibration. Ask your manager for the reason.</p>':''}
+  <div class="cols"><div><h3>360-degree assessment result</h3>${anon?`<div class="scroll"><table><thead><tr><th>Criterion</th><th class="num">Average, 1 to 4</th></tr></thead><tbody>${PCR.map(([n,d],i)=>`<tr><td><b>${esc(n)}</b><br><span class="mute">${esc(d)}</span></td><td class="num">${f2(areaAvg(e,i))}</td></tr>`).join('')}</tbody></table></div><p class="hint">From ${nr} anonymous responses. You see averages only, never who said what.</p>`:`<p>Only ${nr} response${nr===1?'':'s'} came in, so the details stay hidden to protect who answered. Your overall 360 result still counts.</p>`}
+  ${(()=>{const N=P.sel.map(([o])=>rsp(e,o)).filter(r=>r&&r.note).map(r=>r.note);return N.length&&anon?`<h4>Comments</h4><ul class="com">${N.map(x=>`<li>${esc(x)}</li>`).join('')}</ul>`:''})()}</div>
+  <div><h3>Client CSAT</h3>${s.cs==null?`<p>No CSAT this cycle. ${DCFG.noCsat==='renorm'?'Your 360 result covers that part.':''}</p>`:`<p class="big" style="font-size:40px">${f2(s.cs)}</p><p class="sub">Your overall score from the internal CSAT tool, 1 to 4.</p>`}${util}</div></div>
+  <div class="bar" style="margin-top:20px">${e.ack?`<p><b>You acknowledged this result on ${esc(e.ack)}.</b> Acknowledging means you've seen it, not that you agree.</p>`:`<p class="sub" style="margin:0">After your 1:1, confirm you've seen this result. It doesn't mean you agree.</p><button class="btn pri" data-act="dack" data-id="${e.id}">Acknowledge result</button>`}</div>`}
+function meGive(me){
+  const g=S.dGive&&emp(S.dGive);if(g)return giveForm(me,g);
+  const L=toGive(me),n=L.filter(x=>!gaveTo(me,x)).length;
+  return `<h2 class="find">${L.length?n?`${n} of ${L.length} 360 reviews still to give, due ${fd(D360END)}.`:`All ${L.length} 360 reviews given. Thank you.`:'No 360 reviews to give this cycle.'}</h2>
+  <p class="sub">You're asked because you're among the ${DCFG.maxR} people who logged the most project hours with each colleague in PSOhub. Your answers are anonymous: they see averages only. You can change an answer until ${fd(D360END)}.</p>
+  ${L.length?`<div class="scroll"><table class="stack"><thead><tr><th>Colleague</th><th class="num">Hours together</th><th>Status</th><th></th></tr></thead><tbody>${L.map(e=>{const d=gaveTo(me,e),hh=(pool(e).sel.find(([o])=>o===me.n)||[])[1];return `<tr><td><div class="nm"><b>${esc(e.n)}</b><span class="mute">${esc(e.r)}, ${e.d}</span></div></td><td class="num">${fh(hh)}</td><td>${d?'<span class="tag">Given</span>':'<span class="warn-t">To do</span>'}</td><td><button class="btn${d?'':' pri'}" data-act="dgive" data-id="${e.id}">${d?'Change answers':'Give review'}<span class="vh"> for ${esc(e.n)}</span></button></td></tr>`}).join('')}</tbody></table></div>`:`<div class="state"><h2>Nothing to do</h2><p>No colleague logged at least ${DCFG.minH} hours with you on a project this cycle, or others worked with them more.</p></div>`}`}
+function giveForm(me,e){
+  const r=rsp(e,me.n),a=(r&&r.a)||[],first=e.n.split(' ')[0];
+  return `<button class="btn ghost back" data-act="dgiveback">Back to my 360 reviews</button>
+  <h2>360 review for ${esc(e.n)}</h2><p class="sub">${esc(e.r)}, ${e.d}. Think about the projects you shared this year. ${esc(first)} sees only averages across everyone who answers, never your name.</p>
+  <form data-form="give" data-id="${e.id}" class="cfg" novalidate>
+  ${PCR.map(([n,d],i)=>`<fieldset class="comp"><legend>${esc(n)}</legend><p class="mute" style="margin:0 0 8px">${esc(d)}</p><div class="rcards">${LV.map((l,j)=>`<div class="rcard"><input type="radio" id="gv-${i}-${j+1}" name="c${i}" value="${j+1}" ${a[i]===j+1?'checked':''}><label for="gv-${i}-${j+1}"><b>${j+1}. ${l}</b></label></div>`).join('')}</div></fieldset>`).join('')}
+  <div class="fld"><label for="gv-note">Anything else ${esc(first)} should hear? Optional. Shown without your name.</label><textarea id="gv-note" name="note" rows="3">${esc((r&&r.note)||'')}</textarea></div>
+  <p class="ferr" role="alert"></p><button class="btn pri">Submit review</button></form>`}
 function prows(){
   const L=fe();
   if(!L.length)return `<tr><td colspan="7"><div class="empty-in"><b>No one matches these filters.</b><button class="btn ghost" data-act="clearf">Clear filters</button></div></td></tr>`;
@@ -1000,6 +1056,9 @@ document.addEventListener('click',ev=>{
   else if(a==='dappr'){const e=emp(id);e.st.appr='s';toast(`Approved. ${e.n} is ready for calibration.`);render()}
   else if(a==='dlock'){if(!S.dlocked){const miss=dl().filter(e=>S.dcal[e.id]&&!S.dcal[e.id].r.trim());if(miss.length){document.getElementById('dcalerr').textContent=`Add a reason for: ${miss.map(e=>e.n).join(', ')}.`;return}}S.dlocked=!S.dlocked;toast(S.dlocked?'Delivery calibration locked. Tiers are final.':'Delivery calibration unlocked.');render()}
   else if(a==='dremall'){const w=waitAll().length,m=dl().filter(e=>e.st.mgr!=='s');dl().forEach(e=>pool(e).sel.forEach(([o])=>{if(!RS[e.id+'|'+o])RS[e.id+'|'+o]={st:'p'}}));toast(`Reminder sent to ${w} 360 reviewer${w===1?'':'s'} and ${m.length} manager${m.length===1?'':'s'}.`);render()}
+  else if(a==='dgive'){S.dGive=id;render();main.querySelector('form[data-form=give] input')?.focus()}
+  else if(a==='dgiveback'){const was=S.dGive;S.dGive=null;render();main.querySelector(`[data-act=dgive][data-id="${was}"]`)?.focus()}
+  else if(a==='dack'){emp(id).ack=new Date(TD).toLocaleDateString('en-GB',{day:'numeric',month:'short',year:'numeric'});toast('Result acknowledged.');render()}
   else if(a==='dlcsv')csvOut(b.dataset.v)
   else if(a==='drem'){const e=emp(id),n=pool(e).sel.filter(([o])=>{const r=rsp(e,o);return !r||r.st!=='s'});n.forEach(([o])=>{if(!RS[e.id+'|'+o])RS[e.id+'|'+o]={st:'p'}});toast(`Reminder sent to ${n.length} reviewer${n.length===1?'':'s'} for ${e.n}.`);render()}
   else if(a==='kpisel'){S.kpiSel=id;render();main.querySelector('.pdh h2')?.setAttribute('tabindex','-1');main.querySelector('.pdh h2')?.focus()}
@@ -1034,6 +1093,8 @@ document.addEventListener('change',ev=>{
   const t=ev.target,d=t.dataset;
   if(t.id==='pv'){S.pv=t.value;render();return}
   if(d.ch==='dept'){S.dept=t.value;render('dept')}
+  else if(d.ch==='dview'){S.dview=t.value;S.dMeTab='me';S.dGive=null;S.dSel=null;S.dshared=false;render('dview')}
+  else if(d.ch==='dshared'){S.dshared=t.checked;render('dshared')}
   else if(d.ch==='viewas'){S.viewAs=t.value;S.kpiSel=null;render('viewas')}
   else if(d.ch==='card'){S.card=t.value;render('cardp')}
   else if(['pot','risk','ready'].includes(d.ch)){const e=emp(S.sel9);e[d.ch]=d.ch==='pot'?+t.value:t.value;render(t.id)}
@@ -1083,6 +1144,9 @@ main.addEventListener('submit',ev=>{
     if(n('dmin')>n('dmaxr'))return err('Minimum responses cannot be more than the number of reviewers.');
     DCFG.w={ind:n('dw_ind'),dept:n('dw_dept'),co:n('dw_co'),mgr:n('dw_mgr'),pearl:n('dw_pearl'),col:n('dw_col'),csat:n('dw_csat')};DCFG.util=[n('du0'),n('du1'),n('du2')];DCFG.minH=n('dminh');DCFG.maxR=Math.round(n('dmaxr'));DCFG.minCol=Math.round(n('dmin'));DCFG.noCsat=v.dnc;
     toast('Delivery settings saved. Every score recalculated.');render()}
+  else if(k==='give'){const e=emp(f.dataset.id),me=emp(S.dview),a=[0,1,2,3].map(i=>+v['c'+i]||0);
+    if(a.some(x=>!x))return err(`Rate all ${PCR.length} criteria.`);
+    const was=gaveTo(me,e);RS[e.id+'|'+me.n]={st:'s',a,note:(v.note||'').trim()};S.dGive=null;toast(was?`Answers for ${e.n} updated.`:`360 review for ${e.n} submitted.`);render();main.querySelector(`[data-act=dgive][data-id="${e.id}"]`)?.focus()}
   else if(k==='mrc'){const c=MRC.find(x=>x.id===f.dataset.id),ds=[0,1,2,3].map(j=>(v['d'+j]||'').trim());if(ds.some(x=>!x))return err('Describe all four levels.');c.d=ds;toast(`${c.n} saved.`);render()}
   else if(k==='addcomp'){const nm=(v.n||'').trim();if(!nm)return err('Name the competency.');if(comps.some(c=>c.n.toLowerCase()===nm.toLowerCase()))return err('That competency already exists.');comps.push({id:uid('k'),n:nm,d:['Describe level 1','Describe level 2','Describe level 3','Describe level 4']});toast(`${nm} added. Write its four level definitions above.`);render()}
 });
