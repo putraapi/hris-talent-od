@@ -28,6 +28,15 @@ Both tracks have a View as menu: HR admin, department head, manager or employee.
 - **Mid-year check-in (July):** only people whose placement may be out of date (no 2025 score, promoted or moved, on a PIP, on the retention watch). The manager updates potential, flight risk and readiness, the head agrees, HR applies the changes to the 9-box.
 - **Talent actions:** succession slate, promotion candidates (ready now), retention watch (medium or high flight risk), suggested PIP (Risk box) and IDP required (high potential without an IDP).
 
+## PIP
+
+- **View as:** HR admin, department head, manager or employee. Employees only see their own plan once HR has approved it.
+- **Triggers (suggestions only):** final score under 50, the lowest tier (tier 5), or the Risk box on the 9-box. They are listed under Suggested; the line manager decides. A manager can also draft a plan for anyone at any time.
+- **Approval:** the line manager drafts, the department head agrees (skipped when the head is the line manager), HR reviews, then the employee acknowledges. Head and HR can send it back with a reason. Acknowledging means the employee received and discussed the plan, not that they agree; their comment stays on the record. The plan starts on acknowledgement.
+- **Length:** 60 or 90 days, check-ins weekly or every 2 weeks. A plan can be extended once, by 30 days.
+- **Outcome:** successful, or unsuccessful. An unsuccessful plan needs a warning letter (SP 1, 2 or 3, with letter number and date) that HR records on the plan.
+- Every step is logged in the plan's history.
+
 ## Non-delivery scoring
 
 Final score (0 to 100) = 70% individual (70% individual KPI + 30% competency) + 20% department KPI + 10% company KPI.

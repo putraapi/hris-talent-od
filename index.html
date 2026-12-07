@@ -460,12 +460,23 @@ const HINT=[['Agree a PIP or a role change','Coach on clear, short targets','Rec
 const pips=[
 {id:'p1',eid:'e6',start:'2026-10-20',len:60,status:'Active',freq:'Every 2 weeks',reason:'Pipeline coverage below target for two quarters in a row.',support:'Weekly deal review with the manager, budget for a negotiation course.',
  obj:[{t:'Book 12 qualified demos a month',m:'Demo count in the CRM',met:false},{t:'Log every call in the CRM within 24 hours',m:'CRM activity audit',met:true},{t:'Finish the negotiation course',m:'Course certificate',met:false}],
- ci:[{d:'2026-11-03',s:'On track',n:'October demos up from 5 to 9. CRM logging fixed.'},{d:'2026-11-17',s:'Off track',n:'Two demos cancelled. Course not started yet.'},{d:'2026-12-01',s:'On track',n:'11 demos booked in November. Course starts 8 Dec.'}],outcome:null},
+ ci:[{d:'2026-11-03',s:'On track',n:'October demos up from 5 to 9. CRM logging fixed.'},{d:'2026-11-17',s:'Off track',n:'Two demos cancelled. Course not started yet.'},{d:'2026-12-01',s:'On track',n:'11 demos booked in November. Course starts 8 Dec.'}],outcome:null,
+ src:'Tier 5 at mid-year',ext:false,ack:{d:'2026-10-20',c:'I think the territory change in Q2 explains part of the gap, but I agree with the targets.'},sp:null,ret:null,log:[{d:'2026-10-08',t:'Drafted by Bagus Pratama.'},{d:'2026-10-10',t:'Agreed by Citra Wulandari, sent to HR.'},{d:'2026-10-15',t:'Approved by HR, sent to Yoga Saputra to acknowledge.'},{d:'2026-10-20',t:'Acknowledged by Yoga Saputra with a comment. Plan started 20 Oct 2026.'}]},
 {id:'p2',eid:'e4',start:'2026-11-24',len:90,status:'Active',freq:'Every 2 weeks',reason:'Two client reports went out with critical findings that QA had flagged as missing.',support:'Report review with a senior consultant before every delivery.',
- obj:[{t:'Every report passes peer QA before it goes to the client',m:'QA checklist sign-off',met:false},{t:'No client escalations on report quality for 3 engagements',m:'Escalation log',met:false}],ci:[],outcome:null},
+ obj:[{t:'Every report passes peer QA before it goes to the client',m:'QA checklist sign-off',met:false},{t:'No client escalations on report quality for 3 engagements',m:'Escalation log',met:false}],ci:[],outcome:null,
+ src:'Risk box on the 9-box',ext:false,ack:{d:'2026-11-24',c:''},sp:null,ret:null,log:[{d:'2026-11-12',t:'Drafted by Galih Ramadhan.'},{d:'2026-11-14',t:'Agreed by Bima Santoso, sent to HR.'},{d:'2026-11-19',t:'Approved by HR, sent to Reza Maulana to acknowledge.'},{d:'2026-11-24',t:'Acknowledged by Reza Maulana. Plan started 24 Nov 2026.'}]},
 {id:'p3',eid:'e8',start:'2026-04-01',len:60,status:'Closed',freq:'Every 2 weeks',reason:'Month-end close late three months running.',support:'Close checklist and a buddy from the accounting team.',
  obj:[{t:'Close books by working day 5',m:'Close calendar',met:true},{t:'Reconciliations reviewed before sign-off',m:'Reviewer log',met:true}],
- ci:[{d:'2026-04-15',s:'On track',n:'April close on day 6.'},{d:'2026-05-13',s:'On track',n:'May close on day 4.'},{d:'2026-05-31',s:'Closed',n:'Objectives met. Plan closed as successful.'}],outcome:'Successful'}];
+ ci:[{d:'2026-04-15',s:'On track',n:'April close on day 6.'},{d:'2026-05-13',s:'On track',n:'May close on day 4.'},{d:'2026-05-31',s:'Closed',n:'Objectives met. Plan closed as successful.'}],outcome:'Successful',
+ src:'Manager decision',ext:false,ack:{d:'2026-04-01',c:''},sp:null,ret:null,log:[{d:'2026-03-20',t:'Drafted by Fajar Nugroho.'},{d:'2026-03-25',t:'Approved by HR, sent to the employee to acknowledge.'},{d:'2026-04-01',t:'Acknowledged. Plan started 1 Apr 2026.'},{d:'2026-05-31',t:'Closed as successful by Fajar Nugroho.'}]},
+{id:'p4',eid:'e2',start:'2026-12-15',len:60,status:'With head',freq:'Every 2 weeks',src:'Manager decision',reason:'Missed the agreed delivery date on two of the last three engagements without raising it early.',support:'Weekly planning check with the team lead; project management basics course.',
+ obj:[{t:'Flag any risk to a delivery date at least 5 working days ahead',m:'Engagement status reports',met:false},{t:'Deliver the next 3 engagements on the agreed date',m:'PSOhub delivery dates',met:false}],ci:[],outcome:null,ext:false,ack:null,sp:null,ret:null,log:[{d:'2026-12-03',t:'Drafted by Galih Ramadhan.'},{d:'2026-12-04',t:'Sent to Bima Santoso by Galih Ramadhan.'}]},
+{id:'p5',eid:'e19',start:'2026-12-08',len:90,status:'Waiting for employee',freq:'Every 2 weeks',src:'Manager decision',reason:'Manager review rated work delivered and targets below expectations; two forensic reports needed major rework.',support:'Pairing with a senior DFIR analyst on the next two cases; SANS FOR508 course budget.',
+ obj:[{t:'Forensic reports accepted by the reviewer with minor edits only',m:'Report review log',met:false},{t:'Close cases within the agreed SLA',m:'Case tracker',met:false},{t:'Finish the FOR508 course',m:'Course certificate',met:false}],ci:[],outcome:null,ext:false,ack:null,sp:null,ret:null,log:[{d:'2026-11-28',t:'Drafted by Ratna Kumala.'},{d:'2026-11-28',t:'Sent to HR by Ratna Kumala.'},{d:'2026-12-02',t:'Approved by HR, sent to Arif Budiman to acknowledge.'}]},
+{id:'p6',eid:'e17',start:'2026-05-04',len:90,status:'Closed',freq:'Every 2 weeks',src:'Manager decision',reason:'Customer deployments repeatedly failed acceptance testing on the first attempt.',support:'Deployment checklist and shadowing a senior engineer.',
+ obj:[{t:'Pass acceptance testing first time on 3 deployments',m:'Acceptance test records',met:false},{t:'Complete the vendor certification',m:'Certificate',met:true}],
+ ci:[{d:'2026-05-18',s:'Off track',n:'First deployment failed acceptance again.'},{d:'2026-06-29',s:'On track',n:'Certification passed.'},{d:'2026-08-03',s:'Extended',n:'Some progress; extended to give one more deployment.'},{d:'2026-09-01',s:'Closed',n:'Two of three deployments failed acceptance. Closed as unsuccessful.'}],outcome:'Unsuccessful',ext:true,ack:{d:'2026-05-04',c:''},sp:null,ret:null,
+ log:[{d:'2026-04-24',t:'Drafted by Agus Setiawan.'},{d:'2026-04-24',t:'Sent to HR by Agus Setiawan.'},{d:'2026-04-29',t:'Approved by HR, sent to Yoga Prasetyo to acknowledge.'},{d:'2026-05-04',t:'Acknowledged by Yoga Prasetyo. Plan started 4 May 2026.'},{d:'2026-08-03',t:'Extended by 30 days by Agus Setiawan.'},{d:'2026-09-01',t:'Closed as unsuccessful by Agus Setiawan.'}]}];
 const pend=p=>addDays(p.start,p.len);
 const TL={'70':'Experience (70%)','20':'Exposure (20%)','10':'Education (10%)'};
 const idps=[
@@ -490,7 +501,7 @@ const HC=surveys[0].res.inv;
 const plans=[{id:'ap1',drv:'Growth',dept:'General Affairs',t:'Publish a career path for every GA role',owner:'Hendra Wijaya',due:'2027-02-28'},{id:'ap2',drv:'Workload',dept:'Tech - Offensive Security',t:'Two report-writing days after every engagement',owner:'Bima Santoso',due:'2027-01-31'}];
 const ST=[['KPI setting','2026-01-05','2026-01-30'],['Mid-year check-in','2026-07-01','2026-07-31'],['Self assessment','2026-11-10','2026-11-21'],['Manager assessment and approval','2026-11-24','2026-12-12'],['Calibration','2026-12-15','2026-12-19'],['Sharing and sign-off','2027-01-05','2027-01-16']];
 const EMPTY={performance:['No performance cycle running','Start the yearly cycle to cascade KPIs and collect assessments.'],'nine-box':['No one placed yet','People appear on the grid once their final score is in.'],pip:['No improvement plans','Plans you start show up here with their objectives and check-ins.'],idp:['No development plans yet','Create an IDP here or from someone\'s 9-box card.'],engagement:['No survey results yet','Results appear once a survey closes with at least 5 responses in a group.']};
-const S={route:'performance',v9:'admin',t9:'grid',p9Sel:null,dTab:'dover',dSel:null,nview:'admin',nMeTab:'over',tSel:null,dview:'admin',dMeTab:'over',dGive:null,dshared:false,dcal:{},dlocked:false,sync:null,viewAs:'admin',kpiSel:null,pv:'live',track:'N',perfTab:'over',dept:'All',q:'',locked:false,cal:{},card:'e5',sel9:null,pipFilter:'Active',pipSel:'p1',idpSel:'i1',engTab:'results',drv:null,fn:null,ret:null,n:100};
+const S={route:'performance',v9:'admin',t9:'grid',p9Sel:null,dTab:'dover',dSel:null,nview:'admin',nMeTab:'over',tSel:null,dview:'admin',dMeTab:'over',dGive:null,dshared:false,dcal:{},dlocked:false,sync:null,viewAs:'admin',kpiSel:null,pv:'live',track:'N',perfTab:'over',dept:'All',q:'',locked:false,cal:{},card:'e5',sel9:null,pipFilter:'Active',pipSel:'p1',vp:'admin',idpSel:'i1',engTab:'results',drv:null,fn:null,ret:null,n:100};
 const uid=p=>p+(++S.n);
 const main=document.getElementById('main'),dlg=document.getElementById('dlg'),toastEl=document.getElementById('toast');
 let tt;
@@ -1112,7 +1123,7 @@ function potPage(v,e){
   ${canReview(v,e)?`<button class="btn pri" data-act="p9agree" data-id="${e.id}">Agree and send to HR</button><button class="btn" data-act="p9ret" data-id="${e.id}">Send back to ${esc(e.m)}</button>`:''}
   ${canCal(v,e)?`<button class="btn pri" data-act="p9cal" data-id="${e.id}">Calibrate</button>`:''}</div>`}
 function out9(v,L){
-  const P=L.filter(e=>band9(e)!=null&&e.pot),pl=e=>BOX[e.pot-1][band9(e)],hasIdp=e=>idps.some(i=>i.eid===e.id),act=e=>pips.find(x=>x.eid===e.id&&x.status==='Active');
+  const P=L.filter(e=>band9(e)!=null&&e.pot),pl=e=>BOX[e.pot-1][band9(e)],hasIdp=e=>idps.some(i=>i.eid===e.id),act=e=>openPipOf(e);
   const nm=e=>`<div class="nm"><b>${esc(e.n)}</b><span class="mute">${esc(e.r)}, ${shortD(e.d)}${e.p9.st!=='c'?', provisional':''}</span></div>`;
   const ord={'Ready now':0,'1-2 years':1,'3+ years':2,'Not assessed':3};
   const S1=P.filter(e=>e.pot===3&&band9(e)>=1).sort((a,b)=>ord[a.ready]-ord[b.ready]);
@@ -1125,7 +1136,7 @@ function out9(v,L){
   ${sec('suc','Succession slate','Star, High potential and High performer with high potential. Feeds succession planning for key roles.',S1,['Placement','Ready for next role'],e=>`<td>${pl(e)}</td><td>${e.ready}</td><td><button class="btn" data-act="goidp" data-id="${e.id}">${hasIdp(e)?'Open IDP':'Create IDP'}<span class="vh"> for ${esc(e.n)}</span></button></td>`)}
   ${sec('pro','Promotion candidates','High performance or high potential, and ready now. Goes to the promotion round with the two-year score.',S2,['Placement','Two-year score'],e=>`<td>${pl(e)}</td><td>${f1(perf2(e).f)}</td><td><button class="btn" data-act="sel9" data-id="${e.id}">Details<span class="vh"> for ${esc(e.n)}</span></button></td>`)}
   ${sec('ret','Retention watch','High performance or high potential with a medium or high flight risk. Agree a retention plan with the manager.',S3,['Placement','Flight risk'],e=>`<td>${pl(e)}</td><td>${e.risk==='High'?'<span class="warn-t">High</span>':e.risk}</td><td><button class="btn" data-act="sel9" data-id="${e.id}">Details<span class="vh"> for ${esc(e.n)}</span></button></td>`)}
-  ${sec('pip','Suggested PIP','Risk box: low performance and low potential.',S4,['Two-year score','PIP'],e=>{const p=act(e);return `<td>${f1(perf2(e).f)}</td><td>${p?'Active':'<span class="warn-t">None</span>'}</td><td>${p?`<button class="btn" data-act="gopip" data-id="${p.id}">View PIP<span class="vh"> for ${esc(e.n)}</span></button>`:`<button class="btn pri" data-act="newpip" data-id="${e.id}">Start PIP<span class="vh"> for ${esc(e.n)}</span></button>`}</td>`})}
+  ${sec('pip','Suggested PIP','Risk box: low performance and low potential.',S4,['Two-year score','PIP'],e=>{const p=act(e);return `<td>${f1(perf2(e).f)}</td><td>${p?PST[p.status]:'<span class="warn-t">None</span>'}</td><td>${p?`<button class="btn" data-act="gopip" data-id="${p.id}">View PIP<span class="vh"> for ${esc(e.n)}</span></button>`:`<button class="btn pri" data-act="newpip" data-id="${e.id}">Draft PIP<span class="vh"> for ${esc(e.n)}</span></button>`}</td>`})}
   ${sec('idp','IDP required','Everyone with high potential needs an IDP toward their next role.',S5,['Placement','Ready for next role'],e=>`<td>${pl(e)}</td><td>${e.ready}</td><td><button class="btn pri" data-act="goidp" data-id="${e.id}">Create IDP<span class="vh"> for ${esc(e.n)}</span></button></td>`)}`}
 function py9(v){
   const L=emps,miss=L.filter(e=>PY[e.id]==null),free=miss.map(e=>[e.id,e.n]);
@@ -1172,43 +1183,100 @@ function midGo(id){
     e.risk=c.risk;e.ready=c.ready;c.st='c';c.sum=sum.trim();toast(`${e.n}: check-in applied to the 9-box.`)})}
 
 /* ---------- PIP ---------- */
+/* Flow: line manager drafts > head agrees (skipped when the head is the line manager) > HR reviews > employee acknowledges > Active > Closed. */
+const PST={Draft:'Draft','With head':'With head','With HR':'With HR review','Waiting for employee':'Waiting for employee',Active:'Active',Closed:'Closed'};
+const PRE=['Draft','With head','With HR','Waiting for employee'];
+const openPipOf=e=>pips.find(p=>p.eid===e.id&&p.status!=='Closed');
+const vpOf=()=>{const v=S.vp;if(v==='admin')return{k:'admin'};if(v.startsWith('h:')){const d=v.slice(2);return{k:'head',d,n:MGR[d]}}if(v.startsWith('e:'))return{k:'emp',id:v.slice(2)};return{k:'mgr',n:v.slice(2)}};
+function pipScope(v){return pips.filter(p=>{const e=emp(p.eid);return v.k==='admin'||(v.k==='head'?e.d===v.d:v.k==='mgr'?e.m===v.n:p.eid===v.id&&!['Draft','With head','With HR'].includes(p.status))})}
+const pipEmpScope=v=>emps.filter(e=>v.k==='admin'||(v.k==='head'?e.d===v.d:v.k==='mgr'?e.m===v.n:false));
+const isLM=(v,p)=>v.k!=='admin'&&v.k!=='emp'&&v.n===emp(p.eid).m;
+const pipTodo=(v,p)=>{const e=emp(p.eid);return (p.status==='Draft'&&isLM(v,p))||(p.status==='With head'&&v.k==='head'&&v.n===headOf(e))||(p.status==='With HR'&&v.k==='admin')||(p.status==='Waiting for employee'&&v.k==='emp'&&v.id===p.eid)||(p.status==='Closed'&&p.outcome==='Unsuccessful'&&!p.sp&&v.k==='admin')};
+const plog=(p,t)=>p.log.push({d:TD,t});
+function pipTrig(e){
+  const r=[],s=score(e),f=s?s.f:null,b=band9(e);
+  if(f!=null&&f<tiersDesc().at(-1).min)r.push(`Score under ${tiersDesc().at(-1).min} (${f1(f)})`);
+  else if(f!=null){const t=tierOf(f);if(t===tiersDesc().at(-1))r.push(`Tier ${t.k} (${f1(f)})`)}
+  if(b===0&&e.pot===1)r.push('Risk box on the 9-box');
+  return r}
+function vpSel(){
+  const M=[...new Set(emps.map(e=>e.m))].filter(n=>!Object.values(MGR).includes(n)),E=[...new Set(pips.filter(p=>!['Draft','With head','With HR'].includes(p.status)).map(p=>p.eid))].map(emp),o=(v,l)=>`<option value="${esc(v)}" ${S.vp===v?'selected':''}>${esc(l)}</option>`;
+  return `<div class="fld"><label for="vp">View as</label><select id="vp" class="vsel" data-ch="vp">${o('admin','HR admin')}<optgroup label="Department heads">${DEPTS.map(d=>o('h:'+d,`Head: ${MGR[d]}, ${shortD(d)}`)).join('')}</optgroup><optgroup label="Managers">${M.map(n=>o('m:'+n,`Manager: ${n}`)).join('')}</optgroup><optgroup label="Employees">${E.map(e=>o('e:'+e.id,`Employee: ${e.n}`)).join('')}</optgroup></select></div>`}
 function vPip(){
-  const f=S.pipFilter,L=pips.filter(p=>f==='All'||(f==='Active'?p.status==='Active':p.status!=='Active')),cur=pips.find(p=>p.id===S.pipSel);
-  const act=pips.filter(p=>p.status==='Active').length;
-  return head('Performance improvement plans',`${act} active. Objectives, support and every check-in are logged here so the record is complete when the plan closes.`,`<button class="btn pri" data-act="newpip">Start PIP</button>`)+tabs('pipFilter',[['Active','Active'],['Closed','Closed'],['All','All']])+wrap(
+  const v=vpOf(),A=pipScope(v),todo=A.filter(p=>pipTodo(v,p)).length,sug=v.k==='emp'?[]:pipEmpScope(v).filter(e=>!openPipOf(e)&&pipTrig(e).length);
+  if(v.k==='emp'&&S.pipFilter==='Sug')S.pipFilter='Active';
+  const f=S.pipFilter,L=A.filter(p=>f==='All'||(f==='Active'?p.status==='Active':f==='Pre'?PRE.includes(p.status):f==='Closed'?p.status==='Closed':false));
+  if(!A.some(p=>p.id===S.pipSel))S.pipSel=(L[0]||A[0]||{}).id||null;
+  const cur=f==='Sug'?null:A.find(p=>p.id===S.pipSel&&L.includes(p));
+  const sub=v.k==='admin'?'The line manager drafts the plan, the department head agrees, HR reviews it, then the employee acknowledges it and the plan starts. Plans run 60 or 90 days and can be extended once by 30 days. An unsuccessful plan ends with a warning letter (SP) that HR records here.':v.k==='head'?`${v.d}: you agree plans your managers draft, and draft plans for people who report to you (these go straight to HR).`:v.k==='mgr'?'You draft plans for your direct reports, run the check-ins and record the outcome. Your department head and HR approve the plan before the employee sees it.':'Your plan, once HR has approved it. Read it, talk it through with your manager, then acknowledge it so the plan can start.';
+  const canStart=v.k==='admin'||v.k==='head'||v.k==='mgr';
+  const T=v.k==='emp'?[['Active','Active'],['Pre','To acknowledge'],['Closed','Closed'],['All','All']]:[['Active','Active'],['Pre',`In approval${A.filter(p=>PRE.includes(p.status)).length?` (${A.filter(p=>PRE.includes(p.status)).length})`:''}`],['Closed','Closed'],['All','All'],['Sug',`Suggested${sug.length?` (${sug.length})`:''}`]];
+  return head('Performance improvement plans',sub+(todo?` <b>${todo} waiting for you.</b>`:''),`<div class="fbar" style="margin:0">${vpSel()}${canStart?`<button class="btn pri" data-act="newpip">Draft PIP</button>`:''}</div>`)+tabs('pipFilter',T)+wrap(f==='Sug'?pipSug(v,sug):
   `<div class="scroll"><table class="stack"><thead><tr><th>Employee</th><th>Manager</th><th>Plan period</th><th class="num">Days left</th><th class="num">Objectives met</th><th>Status</th><th><span class="vh">Open</span></th></tr></thead><tbody>
-  ${L.length?L.map(p=>{const e=emp(p.eid),end=pend(p),dl=days(TD,end);return `<tr><td><div class="nm"><b>${esc(e.n)}</b><span class="mute">${esc(e.r)}</span></div></td><td>${esc(e.m)}</td><td>${fds(p.start)} to ${fd(end)}</td><td class="num">${p.status!=='Active'?'<span class="mute">Closed</span>':dl<0?`<span class="warn-t">${-dl} overdue</span>`:dl<=14?`<span class="warn-t">${dl}</span>`:dl}</td><td class="num">${p.obj.filter(o=>o.met).length} of ${p.obj.length}</td><td>${p.status==='Active'?'<span class="tag">Active</span>':`<span class="tag">${p.outcome}</span>`}</td><td><div class="rowact"><button class="btn" data-act="pipsel" data-id="${p.id}" aria-pressed="${p.id===S.pipSel}">${p.id===S.pipSel?'Showing':'Open'}</button></div></td></tr>`}).join(''):`<tr><td colspan="7"><div class="empty-in"><b>No plans in this view.</b></div></td></tr>`}
-  </tbody></table></div>${cur?pipD(cur):''}`)}
-function pipD(p){
-  const e=emp(p.eid),end=pend(p),act=p.status==='Active';
-  return `<section class="pd" aria-label="Plan for ${esc(e.n)}"><div class="pdh"><div><h2>${esc(e.n)}</h2><p class="sub">${esc(e.r)}. Manager ${esc(e.m)}. ${p.len}-day plan, check-ins ${p.freq.toLowerCase()}.</p></div>${act?`<button class="btn" data-act="closepip" data-id="${p.id}">Close or extend</button>`:`<p><b>Outcome:</b> ${p.outcome}</p>`}</div>
-  ${scale(p.start,end,[{a:p.start,b:end,c:act?'cur':'done',l:'Plan period'}],p.ci.map(c=>({d:c.d,l:`${fd(c.d)}: ${c.s}`,c:c.s==='Off track'?'off':''})))}
-  <p class="hint">Dots are check-ins; orange means off track.</p>
+  ${L.length?L.map(p=>{const e=emp(p.eid),end=pend(p),dl=days(TD,end),w=pipTodo(v,p);return `<tr><td><div class="nm"><b>${esc(e.n)}</b><span class="mute">${esc(e.r)}, ${shortD(e.d)}</span></div></td><td>${esc(e.m)}</td><td>${fds(p.start)} to ${fd(end)}${p.ext?' <span class="mute">(extended)</span>':''}</td><td class="num">${p.status!=='Active'?'<span class="mute">-</span>':dl<0?`<span class="warn-t">${-dl} overdue</span>`:dl<=14?`<span class="warn-t">${dl}</span>`:dl}</td><td class="num">${p.obj.filter(o=>o.met).length} of ${p.obj.length}</td><td><span class="tag ${w?'warn':''}">${p.status==='Closed'?p.outcome+(p.outcome==='Unsuccessful'?(p.sp?`, ${p.sp.lv}`:', SP pending'):''):PST[p.status]}</span>${w?' <span class="warn-t">Your turn</span>':''}</td><td><div class="rowact"><button class="btn" data-act="pipsel" data-id="${p.id}" aria-pressed="${p.id===S.pipSel}">${p.id===S.pipSel?'Showing':'Open'}<span class="vh"> plan for ${esc(e.n)}</span></button></div></td></tr>`}).join(''):`<tr><td colspan="7"><div class="empty-in"><b>No plans in this view.</b></div></td></tr>`}
+  </tbody></table></div>${cur?pipD(v,cur):''}`)}
+function pipSug(v,L){
+  return `<p class="sub" style="margin-top:0">People without an open plan who meet a trigger: a final score under ${tiersDesc().at(-1).min}, the lowest tier, or the Risk box on the 9-box. These are suggestions; the line manager decides, and can also draft a plan for anyone at any time.</p>
+  ${L.length?`<div class="scroll"><table class="stack"><thead><tr><th>Person</th><th>Manager</th><th>Why suggested</th><th><span class="vh">Action</span></th></tr></thead><tbody>${L.map(e=>`<tr><td><div class="nm"><b>${esc(e.n)}</b><span class="mute">${esc(e.r)}, ${shortD(e.d)}</span></div></td><td>${esc(e.m)}</td><td>${pipTrig(e).map(t=>`<span class="tag">${esc(t)}</span>`).join(' ')}</td><td>${v.k==='admin'||e.m===v.n?`<button class="btn pri" data-act="newpip" data-id="${e.id}">Draft PIP<span class="vh"> for ${esc(e.n)}</span></button>`:`<span class="mute">For ${esc(e.m)} to decide</span>`}</td></tr>`).join('')}</tbody></table></div>`:'<div class="empty-in"><b>No one meets a trigger right now.</b></div>'}`}
+function pipFlow(p){
+  const e=emp(p.eid),F=[['Draft',`${e.m} drafts`],...(selfHead(e)?[]:[['With head',`${headOf(e)} agrees`]]),['With HR','HR reviews'],['Waiting for employee',`${e.n.split(' ')[0]} acknowledges`],['Active','Plan runs'],['Closed','Outcome']];
+  const k=F.findIndex(x=>x[0]===p.status);
+  return `<ol class="flow" aria-label="Approval steps">${F.map(([s,l],i)=>`<li class="${i<k||p.status==='Closed'?'done':i===k?'cur':''}" ${i===k?'aria-current="step"':''}>${esc(l)}</li>`).join('')}</ol>`}
+function pipD(v,p){
+  const e=emp(p.eid),end=pend(p),act=p.status==='Active',pre=PRE.includes(p.status),lm=isLM(v,p)||(v.k==='admin'),me=v.k==='emp';
+  const btns=[];
+  if(p.status==='Draft'&&(isLM(v,p)||v.k==='admin')){btns.push(`<button class="btn pri" data-act="pipsub" data-id="${p.id}">${selfHead(e)?'Send to HR':`Send to ${esc(headOf(e))}`}</button>`,`<button class="btn" data-act="pipedit" data-id="${p.id}">Edit draft</button>`,`<button class="btn ghost" data-act="pipdel" data-id="${p.id}">Delete draft</button>`)}
+  if(p.status==='With head'&&v.k==='head'&&v.n===headOf(e))btns.push(`<button class="btn pri" data-act="pipok" data-id="${p.id}">Agree and send to HR</button>`,`<button class="btn" data-act="pipret" data-id="${p.id}">Send back to ${esc(e.m)}</button>`);
+  if(p.status==='With HR'&&v.k==='admin')btns.push(`<button class="btn pri" data-act="pipok" data-id="${p.id}">Approve and send to ${esc(e.n.split(' ')[0])}</button>`,`<button class="btn" data-act="pipret" data-id="${p.id}">Send back to ${esc(e.m)}</button>`);
+  if(p.status==='Waiting for employee'&&me)btns.push(`<button class="btn pri" data-act="pipack" data-id="${p.id}">Acknowledge</button>`);
+  if(act&&lm)btns.push(`<button class="btn" data-act="closepip" data-id="${p.id}">${p.ext?'Close plan':'Close or extend'}</button>`);
+  if(p.status==='Closed'&&p.outcome==='Unsuccessful'&&!p.sp&&v.k==='admin')btns.push(`<button class="btn pri" data-act="pipsp" data-id="${p.id}">Record warning letter</button>`);
+  const note=p.status==='Waiting for employee'&&me?'<p class="hint">Acknowledging means you have received the plan and talked it through with your manager, not that you agree with it. You can add your side in a comment; it stays on the record.</p>':p.status==='Waiting for employee'?`<p class="hint">Waiting for ${esc(e.n)} to acknowledge. The plan starts on acknowledgement.</p>`:'';
+  return `<section class="pd" aria-label="Plan for ${esc(e.n)}"><div class="pdh"><div><h2>${esc(e.n)}</h2><p class="sub">${esc(e.r)}. Manager ${esc(e.m)}. ${p.len}-day plan${p.ext?' (extended once, no further extension)':''}, check-ins ${p.freq.toLowerCase()}. Triggered by: ${esc(p.src)}.</p></div><div class="btns">${btns.join('')}</div></div>
+  ${pipFlow(p)}
+  ${p.ret&&p.status==='Draft'?`<p class="warn-t"><b>Sent back by ${esc(p.ret.who)}:</b> ${esc(p.ret.t)}</p>`:''}${note}
+  ${p.status==='Closed'?`<p><b>Outcome:</b> ${p.outcome}.${p.outcome==='Unsuccessful'?(p.sp?` Warning letter: <b>${p.sp.lv}</b>, no. ${esc(p.sp.no)}, issued ${fd(p.sp.d)}.`:' <span class="warn-t">Warning letter (SP) not recorded yet.</span>'):''}</p>`:''}
+  ${pre?'':`${scale(p.start,end,[{a:p.start,b:end,c:act?'cur':'done',l:'Plan period'}],p.ci.filter(c=>c.s!=='Extended'&&c.s!=='Closed').map(c=>({d:c.d,l:`${fd(c.d)}: ${c.s}`,c:c.s==='Off track'?'off':''})))}<p class="hint">Dots are check-ins; orange means off track.</p>`}
   <div class="cols"><div><h3>Why this plan</h3><p>${esc(p.reason)}</p><h3>Support from the company</h3><p>${esc(p.support)}</p>
-  <h3>Objectives</h3><ul class="checks">${p.obj.map((o,i)=>`<li><input type="checkbox" id="ob-${p.id}-${i}" data-obj="${p.id}:${i}" ${o.met?'checked':''} ${act?'':'disabled'}><label for="ob-${p.id}-${i}"><b>${esc(o.t)}</b><span class="mute">Measured by: ${esc(o.m)}${o.met?'. Met.':''}</span></label></li>`).join('')}</ul></div>
-  <div><h3>Check-ins</h3>${p.ci.length?`<ol class="log">${[...p.ci].reverse().map(c=>`<li><div class="logh"><b>${fd(c.d)}</b><span class="tag ${c.s==='Off track'?'warn':''}">${c.s}</span></div><p>${esc(c.n)}</p></li>`).join('')}</ol>`:`<p class="mute">No check-ins yet. The first is due ${fd(addDays(p.start,14))}.</p>`}
-  ${act?`<form data-form="ci" data-id="${p.id}" novalidate><h3>Log a check-in</h3><div class="row2"><div class="fld"><label for="cid">Date</label><input type="date" id="cid" name="d" value="${TD}"></div><div class="fld"><label for="cis">Status</label><select id="cis" name="s">${opts(['On track','Off track'])}</select></div></div><div class="fld"><label for="cin">Notes</label><textarea id="cin" name="n" rows="3" placeholder="What changed since the last check-in, and what was agreed"></textarea></div><p class="ferr" role="alert"></p><button class="btn pri">Save check-in</button></form>`:''}</div></div></section>`}
-function openPip(eid){
-  const avail=emps.filter(e=>!pips.some(p=>p.eid===e.id&&p.status==='Active'));
-  if(!avail.length){toast('Everyone already has an active plan.');return}
-  const row=i=>`<div class="row2"><div class="fld"><label for="po${i}">Objective ${i+1}${i?' (optional)':''}</label><input type="text" id="po${i}" name="o${i}"></div><div class="fld"><label for="pm${i}">Measured by</label><input type="text" id="pm${i}" name="m${i}"></div></div>`;
-  openDlg(`<h2>Start a performance improvement plan</h2><p class="sub">Agree the plan with the employee before saving. HR is notified when it starts.</p>
-  <div class="row2"><div class="fld"><label for="pe">Employee</label><select id="pe" name="eid">${opts(avail.map(e=>[e.id,e.n]),eid||'')}</select></div><div class="fld"><label for="pl">Length</label><select id="pl" name="len">${opts([[30,'30 days'],[60,'60 days'],[90,'90 days']],60)}</select></div></div>
-  <div class="row2"><div class="fld"><label for="ps">Start date</label><input type="date" id="ps" name="start" value="${TD}"></div><div class="fld"><label for="pf">Check-ins</label><select id="pf" name="freq">${opts(['Weekly','Every 2 weeks'],'Every 2 weeks')}</select></div></div>
-  <div class="fld"><label for="pr">Why this plan</label><textarea id="pr" name="reason" rows="2" placeholder="The specific gap, with examples"></textarea></div>
+  <h3>Objectives</h3><ul class="checks">${p.obj.map((o,i)=>`<li><input type="checkbox" id="ob-${p.id}-${i}" data-obj="${p.id}:${i}" ${o.met?'checked':''} ${act&&lm?'':'disabled'}><label for="ob-${p.id}-${i}"><b>${esc(o.t)}</b><span class="mute">Measured by: ${esc(o.m)}${o.met?'. Met.':''}</span></label></li>`).join('')}</ul>
+  ${p.ack?`<h3>Employee acknowledgement</h3><p>Acknowledged ${fd(p.ack.d)}.${p.ack.c?` Comment: “${esc(p.ack.c)}”`:' No comment.'}</p>`:''}</div>
+  <div>${pre?'':`<h3>Check-ins</h3>${p.ci.length?`<ol class="log">${[...p.ci].reverse().map(c=>`<li><div class="logh"><b>${fd(c.d)}</b><span class="tag ${c.s==='Off track'?'warn':''}">${c.s}</span></div><p>${esc(c.n)}</p></li>`).join('')}</ol>`:`<p class="mute">No check-ins yet. The first is due ${fd(addDays(p.start,p.freq==='Weekly'?7:14))}.</p>`}
+  ${act&&lm?`<form data-form="ci" data-id="${p.id}" novalidate><h3>Log a check-in</h3><div class="row2"><div class="fld"><label for="cid">Date</label><input type="date" id="cid" name="d" value="${TD}"></div><div class="fld"><label for="cis">Status</label><select id="cis" name="s">${opts(['On track','Off track'])}</select></div></div><div class="fld"><label for="cin">Notes</label><textarea id="cin" name="n" rows="3" placeholder="What changed since the last check-in, and what was agreed"></textarea></div><p class="ferr" role="alert"></p><button class="btn pri">Save check-in</button></form>`:''}`}
+  ${me?'':`<h3>History</h3><ol class="log">${[...p.log].reverse().map(l=>`<li><div class="logh"><b>${fd(l.d)}</b></div><p>${esc(l.t)}</p></li>`).join('')}</ol>`}</div></div></section>`}
+function openPip(eid,edit){
+  const v=vpOf(),p=edit?pips.find(x=>x.id===edit):null;
+  const avail=p?[emp(p.eid)]:(S.route==='pip'?pipEmpScope(v):emps).filter(e=>!openPipOf(e));
+  if(!avail.length){toast('Everyone in your scope already has an open plan.');return}
+  const sel=p?p.eid:eid||'',trg=e=>{const t=pipTrig(e);return t.length?t.join('; '):'Manager decision'};
+  const row=i=>`<div class="row2"><div class="fld"><label for="po${i}">Objective ${i+1}${i?' (optional)':''}</label><input type="text" id="po${i}" name="o${i}" value="${esc(p&&p.obj[i]?p.obj[i].t:'')}"></div><div class="fld"><label for="pm${i}">Measured by</label><input type="text" id="pm${i}" name="m${i}" value="${esc(p&&p.obj[i]?p.obj[i].m:'')}"></div></div>`;
+  openDlg(`<h2>${p?'Edit draft PIP':'Draft a performance improvement plan'}</h2><p class="sub">Saved as a draft. When you send it, the department head agrees it, HR reviews it, and then the employee acknowledges it. The plan starts on acknowledgement.</p>
+  <div class="row2"><div class="fld"><label for="pe">Employee</label><select id="pe" name="eid" ${p?'disabled':''}>${opts(avail.map(e=>[e.id,`${e.n}${pipTrig(e).length?' (suggested)':''}`]),sel)}</select></div><div class="fld"><label for="pl">Length</label><select id="pl" name="len">${opts([[60,'60 days'],[90,'90 days']],p?p.len:60)}</select></div></div>
+  <div class="row2"><div class="fld"><label for="ps">Planned start</label><input type="date" id="ps" name="start" value="${p?p.start:TD}"></div><div class="fld"><label for="pf">Check-ins</label><select id="pf" name="freq">${opts(['Weekly','Every 2 weeks'],p?p.freq:'Every 2 weeks')}</select></div></div>
+  <div class="fld"><label for="pr">Why this plan</label><textarea id="pr" name="reason" rows="2" placeholder="The specific gap, with examples">${esc(p?p.reason:'')}</textarea></div>
   ${[0,1,2].map(row).join('')}
-  <div class="fld"><label for="pu">Support from the company</label><textarea id="pu" name="support" rows="2" placeholder="Coaching, training, tools"></textarea></div>`,[['start','Start plan']],f=>{
+  <div class="fld"><label for="pu">Support from the company</label><textarea id="pu" name="support" rows="2" placeholder="Coaching, training, tools">${esc(p&&p.support!=='Not specified.'?p.support:'')}</textarea></div>`,[['save','Save draft']],f=>{
     const g=k=>(f.get(k)||'').trim(),obj=[0,1,2].map(i=>({t:g('o'+i),m:g('m'+i),met:false})).filter(o=>o.t);
     if(!g('reason'))return 'Explain why the plan is needed.';if(!obj.length)return 'Add at least one objective.';if(obj.some(o=>!o.m))return 'Every objective needs a measure.';if(!g('start'))return 'Pick a start date.';
-    const p={id:uid('p'),eid:g('eid'),start:g('start'),len:+g('len'),status:'Active',freq:g('freq'),reason:g('reason'),support:g('support')||'Not specified.',obj,ci:[],outcome:null};
-    pips.push(p);S.pipSel=p.id;S.pipFilter='Active';toast(`Plan started for ${emp(p.eid).n}.`);if(S.route!=='pip')location.hash='pip'})}
+    const by=v.k==='admin'?'HR':v.n||'HR';
+    if(p){Object.assign(p,{start:g('start'),len:+g('len'),freq:g('freq'),reason:g('reason'),support:g('support')||'Not specified.',obj});plog(p,`Draft edited by ${by}.`);toast('Draft saved.');return}
+    const e=emp(g('eid')),n={id:uid('p'),eid:e.id,start:g('start'),len:+g('len'),status:'Draft',freq:g('freq'),src:trg(e),reason:g('reason'),support:g('support')||'Not specified.',obj,ci:[],outcome:null,ext:false,ack:null,sp:null,ret:null,log:[]};
+    plog(n,`Drafted by ${by}.`);pips.push(n);S.pipSel=n.id;S.pipFilter='Pre';toast(`Draft saved for ${e.n}.`);if(S.route!=='pip')location.hash='pip'})}
+function pipStep(id,a){
+  const p=pips.find(x=>x.id===id),e=emp(p.eid),v=vpOf();
+  if(a==='pipsub'){p.status=selfHead(e)?'With HR':'With head';p.ret=null;plog(p,`Sent to ${selfHead(e)?'HR':headOf(e)} by ${v.n||'HR'}.`);toast(`Sent to ${selfHead(e)?'HR':headOf(e)}.`);render();return}
+  if(a==='pipok'){if(p.status==='With head'){p.status='With HR';plog(p,`Agreed by ${headOf(e)}, sent to HR.`);toast('Sent to HR.')}else{p.status='Waiting for employee';plog(p,`Approved by HR, sent to ${e.n} to acknowledge.`);toast(`Sent to ${e.n}.`)}render();return}
+  if(a==='pipdel'){openDlg(`<h2>Delete this draft?</h2><p>The draft plan for ${esc(e.n)} will be removed.</p>`,[['del','Delete draft']],()=>{pips.splice(pips.indexOf(p),1);S.pipSel=null;toast('Draft deleted.')});return}
+  if(a==='pipret'){const who=p.status==='With head'?headOf(e):'HR';openDlg(`<h2>Send back to ${esc(e.m)}</h2><div class="fld"><label for="rt">What should change</label><textarea id="rt" name="t" rows="3"></textarea></div>`,[['ok','Send back']],f=>{const t=(f.get('t')||'').trim();if(!t)return 'Say what should change.';p.status='Draft';p.ret={who,t};plog(p,`Sent back by ${who}: ${t}`);toast(`Sent back to ${e.m}.`)});return}
+  if(a==='pipack'){openDlg(`<h2>Acknowledge your plan</h2><p>By acknowledging, you confirm you have received this plan and discussed it with ${esc(e.m)}. It does not mean you agree with it.</p><div class="fld"><label for="ak">Your comment (optional)</label><textarea id="ak" name="c" rows="3" placeholder="Anything you want on the record"></textarea></div>`,[['ok','Acknowledge']],f=>{const c=(f.get('c')||'').trim();p.ack={d:TD,c};if(p.start<TD)p.start=TD;p.status='Active';plog(p,`Acknowledged by ${e.n}${c?' with a comment':''}. Plan started ${fd(p.start)}.`);S.pipFilter='Active';toast('Acknowledged. Your plan has started.')});return}
+  if(a==='pipsp'){openDlg(`<h2>Record warning letter: ${esc(e.n)}</h2><p class="sub">Issued under the company regulations (Peraturan Perusahaan) after an unsuccessful PIP.</p><div class="row2"><div class="fld"><label for="spl">Level</label><select id="spl" name="lv">${opts(['SP 1','SP 2','SP 3'])}</select></div><div class="fld"><label for="spd">Date issued</label><input type="date" id="spd" name="d" value="${TD}"></div></div><div class="fld"><label for="spn">Letter number</label><input type="text" id="spn" name="no"></div>`,[['ok','Save']],f=>{const g=k=>(f.get(k)||'').trim();if(!g('no'))return 'Add the letter number.';if(!g('d'))return 'Pick the date issued.';p.sp={lv:g('lv'),no:g('no'),d:g('d')};plog(p,`${p.sp.lv} recorded by HR (no. ${p.sp.no}).`);toast(`${p.sp.lv} recorded.`)});return}}
 function closePip(id){
   const p=pips.find(x=>x.id===id),e=emp(p.eid),met=p.obj.filter(o=>o.met).length;
-  openDlg(`<h2>Close or extend: ${esc(e.n)}</h2><p class="sub">${met} of ${p.obj.length} objectives met. Plan ends ${fd(pend(p))}.</p>
-  <fieldset><legend>Outcome</legend>${[['Successful','Successful: objectives met, plan closes'],['Extend','Extend by 30 days'],['Unsuccessful','Unsuccessful: plan closes, HR follows up']].map(([v,l],i)=>`<div class="opt"><input type="radio" id="oc${i}" name="oc" value="${v}"><label for="oc${i}">${l}</label></div>`).join('')}</fieldset>
+  const O=[['Successful','Successful: objectives met, plan closes'],...(p.ext?[]:[['Extend','Extend once by 30 days']]),['Unsuccessful','Unsuccessful: plan closes, HR issues a warning letter (SP)']];
+  openDlg(`<h2>${p.ext?'Close':'Close or extend'}: ${esc(e.n)}</h2><p class="sub">${met} of ${p.obj.length} objectives met. Plan ends ${fd(pend(p))}.${p.ext?' This plan has already been extended once, so it can only close now.':''}</p>
+  <fieldset><legend>Outcome</legend>${O.map(([v,l],i)=>`<div class="opt"><input type="radio" id="oc${i}" name="oc" value="${v}"><label for="oc${i}">${l}</label></div>`).join('')}</fieldset>
   <div class="fld"><label for="ocn">Notes for the record</label><textarea id="ocn" name="n" rows="3"></textarea></div>`,[['ok','Save outcome']],f=>{
-    const oc=f.get('oc'),n=(f.get('n')||'').trim();if(!oc)return 'Choose an outcome.';if(!n)return 'Add a note for the record.';
-    if(oc==='Extend'){p.len+=30;p.ci.push({d:TD,s:'Extended',n});toast(`Plan extended to ${fd(pend(p))}.`)}else{p.status='Closed';p.outcome=oc;p.ci.push({d:TD,s:'Closed',n});toast('Plan closed.')}})}
+    const oc=f.get('oc'),n=(f.get('n')||'').trim(),by=vpOf().n||'HR';if(!oc)return 'Choose an outcome.';if(!n)return 'Add a note for the record.';
+    if(oc==='Extend'){p.len+=30;p.ext=true;p.ci.push({d:TD,s:'Extended',n});plog(p,`Extended by 30 days by ${by}.`);toast(`Plan extended to ${fd(pend(p))}.`)}else{p.status='Closed';p.outcome=oc;p.ci.push({d:TD,s:'Closed',n});plog(p,`Closed as ${oc.toLowerCase()} by ${by}.`);if(oc==='Unsuccessful')S.pipFilter='Closed';toast(oc==='Unsuccessful'?'Plan closed. HR records the warning letter.':'Plan closed.')}})}
 
 /* ---------- IDP ---------- */
 const iprog=i=>i.acts.length?Math.round(i.acts.filter(a=>a.done).length/i.acts.length*100):0;
@@ -1339,7 +1407,9 @@ document.addEventListener('click',ev=>{
   else if(a==='delcomp'){const i=comps.findIndex(c=>c.id===id);const n=comps[i].n;comps.splice(i,1);toast(`${n} removed. Scores recalculated.`);render()}
   else if(a==='sel9'){if(S.t9!=='grid'){S.t9='grid';S.sel9=id}else S.sel9=S.sel9===id?null:id;render();const c=main.querySelector(`.chip[data-id="${id}"]`);if(c)c.focus()}
   else if(a==='goidp'){const i=idps.find(x=>x.eid===id);if(i){S.idpSel=i.id;location.hash='idp'}else openIdp(id)}
-  else if(a==='gopip'){S.pipSel=id;S.pipFilter='Active';location.hash='pip'}
+  else if(a==='gopip'){const p=pips.find(x=>x.id===id);S.pipSel=id;S.pipFilter=p.status==='Active'?'Active':p.status==='Closed'?'Closed':'Pre';S.vp='admin';location.hash='pip'}
+  else if(['pipsub','pipok','pipdel','pipret','pipack','pipsp'].includes(a))pipStep(id,a);
+  else if(a==='pipedit')openPip(null,id);
   else if(a==='newpip')openPip(id);
   else if(a==='pipsel'){S.pipSel=id;render();const d=main.querySelector('.pd h2');if(d){d.setAttribute('tabindex','-1');d.focus();d.scrollIntoView({block:'start',behavior:matchMedia('(prefers-reduced-motion: reduce)').matches?'auto':'smooth'})}}
   else if(a==='closepip')closePip(id);
@@ -1364,6 +1434,7 @@ document.addEventListener('change',ev=>{
   else if(d.ch==='dshared'){S.dshared=t.checked;render('dshared')}
   else if(d.ch==='viewas'){S.viewAs=t.value;S.kpiSel=null;render('viewas')}
   else if(d.ch==='card'){S.card=t.value;render('cardp')}
+  else if(d.ch==='vp'){S.vp=t.value;S.pipSel=null;render('vp')}
   else if(d.ch==='v9'){S.v9=t.value;S.sel9=null;S.p9Sel=null;render('v9')}
   else if(d.ch==='p9note'){emp(t.dataset.id).p9.note=t.value}
   else if(d.pq){const[eid,q]=d.pq.split(':'),e=emp(eid);e.p9.a[q]=+t.value;if(e.p9.st==='n')e.p9.st='d';render(t.id)}
