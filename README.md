@@ -37,6 +37,15 @@ Both tracks have a View as menu: HR admin, department head, manager or employee.
 - **Outcome:** successful, or unsuccessful. An unsuccessful plan needs a warning letter (SP 1, 2 or 3, with letter number and date) that HR records on the plan.
 - Every step is logged in the plan's history.
 
+## IDP
+
+- **View as:** HR admin, department head, manager or employee.
+- **Who needs one:** everyone with High potential on the 9-box (HR tracks this under High-potential coverage and can send a reminder). For everyone else an IDP is optional.
+- **Flow:** the employee writes the plan (target role, aspiration, competency gaps, 70-20-10 actions) and sends it to their line manager, who approves it or sends it back with a reason. To add or remove actions later, the employee reopens the plan and the manager approves it again; ticking actions off needs no approval.
+- **Yearly rhythm:** set in January after the talent review, July check-in by the manager (on track or behind), closed at year-end as achieved, partly achieved or not achieved. A plan started in December is for the next year.
+- **Competency gaps** use the same 1 to 4 scale as the performance competencies; for a performance competency the level now comes from the manager's latest rating.
+- Every step is logged in the plan's history.
+
 ## Non-delivery scoring
 
 Final score (0 to 100) = 70% individual (70% individual KPI + 30% competency) + 20% department KPI + 10% company KPI.

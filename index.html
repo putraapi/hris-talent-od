@@ -480,15 +480,22 @@ const pips=[
 const pend=p=>addDays(p.start,p.len);
 const TL={'70':'Experience (70%)','20':'Exposure (20%)','10':'Education (10%)'};
 const idps=[
-{id:'i1',eid:'e1',target:'Principal Security Consultant',ready:'1-2 years',status:'Approved',asp:'Lead complex red-team engagements and mentor consultants, without moving into people management.',
+{id:'i1',eid:'e1',yr:2026,target:'Principal Security Consultant',ready:'1-2 years',status:'Approved',mid:{d:'2026-07-14',s:'On track',n:'Report QA ownership going well. Red-team lead moved to Q1 2027 because of client timing.'},end:null,ret:null,
+ log:[{d:'2026-01-19',t:'Started by Ayu Lestari.'},{d:'2026-01-23',t:'Sent to Galih Ramadhan by Ayu Lestari.'},{d:'2026-01-27',t:'Approved by Galih Ramadhan.'},{d:'2026-07-14',t:'July check-in recorded by Galih Ramadhan: on track.'}],asp:'Lead complex red-team engagements and mentor consultants, without moving into people management.',
  comps:[{n:'Engagement scoping',c:3,t:4},{n:'Mentoring',c:2,t:4},{n:'Client communication',c:3,t:4}],
  acts:[{id:'a1',type:'70',t:'Lead the next red-team engagement end to end',due:'2027-03-31',done:false},{id:'a2',type:'70',t:'Own report QA for the team for one quarter',due:'2026-12-31',done:true},{id:'a3',type:'20',t:'Monthly mentoring with the practice lead',due:'2027-06-30',done:false},{id:'a4',type:'20',t:'Join two client scoping calls a month',due:'2027-02-28',done:false},{id:'a5',type:'10',t:'OSCE3 certification',due:'2027-04-30',done:false}]},
-{id:'i2',eid:'e3',target:'SOC Team Lead',ready:'1-2 years',status:'Submitted',asp:'Run a SOC shift team and own its playbooks.',
+{id:'i2',eid:'e3',yr:2026,target:'SOC Team Lead',ready:'1-2 years',status:'With manager',mid:null,end:null,ret:null,
+ log:[{d:'2026-11-20',t:'Started by Nadia Putri.'},{d:'2026-12-02',t:'Sent to Hadi Saputra by Nadia Putri.'}],asp:'Run a SOC shift team and own its playbooks.',
  comps:[{n:'Team leadership',c:2,t:4},{n:'Incident handling',c:3,t:4}],
  acts:[{id:'a6',type:'70',t:'Act as shift lead one week a month',due:'2027-05-31',done:false},{id:'a7',type:'20',t:'Shadow the SOC manager in client reviews',due:'2027-06-30',done:true},{id:'a8',type:'10',t:'Incident response course',due:'2027-01-31',done:false}]},
-{id:'i3',eid:'e10',target:'HR Business Partner',ready:'1-2 years',status:'Draft',asp:'Partner with one business unit on org design and workforce planning.',
+{id:'i3',eid:'e10',yr:2026,target:'HR Business Partner',ready:'1-2 years',status:'Draft',mid:null,end:null,ret:null,
+ log:[{d:'2026-11-25',t:'Started by Arif Hidayat.'}],asp:'Partner with one business unit on org design and workforce planning.',
  comps:[{n:'Business acumen',c:2,t:4},{n:'Coaching managers',c:3,t:4},{n:'Workforce analytics',c:2,t:3}],
- acts:[{id:'a9',type:'70',t:'Support the General Affairs restructure as HRBP deputy',due:'2027-03-31',done:false},{id:'a10',type:'10',t:'People analytics certificate',due:'2027-02-28',done:false}]}];
+ acts:[{id:'a9',type:'70',t:'Support the General Affairs restructure as HRBP deputy',due:'2027-03-31',done:false},{id:'a10',type:'10',t:'People analytics certificate',due:'2027-02-28',done:false}]},
+{id:'i4',eid:'e14',yr:2025,target:'Team Lead, Offensive Security',ready:'Ready now',status:'Closed',mid:{d:'2025-07-10',s:'On track',n:'Leading two engagements; mentoring started.'},end:{o:'Achieved',n:'Promoted to Team Lead in 2026.'},ret:null,asp:'Lead the offensive security delivery team.',
+ comps:[{n:'Team leadership',c:3,t:4},{n:'Engagement scoping',c:3,t:4}],
+ acts:[{id:'a11',type:'70',t:'Lead two engagements as delivery lead',due:'2025-09-30',done:true},{id:'a12',type:'20',t:'Mentor two junior consultants',due:'2025-12-31',done:true},{id:'a13',type:'10',t:'First-time manager course',due:'2025-10-31',done:true}],
+ log:[{d:'2025-01-20',t:'Started by Galih Ramadhan.'},{d:'2025-01-28',t:'Approved by Bima Santoso.'},{d:'2025-07-10',t:'July check-in recorded by Bima Santoso: on track.'},{d:'2025-12-15',t:'Closed for 2025 by Bima Santoso: achieved.'}]}];
 const DRV=['Recognition','Growth','Manager support','Workload','Belonging','Alignment'];
 const surveys=[
 {id:'s1',name:'Q4 2026 engagement pulse',type:'Pulse',start:'2026-11-03',end:'2026-11-14',aud:[...DEPTS],th:5,drv:[...DRV],status:'Closed',
@@ -500,8 +507,8 @@ const surveys=[
 const HC=surveys[0].res.inv;
 const plans=[{id:'ap1',drv:'Growth',dept:'General Affairs',t:'Publish a career path for every GA role',owner:'Hendra Wijaya',due:'2027-02-28'},{id:'ap2',drv:'Workload',dept:'Tech - Offensive Security',t:'Two report-writing days after every engagement',owner:'Bima Santoso',due:'2027-01-31'}];
 const ST=[['KPI setting','2026-01-05','2026-01-30'],['Mid-year check-in','2026-07-01','2026-07-31'],['Self assessment','2026-11-10','2026-11-21'],['Manager assessment and approval','2026-11-24','2026-12-12'],['Calibration','2026-12-15','2026-12-19'],['Sharing and sign-off','2027-01-05','2027-01-16']];
-const EMPTY={performance:['No performance cycle running','Start the yearly cycle to cascade KPIs and collect assessments.'],'nine-box':['No one placed yet','People appear on the grid once their final score is in.'],pip:['No improvement plans','Plans you start show up here with their objectives and check-ins.'],idp:['No development plans yet','Create an IDP here or from someone\'s 9-box card.'],engagement:['No survey results yet','Results appear once a survey closes with at least 5 responses in a group.']};
-const S={route:'performance',v9:'admin',t9:'grid',p9Sel:null,dTab:'dover',dSel:null,nview:'admin',nMeTab:'over',tSel:null,dview:'admin',dMeTab:'over',dGive:null,dshared:false,dcal:{},dlocked:false,sync:null,viewAs:'admin',kpiSel:null,pv:'live',track:'N',perfTab:'over',dept:'All',q:'',locked:false,cal:{},card:'e5',sel9:null,pipFilter:'Active',pipSel:'p1',vp:'admin',idpSel:'i1',engTab:'results',drv:null,fn:null,ret:null,n:100};
+const EMPTY={performance:['No performance cycle running','Start the yearly cycle to cascade KPIs and collect assessments.'],'nine-box':['No one placed yet','People appear on the grid once their final score is in.'],pip:['No improvement plans','Plans you start show up here with their objectives and check-ins.'],idp:['No development plans yet','Employees start their own IDP. Everyone with high potential on the 9-box needs one; see High-potential coverage.'],engagement:['No survey results yet','Results appear once a survey closes with at least 5 responses in a group.']};
+const S={route:'performance',v9:'admin',t9:'grid',p9Sel:null,dTab:'dover',dSel:null,nview:'admin',nMeTab:'over',tSel:null,dview:'admin',dMeTab:'over',dGive:null,dshared:false,dcal:{},dlocked:false,sync:null,viewAs:'admin',kpiSel:null,pv:'live',track:'N',perfTab:'over',dept:'All',q:'',locked:false,cal:{},card:'e5',sel9:null,pipFilter:'Active',pipSel:'p1',vp:'admin',vi:'admin',idpTab:'plans',idpSel:'i1',engTab:'results',drv:null,fn:null,ret:null,n:100};
 const uid=p=>p+(++S.n);
 const main=document.getElementById('main'),dlg=document.getElementById('dlg'),toastEl=document.getElementById('toast');
 let tt;
@@ -1095,7 +1102,7 @@ function g9(v,L){
   </section><aside class="panel" aria-label="Person details">${d9(v)}</aside></div>`}
 function d9(v){
   const e=emp(S.sel9);if(!e||!scope9(v).includes(e))return `<div class="empty-in"><b>Select a person</b>Pick someone on the grid to see how they were placed, their potential review and what follows from it.</div>`;
-  const p=perf2(e),t=p?tierOf(p.f):null,b=band9(e),idp=idps.find(i=>i.eid===e.id),pip=pips.find(x=>x.eid===e.id&&x.status==='Active'),pa=potAvg(e);
+  const p=perf2(e),t=p?tierOf(p.f):null,b=band9(e),idp=openIdpOf(e),pip=pips.find(x=>x.eid===e.id&&x.status==='Active'),pa=potAvg(e);
   return `<h2>${esc(e.n)}</h2><p class="sub">${esc(e.r)}, ${e.d}. Manager: ${esc(e.m)}.</p>
   <dl class="kv"><dt>2026 score</dt><dd>${p?f1(p.cur):'Not final yet'}</dd><dt>2025 score</dt><dd>${p&&p.prev!=null?f1(p.prev):PY[e.id]!=null?f1(PY[e.id]):'<span class="mute">None (joined in 2026 or not matched)</span>'}</dd>
   <dt>Performance</dt><dd>${p?`${f1(p.f)}${p.prev!=null?' (two-year average)':' (2026 only)'}, ${tn(t).toLowerCase()}`:'Not placed'}</dd>
@@ -1103,7 +1110,7 @@ function d9(v){
   ${b!=null&&e.pot?`<dt>Placement</dt><dd><b>${BOX[e.pot-1][b]}</b><br><span class="mute">${HINT[e.pot-1][b]}</span></dd>`:''}${idp?`<dt>IDP</dt><dd>${esc(idp.target)}, ${idp.status.toLowerCase()}</dd>`:''}</dl>
   <div class="fld"><label for="risk">Flight risk</label><select id="risk" data-ch="risk">${opts(['Low','Medium','High'],e.risk)}</select></div>
   <div class="fld"><label for="ready">Ready for next role</label><select id="ready" data-ch="ready">${opts(['Ready now','1-2 years','3+ years','Not assessed'],e.ready)}</select></div>
-  <div class="btns"><button class="btn${todo9(v,e)?' pri':''}" data-act="p9open" data-id="${e.id}">${canWrite(v,e)?'Assess potential':canReview(v,e)?'Review potential':canCal(v,e)?'Calibrate potential':'Potential review'}</button>${e.tr==='N'?`<button class="btn" data-act="card" data-id="${e.id}">Scorecard</button>`:`<button class="btn" data-act="dgo" data-id="${e.id}">Scorecard</button>`}<button class="btn" data-act="goidp" data-id="${e.id}">${idp?'Open IDP':'Create IDP'}</button>${pip?`<button class="btn" data-act="gopip" data-id="${pip.id}">View active PIP</button>`:b===0&&e.pot===1?`<button class="btn" data-act="newpip" data-id="${e.id}">Start PIP</button>`:''}</div>`}
+  <div class="btns"><button class="btn${todo9(v,e)?' pri':''}" data-act="p9open" data-id="${e.id}">${canWrite(v,e)?'Assess potential':canReview(v,e)?'Review potential':canCal(v,e)?'Calibrate potential':'Potential review'}</button>${e.tr==='N'?`<button class="btn" data-act="card" data-id="${e.id}">Scorecard</button>`:`<button class="btn" data-act="dgo" data-id="${e.id}">Scorecard</button>`}<button class="btn" data-act="goidp" data-id="${e.id}">${idp?'Open IDP':'IDP coverage'}</button>${pip?`<button class="btn" data-act="gopip" data-id="${pip.id}">View active PIP</button>`:b===0&&e.pot===1?`<button class="btn" data-act="newpip" data-id="${e.id}">Start PIP</button>`:''}</div>`}
 function pot9(v,L){
   const e=S.p9Sel&&emp(S.p9Sel);if(e&&L.includes(e))return potPage(v,e);
   const n=L.filter(e=>todo9(v,e)).length;
@@ -1123,7 +1130,7 @@ function potPage(v,e){
   ${canReview(v,e)?`<button class="btn pri" data-act="p9agree" data-id="${e.id}">Agree and send to HR</button><button class="btn" data-act="p9ret" data-id="${e.id}">Send back to ${esc(e.m)}</button>`:''}
   ${canCal(v,e)?`<button class="btn pri" data-act="p9cal" data-id="${e.id}">Calibrate</button>`:''}</div>`}
 function out9(v,L){
-  const P=L.filter(e=>band9(e)!=null&&e.pot),pl=e=>BOX[e.pot-1][band9(e)],hasIdp=e=>idps.some(i=>i.eid===e.id),act=e=>openPipOf(e);
+  const P=L.filter(e=>band9(e)!=null&&e.pot),pl=e=>BOX[e.pot-1][band9(e)],hasIdp=e=>!!openIdpOf(e),act=e=>openPipOf(e);
   const nm=e=>`<div class="nm"><b>${esc(e.n)}</b><span class="mute">${esc(e.r)}, ${shortD(e.d)}${e.p9.st!=='c'?', provisional':''}</span></div>`;
   const ord={'Ready now':0,'1-2 years':1,'3+ years':2,'Not assessed':3};
   const S1=P.filter(e=>e.pot===3&&band9(e)>=1).sort((a,b)=>ord[a.ready]-ord[b.ready]);
@@ -1133,11 +1140,11 @@ function out9(v,L){
   const S5=P.filter(e=>e.pot===3&&!hasIdp(e));
   const sec=(id,t,why,L,cols,row)=>`<section aria-labelledby="o-${id}" class="osec"><h3 id="o-${id}">${t} <span class="mute">${L.length}</span></h3><p class="sub">${why}</p>${L.length?`<div class="scroll"><table class="stack"><thead><tr><th>Person</th>${cols.map(c=>`<th>${c}</th>`).join('')}<th></th></tr></thead><tbody>${L.map(e=>`<tr><td>${nm(e)}</td>${row(e)}</tr>`).join('')}</tbody></table></div>`:'<p class="mute">No one right now.</p>'}</section>`;
   return `<p class="sub" style="margin-top:0">Built from the 9-box. Provisional means potential isn't calibrated yet, so treat it as a draft until the talent review.</p>
-  ${sec('suc','Succession slate','Star, High potential and High performer with high potential. Feeds succession planning for key roles.',S1,['Placement','Ready for next role'],e=>`<td>${pl(e)}</td><td>${e.ready}</td><td><button class="btn" data-act="goidp" data-id="${e.id}">${hasIdp(e)?'Open IDP':'Create IDP'}<span class="vh"> for ${esc(e.n)}</span></button></td>`)}
+  ${sec('suc','Succession slate','Star, High potential and High performer with high potential. Feeds succession planning for key roles.',S1,['Placement','Ready for next role'],e=>`<td>${pl(e)}</td><td>${e.ready}</td><td><button class="btn" data-act="goidp" data-id="${e.id}">${hasIdp(e)?'Open IDP':'IDP coverage'}<span class="vh"> for ${esc(e.n)}</span></button></td>`)}
   ${sec('pro','Promotion candidates','High performance or high potential, and ready now. Goes to the promotion round with the two-year score.',S2,['Placement','Two-year score'],e=>`<td>${pl(e)}</td><td>${f1(perf2(e).f)}</td><td><button class="btn" data-act="sel9" data-id="${e.id}">Details<span class="vh"> for ${esc(e.n)}</span></button></td>`)}
   ${sec('ret','Retention watch','High performance or high potential with a medium or high flight risk. Agree a retention plan with the manager.',S3,['Placement','Flight risk'],e=>`<td>${pl(e)}</td><td>${e.risk==='High'?'<span class="warn-t">High</span>':e.risk}</td><td><button class="btn" data-act="sel9" data-id="${e.id}">Details<span class="vh"> for ${esc(e.n)}</span></button></td>`)}
   ${sec('pip','Suggested PIP','Risk box: low performance and low potential.',S4,['Two-year score','PIP'],e=>{const p=act(e);return `<td>${f1(perf2(e).f)}</td><td>${p?PST[p.status]:'<span class="warn-t">None</span>'}</td><td>${p?`<button class="btn" data-act="gopip" data-id="${p.id}">View PIP<span class="vh"> for ${esc(e.n)}</span></button>`:`<button class="btn pri" data-act="newpip" data-id="${e.id}">Draft PIP<span class="vh"> for ${esc(e.n)}</span></button>`}</td>`})}
-  ${sec('idp','IDP required','Everyone with high potential needs an IDP toward their next role.',S5,['Placement','Ready for next role'],e=>`<td>${pl(e)}</td><td>${e.ready}</td><td><button class="btn pri" data-act="goidp" data-id="${e.id}">Create IDP<span class="vh"> for ${esc(e.n)}</span></button></td>`)}`}
+  ${sec('idp','IDP required','Everyone with high potential needs an IDP toward their next role.',S5,['Placement','Ready for next role'],e=>`<td>${pl(e)}</td><td>${e.ready}</td><td><button class="btn pri" data-act="goidp" data-id="${e.id}">IDP coverage<span class="vh"> for ${esc(e.n)}</span></button></td>`)}`}
 function py9(v){
   const L=emps,miss=L.filter(e=>PY[e.id]==null),free=miss.map(e=>[e.id,e.n]);
   return `<p class="sub" style="margin-top:0">The 9-box uses a two-year average: 2025 and 2026 final scores, equally weighted. Upload last year's final scores, then match anyone the file couldn't match. People with no 2025 score use 2026 only.</p>
@@ -1279,30 +1286,84 @@ function closePip(id){
     if(oc==='Extend'){p.len+=30;p.ext=true;p.ci.push({d:TD,s:'Extended',n});plog(p,`Extended by 30 days by ${by}.`);toast(`Plan extended to ${fd(pend(p))}.`)}else{p.status='Closed';p.outcome=oc;p.ci.push({d:TD,s:'Closed',n});plog(p,`Closed as ${oc.toLowerCase()} by ${by}.`);if(oc==='Unsuccessful')S.pipFilter='Closed';toast(oc==='Unsuccessful'?'Plan closed. HR records the warning letter.':'Plan closed.')}})}
 
 /* ---------- IDP ---------- */
+/* Employee writes, line manager approves, HR monitors. Required for high potential (9-box), optional for others. Set in January, check-in in July, closed at year-end. */
 const iprog=i=>i.acts.length?Math.round(i.acts.filter(a=>a.done).length/i.acts.length*100):0;
+const IST={Draft:'Draft','With manager':'With manager',Approved:'Approved',Closed:'Closed'};
+const reqIdp=e=>e.pot===3;
+const openIdpOf=e=>idps.find(i=>i.eid===e.id&&i.status!=='Closed');
+const viOf=()=>{const v=S.vi;if(v==='admin')return{k:'admin'};if(v.startsWith('h:')){const d=v.slice(2);return{k:'head',d,n:MGR[d]}}if(v.startsWith('e:'))return{k:'emp',id:v.slice(2)};return{k:'mgr',n:v.slice(2)}};
+const idpEmpScope=v=>emps.filter(e=>v.k==='admin'||(v.k==='head'?e.d===v.d:v.k==='mgr'?e.m===v.n:e.id===v.id));
+const idpScope=v=>idps.filter(i=>idpEmpScope(v).includes(emp(i.eid)));
+const isOwner=(v,i)=>v.k==='emp'&&v.id===i.eid;
+const isIM=(v,i)=>(v.k==='mgr'||v.k==='head')&&v.n===emp(i.eid).m;
+const idpTodo=(v,i)=>(i.status==='Draft'&&isOwner(v,i))||(i.status==='With manager'&&isIM(v,i))||(i.status==='Approved'&&isIM(v,i)&&!i.mid&&TD>=i.yr+'-07-01')||(i.status==='Approved'&&isIM(v,i)&&TD>=i.yr+'-12-01');
+const ilog=(i,t)=>i.log.push({d:TD,t});
+const curLv=(e,n)=>{const c=comps.find(x=>x.n===n);return c&&e.tr==='N'&&e.mc&&e.mc[c.id]?e.mc[c.id]:null};
+function viSel(){
+  const M=[...new Set(emps.map(e=>e.m))].filter(n=>!Object.values(MGR).includes(n)),o=(v,l)=>`<option value="${esc(v)}" ${S.vi===v?'selected':''}>${esc(l)}</option>`;
+  return `<div class="fld"><label for="vi">View as</label><select id="vi" class="vsel" data-ch="vi">${o('admin','HR admin')}<optgroup label="Department heads">${DEPTS.map(d=>o('h:'+d,`Head: ${MGR[d]}, ${shortD(d)}`)).join('')}</optgroup><optgroup label="Managers">${M.map(n=>o('m:'+n,`Manager: ${n}`)).join('')}</optgroup><optgroup label="Employees">${emps.map(e=>o('e:'+e.id,`Employee: ${e.n}`)).join('')}</optgroup></select></div>`}
 function vIdp(){
-  const cur=idps.find(i=>i.id===S.idpSel)||idps[0];
-  return head('Individual development plans','Built on 70-20-10: most growth comes from work experience, then from people, then from courses.',`<button class="btn pri" data-act="newidp">New IDP</button>`)+wrap(idps.length?`<div class="idp"><nav class="ilist" aria-label="Development plans">${idps.map(i=>{const e=emp(i.eid);return `<button class="iitem" data-act="idpsel" data-id="${i.id}" aria-pressed="${cur.id===i.id}"><span class="av" aria-hidden="true">${ini(e.n)}</span><span><b>${esc(e.n)}</b><span class="mute">To ${esc(i.target)}</span></span><span class="pc">${iprog(i)}%</span></button>`}).join('')}</nav><section aria-label="Plan">${idpMain(cur)}</section></div>`:`<div class="state"><h2>${EMPTY.idp[0]}</h2><p>${EMPTY.idp[1]}</p></div>`)}
-function idpMain(i){
-  const e=emp(i.eid),F=['Draft','Submitted','Approved'],k=F.indexOf(i.status),NX={Draft:'Submit to manager',Submitted:'Approve as manager',Approved:'Reopen for edits'};
+  const v=viOf(),A=idpScope(v),todo=A.filter(i=>idpTodo(v,i)).length;
+  if(v.k==='emp')S.idpTab='plans';
+  const sub=v.k==='admin'?'Built on 70-20-10. Everyone with high potential on the 9-box needs an IDP; for everyone else it is optional. The employee writes it, the line manager approves it. Plans are set in January after the talent review, checked in July and closed at year-end. HR monitors coverage.':v.k==='emp'?'Your development plan. You write it and keep it up to date; your manager approves it, checks it with you in July and closes it at year-end.':'You approve the plans your direct reports write, check progress with them in July and close the plans at year-end.';
+  const me=v.k==='emp'?emp(v.id):null,mine=me?openIdpOf(me):null;
+  const act=me&&!mine?`<button class="btn pri" data-act="newidp" data-id="${me.id}">Start my IDP</button>`:'';
+  const req=idpEmpScope(v).filter(reqIdp),miss=req.filter(e=>!openIdpOf(e)).length;
+  const T=v.k==='emp'?[]:[['plans','Plans'],['cov',`High-potential coverage${miss?` (${miss} missing)`:''}`]];
+  const body=S.idpTab==='cov'&&v.k!=='emp'?idpCov(v):idpList(v,A);
+  return head('Individual development plans',sub+(todo?` <b>${todo} waiting for you.</b>`:''),`<div class="fbar" style="margin:0">${viSel()}${act}</div>`)+(T.length?tabs('idpTab',T):'')+wrap(body)}
+function idpList(v,A){
+  if(!A.length)return `<div class="state"><h2>${v.k==='emp'?'No IDP yet':EMPTY.idp[0]}</h2><p>${v.k==='emp'?'Start your IDP: where you want to go, the gaps to close, and the actions that get you there.':EMPTY.idp[1]}</p></div>`;
+  const cur=A.find(i=>i.id===S.idpSel)||A[0];
+  return `<div class="idp"><nav class="ilist" aria-label="Development plans">${A.map(i=>{const e=emp(i.eid),w=idpTodo(v,i);return `<button class="iitem" data-act="idpsel" data-id="${i.id}" aria-pressed="${cur.id===i.id}"><span class="av" aria-hidden="true">${ini(e.n)}</span><span><b>${esc(e.n)}</b><span class="mute">${i.yr} · ${IST[i.status]}${reqIdp(e)?' · Required':''}${w?' · Your turn':''}</span></span><span class="pc">${iprog(i)}%</span></button>`}).join('')}</nav><section aria-label="Plan">${idpMain(v,cur)}</section></div>`}
+function idpCov(v){
+  const L=idpEmpScope(v).filter(reqIdp),opt=idpScope(v).filter(i=>!reqIdp(emp(i.eid))&&i.status!=='Closed').length;
+  const st=e=>{const i=openIdpOf(e);return i?i:null};
+  const have=L.filter(e=>st(e)&&st(e).status==='Approved').length;
+  return `${figs([[`${have} of ${L.length}`,'High potential with an approved IDP'],[String(L.filter(e=>!st(e)).length),'High potential without an IDP'],[String(opt),'Optional IDPs (not high potential)']])}
+  <p class="sub">High potential means High on the potential axis of the 9-box. Placements that aren't calibrated yet are marked provisional.</p>
+  ${L.length?`<div class="scroll"><table class="stack"><thead><tr><th>Person</th><th>Manager</th><th>9-box</th><th>IDP</th><th class="num">Progress</th><th><span class="vh">Action</span></th></tr></thead><tbody>${L.map(e=>{const i=st(e);return `<tr><td><div class="nm"><b>${esc(e.n)}</b><span class="mute">${esc(e.r)}, ${shortD(e.d)}</span></div></td><td>${esc(e.m)}</td><td>${place(e)||'Not placed'}${e.p9.st!=='c'?' <span class="mute">(provisional)</span>':''}</td><td>${i?IST[i.status]:'<span class="warn-t">None</span>'}</td><td class="num">${i?iprog(i)+'%':'-'}</td><td>${i?`<button class="btn" data-act="idpgo" data-id="${i.id}">Open<span class="vh"> IDP for ${esc(e.n)}</span></button>`:e.idpRem?'<span class="mute">Reminded</span>':`<button class="btn" data-act="idprem" data-id="${e.id}">Remind to start<span class="vh"> ${esc(e.n)}</span></button>`}</td></tr>`}).join('')}</tbody></table></div>`:'<div class="empty-in"><b>No one with high potential in this view.</b></div>'}`}
+function idpMain(v,i){
+  const e=emp(i.eid),own=isOwner(v,i),im=isIM(v,i),ed=own&&i.status==='Draft',run=i.status==='Approved';
+  const F=['Employee writes','Manager approves','July check-in','Year-end close'],k=i.status==='Draft'?0:i.status==='With manager'?1:i.status==='Closed'?4:i.mid?3:2;
   const cnt=t=>i.acts.filter(a=>a.type===t).length,tot=i.acts.length||1,pl=place(e);
-  return `<div class="pdh"><div><h2>${esc(e.n)}: toward ${esc(i.target)}</h2><p class="sub">Now ${esc(e.r)}. Ready ${esc(i.ready.toLowerCase())}.${pl?` 9-box: ${pl}.`:''} ${iprog(i)}% of actions done.</p></div><button class="btn" data-act="idpflow" data-id="${i.id}">${NX[i.status]}</button></div>
-  <ol class="flow" aria-label="Approval status">${F.map((f,j)=>`<li class="${j<k?'done':j===k?'cur':''}" ${j===k?'aria-current="step"':''}>${f}</li>`).join('')}</ol>
+  const B=[];
+  if(ed)B.push(`<button class="btn pri" data-act="idpsub" data-id="${i.id}">Send to ${esc(e.m)}</button>`,`<button class="btn" data-act="idpedit" data-id="${i.id}">Edit basics</button>`);
+  if(i.status==='With manager'&&im)B.push(`<button class="btn pri" data-act="idpok" data-id="${i.id}">Approve</button>`,`<button class="btn" data-act="idpret" data-id="${i.id}">Send back to ${esc(e.n.split(' ')[0])}</button>`);
+  if(run&&im&&!i.mid)B.push(`<button class="btn${TD>=i.yr+'-07-01'?' pri':''}" data-act="idpmid" data-id="${i.id}">Record July check-in</button>`);
+  if(run&&im)B.push(`<button class="btn${TD>=i.yr+'-12-01'?' pri':''}" data-act="idpclose" data-id="${i.id}">Close for ${i.yr}</button>`);
+  if(run&&own)B.push(`<button class="btn" data-act="idpreopen" data-id="${i.id}">Change the plan</button>`);
+  return `<div class="pdh"><div><h2>${esc(e.n)}: toward ${esc(i.target)}</h2><p class="sub">${i.yr} plan. Now ${esc(e.r)}. Ready ${esc(i.ready.toLowerCase())}.${pl?` 9-box: ${pl}.`:''} ${reqIdp(e)?'Required (high potential).':'Optional.'} ${iprog(i)}% of actions done.</p></div><div class="btns">${B.join('')}</div></div>
+  <ol class="flow" aria-label="Plan status">${F.map((f,j)=>`<li class="${j<k?'done':j===k?'cur':''}" ${j===k?'aria-current="step"':''}>${f}</li>`).join('')}</ol>
+  ${i.ret&&i.status==='Draft'?`<p class="warn-t"><b>Sent back by ${esc(e.m)}:</b> ${esc(i.ret)}</p>`:''}
+  ${i.status==='Closed'?`<p><b>Year-end result:</b> ${esc(i.end.o)}. ${esc(i.end.n)}</p>`:''}
   <p class="asp"><b>Career aspiration.</b> ${esc(i.asp)}</p>
-  <div class="cols"><div><h3>Competency gaps</h3>${i.comps.length?i.comps.map(c=>`<div class="gap"><span>${esc(c.n)}</span><span class="dots" role="img" aria-label="Now ${c.c} of 5, target ${c.t}">${[1,2,3,4,5].map(v=>`<i class="${v<=c.c?'on':v<=c.t?'tg':''}"></i>`).join('')}</span><span class="mute">${c.c} to ${c.t}</span></div>`).join('')+'<p class="hint">Filled: level now. Orange outline: the gap to close.</p>':'<p class="mute">Gaps fill in from the competencies in the latest assessment.</p>'}</div>
+  <div class="cols"><div><h3>Competency gaps</h3>${i.comps.length?i.comps.map((c,j)=>`<div class="gap"><span>${esc(c.n)}${ed?` <button class="btn ghost" data-act="idpgapdel" data-id="${i.id}:${j}" aria-label="Remove ${esc(c.n)}">Remove</button>`:''}</span><span class="dots" role="img" aria-label="Now ${c.c} of 4, target ${c.t}">${[1,2,3,4].map(x=>`<i class="${x<=c.c?'on':x<=c.t?'tg':''}"></i>`).join('')}</span><span class="mute">${LV[c.c-1]} to ${LV[c.t-1].toLowerCase()}</span></div>`).join('')+'<p class="hint">Same 1 to 4 scale as the performance competencies. Filled: level now (from the latest assessment where there is one). Orange outline: the gap to close.</p>':'<p class="mute">No gaps added yet.</p>'}
+  ${ed?`<form data-form="addgap" data-id="${i.id}" novalidate><div class="row3"><div class="fld"><label for="gn">Competency</label><input type="text" id="gn" name="n" list="gnl" placeholder="e.g. Communication"><datalist id="gnl">${comps.map(c=>`<option value="${esc(c.n)}">`).join('')}</datalist></div><div class="fld"><label for="gc">Now</label><select id="gc" name="c">${opts(LV.map((l,x)=>[x+1,`${x+1}: ${l}`]),2)}</select></div><div class="fld"><label for="gt">Target</label><select id="gt" name="t">${opts(LV.map((l,x)=>[x+1,`${x+1}: ${l}`]),3)}</select></div></div><p class="hint">For a performance competency, "Now" is taken from your manager's latest rating.</p><p class="ferr" role="alert"></p><button class="btn">Add gap</button></form>`:''}</div>
   <div><h3>Development mix</h3><div class="mixb" role="img" aria-label="Experience ${cnt('70')}, exposure ${cnt('20')}, education ${cnt('10')} actions">${['70','20','10'].map(t=>`<i style="width:${cnt(t)/tot*100}%"></i>`).join('')}</div>
-  <div class="mixl">${['70','20','10'].map(t=>`<span><b>${TL[t].split(' ')[0]}</b>${cnt(t)} action${cnt(t)===1?'':'s'}, ${Math.round(cnt(t)/tot*100)}% <span class="mute">(aim ${t}%)</span></span>`).join('')}</div></div></div>
-  <h3>Actions</h3>${['70','20','10'].map(t=>{const A=i.acts.filter(a=>a.type===t);return `<div class="agrp"><h4>${TL[t]}</h4>${A.length?`<ul class="checks">${A.map(a=>`<li><input type="checkbox" id="a-${a.id}" data-done="${i.id}:${a.id}" ${a.done?'checked':''}><label for="a-${a.id}"><b>${esc(a.t)}</b><span class="mute">Due ${fd(a.due)}${a.done?'. Done.':''}</span></label><button class="btn ghost" data-act="delact" data-id="${i.id}:${a.id}" aria-label="Remove ${esc(a.t)}">Remove</button></li>`).join('')}</ul>`:'<p class="mute">Nothing here yet.</p>'}</div>`}).join('')}
-  <form data-form="addact" data-id="${i.id}" novalidate><h3>Add an action</h3><div class="row3"><div class="fld"><label for="aty">Type</label><select id="aty" name="type">${opts(['70','20','10'].map(t=>[t,TL[t]]))}</select></div><div class="fld"><label for="att">Action</label><input type="text" id="att" name="t" placeholder="e.g. Present the Q1 plan to leadership"></div><div class="fld"><label for="adu">Due</label><input type="date" id="adu" name="due" value="${addDays(TD,90)}"></div></div><p class="ferr" role="alert"></p><button class="btn pri">Add action</button></form>`}
-function openIdp(eid){
-  const avail=emps.filter(e=>!idps.some(i=>i.eid===e.id));
-  if(!avail.length){toast('Everyone already has an IDP.');return}
-  openDlg(`<h2>New development plan</h2><div class="row2"><div class="fld"><label for="ie">Employee</label><select id="ie" name="eid">${opts(avail.map(e=>[e.id,e.n]),eid||'')}</select></div><div class="fld"><label for="ir">Ready for target role</label><select id="ir" name="ready">${opts(['Ready now','1-2 years','3+ years'],'1-2 years')}</select></div></div>
-  <div class="fld"><label for="it">Target role</label><input type="text" id="it" name="target" placeholder="e.g. Finance Manager"></div>
-  <div class="fld"><label for="ia">Career aspiration, in their words</label><textarea id="ia" name="asp" rows="3"></textarea></div>`,[['create','Create IDP']],f=>{
-    const t=(f.get('target')||'').trim();if(!t)return 'Add a target role.';
-    const i={id:uid('i'),eid:f.get('eid'),target:t,ready:f.get('ready'),status:'Draft',asp:(f.get('asp')||'').trim()||'Not written yet.',comps:[],acts:[]};
-    idps.push(i);S.idpSel=i.id;toast('IDP created as a draft.');if(S.route!=='idp')location.hash='idp'})}
+  <div class="mixl">${['70','20','10'].map(t=>`<span><b>${TL[t].split(' ')[0]}</b>${cnt(t)} action${cnt(t)===1?'':'s'}, ${Math.round(cnt(t)/tot*100)}% <span class="mute">(aim ${t}%)</span></span>`).join('')}</div>
+  ${i.mid?`<h3>July check-in</h3><p><span class="tag ${i.mid.s==='Behind'?'warn':''}">${i.mid.s}</span> ${fd(i.mid.d)}. ${esc(i.mid.n)}</p>`:''}</div></div>
+  <h3>Actions</h3>${['70','20','10'].map(t=>{const A=i.acts.filter(a=>a.type===t);return `<div class="agrp"><h4>${TL[t]}</h4>${A.length?`<ul class="checks">${A.map(a=>`<li><input type="checkbox" id="a-${a.id}" data-done="${i.id}:${a.id}" ${a.done?'checked':''} ${run&&(own||im)?'':'disabled'}><label for="a-${a.id}"><b>${esc(a.t)}</b><span class="mute">Due ${fd(a.due)}${a.done?'. Done.':''}</span></label>${ed?`<button class="btn ghost" data-act="delact" data-id="${i.id}:${a.id}" aria-label="Remove ${esc(a.t)}">Remove</button>`:''}</li>`).join('')}</ul>`:'<p class="mute">Nothing here yet.</p>'}</div>`}).join('')}
+  ${ed?`<form data-form="addact" data-id="${i.id}" novalidate><h3>Add an action</h3><div class="row3"><div class="fld"><label for="aty">Type</label><select id="aty" name="type">${opts(['70','20','10'].map(t=>[t,TL[t]]))}</select></div><div class="fld"><label for="att">Action</label><input type="text" id="att" name="t" placeholder="e.g. Present the Q1 plan to leadership"></div><div class="fld"><label for="adu">Due</label><input type="date" id="adu" name="due" value="${addDays(TD,90)}"></div></div><p class="ferr" role="alert"></p><button class="btn pri">Add action</button></form>`:run&&own?'<p class="hint">Tick actions off as you finish them. To add or remove actions, use Change the plan; your manager approves the change.</p>':''}
+  ${v.k==='emp'?'':`<h3>History</h3><ol class="log">${[...i.log].reverse().map(l=>`<li><div class="logh"><b>${fd(l.d)}</b></div><p>${esc(l.t)}</p></li>`).join('')}</ol>`}`}
+function openIdp(eid,edit){
+  const v=viOf(),i=edit?idps.find(x=>x.id===edit):null,e=emp(i?i.eid:eid);
+  if(!e){toast('Pick a person first.');return}
+  const yr=i?i.yr:(TD.slice(5)>='12-01'?+TD.slice(0,4)+1:+TD.slice(0,4));
+  openDlg(`<h2>${i?'Edit IDP basics':`Start my ${yr} IDP`}</h2><p class="sub">${i?'':`You write the plan, then send it to ${esc(e.m)} to approve.`}</p><div class="row2"><div class="fld"><label for="it">Target role</label><input type="text" id="it" name="target" value="${esc(i?i.target:'')}" placeholder="e.g. Finance Manager"></div><div class="fld"><label for="ir">Ready for target role</label><select id="ir" name="ready">${opts(['Ready now','1-2 years','3+ years'],i?i.ready:'1-2 years')}</select></div></div>
+  <div class="fld"><label for="ia">Career aspiration, in your words</label><textarea id="ia" name="asp" rows="3">${esc(i&&i.asp!=='Not written yet.'?i.asp:'')}</textarea></div>`,[['save',i?'Save':'Create draft']],f=>{
+    const t=(f.get('target')||'').trim();if(!t)return 'Add a target role.';const asp=(f.get('asp')||'').trim()||'Not written yet.';
+    if(i){Object.assign(i,{target:t,ready:f.get('ready'),asp});ilog(i,`Basics edited by ${e.n}.`);toast('Saved.');return}
+    const n={id:uid('i'),eid:e.id,yr,target:t,ready:f.get('ready'),status:'Draft',asp,comps:[],acts:[],mid:null,end:null,ret:null,log:[]};
+    ilog(n,`Started by ${e.n}.`);idps.push(n);S.idpSel=n.id;S.vi='e:'+e.id;toast('IDP created as a draft.');if(S.route!=='idp')location.hash='idp'})}
+function idpStep(id,a){
+  const i=idps.find(x=>x.id===id),e=emp(i.eid);
+  if(a==='idpsub'){if(!i.acts.length){toast('Add at least one action first.');return}if(i.asp==='Not written yet.'){toast('Write your career aspiration first.');return}i.status='With manager';i.ret=null;ilog(i,`Sent to ${e.m} by ${e.n}.`);toast(`Sent to ${e.m}.`);render();return}
+  if(a==='idpok'){i.status='Approved';ilog(i,`Approved by ${e.m}.`);toast('IDP approved.');render();return}
+  if(a==='idpret'){openDlg(`<h2>Send back to ${esc(e.n)}</h2><div class="fld"><label for="rt">What should change</label><textarea id="rt" name="t" rows="3"></textarea></div>`,[['ok','Send back']],f=>{const t=(f.get('t')||'').trim();if(!t)return 'Say what should change.';i.status='Draft';i.ret=t;ilog(i,`Sent back by ${e.m}: ${t}`);toast(`Sent back to ${e.n}.`)});return}
+  if(a==='idpreopen'){openDlg(`<h2>Change your plan</h2><p>The plan goes back to draft so you can add or remove actions and gaps. Ticked actions stay done. Send it to ${esc(e.m)} again when you're ready.</p>`,[['ok','Back to draft']],()=>{i.status='Draft';ilog(i,`Reopened for changes by ${e.n}.`);toast('Plan is back in draft.')});return}
+  if(a==='idpmid'){openDlg(`<h2>July check-in: ${esc(e.n)}</h2><p class="sub">${iprog(i)}% of actions done.</p><div class="fld"><label for="ms">Progress</label><select id="ms" name="s">${opts(['On track','Behind'])}</select></div><div class="fld"><label for="mn">What you agreed</label><textarea id="mn" name="n" rows="3" placeholder="Progress so far, what to change for the second half"></textarea></div>`,[['ok','Save check-in']],f=>{const n=(f.get('n')||'').trim();if(!n)return 'Write what you agreed.';i.mid={d:TD,s:f.get('s'),n};ilog(i,`July check-in recorded by ${e.m}: ${i.mid.s.toLowerCase()}.`);toast('Check-in saved.')});return}
+  if(a==='idpclose'){openDlg(`<h2>Close the ${i.yr} IDP: ${esc(e.n)}</h2><p class="sub">${iprog(i)}% of actions done. Unfinished actions can be carried into next year's plan.</p><fieldset><legend>Result</legend>${['Achieved','Partly achieved','Not achieved'].map((o,j)=>`<div class="opt"><input type="radio" id="ic${j}" name="o" value="${o}"><label for="ic${j}">${o}</label></div>`).join('')}</fieldset><div class="fld"><label for="icn">Summary for the record</label><textarea id="icn" name="n" rows="3"></textarea></div>`,[['ok','Close plan']],f=>{const o=f.get('o'),n=(f.get('n')||'').trim();if(!o)return 'Choose a result.';if(!n)return 'Add a summary.';i.status='Closed';i.end={o,n};ilog(i,`Closed for ${i.yr} by ${e.m}: ${o.toLowerCase()}.`);toast('Plan closed.')});return}}
 
 /* ---------- Engagement ---------- */
 function vEng(){return head('Engagement survey','Pulse and full surveys by driver. Groups under the anonymity threshold are hidden everywhere.',`<button class="btn pri" data-act="newsurvey">New survey</button>`)+tabs('engTab',[['results','Results'],['surveys','Surveys']])+wrap(S.engTab==='results'?eRes():eList())}
@@ -1406,7 +1467,7 @@ document.addEventListener('click',ev=>{
     S.locked=!S.locked;toast(S.locked?'Calibration locked. Tiers are final.':'Calibration unlocked.');render()}
   else if(a==='delcomp'){const i=comps.findIndex(c=>c.id===id);const n=comps[i].n;comps.splice(i,1);toast(`${n} removed. Scores recalculated.`);render()}
   else if(a==='sel9'){if(S.t9!=='grid'){S.t9='grid';S.sel9=id}else S.sel9=S.sel9===id?null:id;render();const c=main.querySelector(`.chip[data-id="${id}"]`);if(c)c.focus()}
-  else if(a==='goidp'){const i=idps.find(x=>x.eid===id);if(i){S.idpSel=i.id;location.hash='idp'}else openIdp(id)}
+  else if(a==='goidp'){const e=emp(id),i=openIdpOf(e);S.vi='admin';if(i){S.idpSel=i.id;S.idpTab='plans'}else S.idpTab='cov';location.hash='idp'}
   else if(a==='gopip'){const p=pips.find(x=>x.id===id);S.pipSel=id;S.pipFilter=p.status==='Active'?'Active':p.status==='Closed'?'Closed':'Pre';S.vp='admin';location.hash='pip'}
   else if(['pipsub','pipok','pipdel','pipret','pipack','pipsp'].includes(a))pipStep(id,a);
   else if(a==='pipedit')openPip(null,id);
@@ -1414,9 +1475,13 @@ document.addEventListener('click',ev=>{
   else if(a==='pipsel'){S.pipSel=id;render();const d=main.querySelector('.pd h2');if(d){d.setAttribute('tabindex','-1');d.focus();d.scrollIntoView({block:'start',behavior:matchMedia('(prefers-reduced-motion: reduce)').matches?'auto':'smooth'})}}
   else if(a==='closepip')closePip(id);
   else if(a==='idpsel'){S.idpSel=id;render();const c=main.querySelector(`.iitem[data-id="${id}"]`);if(c)c.focus()}
-  else if(a==='idpflow'){const i=idps.find(x=>x.id===id),F=['Draft','Submitted','Approved'];i.status=F[(F.indexOf(i.status)+1)%3];toast(`IDP is now ${i.status.toLowerCase()}.`);render()}
+  else if(['idpsub','idpok','idpret','idpreopen','idpmid','idpclose'].includes(a))idpStep(id,a);
+  else if(a==='idpedit')openIdp(null,id);
+  else if(a==='idpgo'){S.idpSel=id;S.idpTab='plans';render()}
+  else if(a==='idprem'){emp(id).idpRem=true;toast(`Reminder sent to ${emp(id).n} to start an IDP.`);render()}
+  else if(a==='idpgapdel'){const[iid,j]=id.split(':'),i=idps.find(x=>x.id===iid);i.comps.splice(+j,1);toast('Gap removed.');render()}
   else if(a==='delact'){const[iid,aid]=id.split(':'),i=idps.find(x=>x.id===iid);i.acts=i.acts.filter(x=>x.id!==aid);toast('Action removed.');render()}
-  else if(a==='newidp')openIdp();
+  else if(a==='newidp')openIdp(id);
   else if(a==='drv'){S.drv=S.drv===b.dataset.v?null:b.dataset.v;render()}
   else if(a==='newsurvey')openSurvey();
   else if(a==='editsurvey')openSurvey(id);
@@ -1434,6 +1499,7 @@ document.addEventListener('change',ev=>{
   else if(d.ch==='dshared'){S.dshared=t.checked;render('dshared')}
   else if(d.ch==='viewas'){S.viewAs=t.value;S.kpiSel=null;render('viewas')}
   else if(d.ch==='card'){S.card=t.value;render('cardp')}
+  else if(d.ch==='vi'){S.vi=t.value;S.idpSel=null;render('vi')}
   else if(d.ch==='vp'){S.vp=t.value;S.pipSel=null;render('vp')}
   else if(d.ch==='v9'){S.v9=t.value;S.sel9=null;S.p9Sel=null;render('v9')}
   else if(d.ch==='p9note'){emp(t.dataset.id).p9.note=t.value}
@@ -1459,6 +1525,7 @@ document.addEventListener('input',ev=>{
 main.addEventListener('submit',ev=>{
   ev.preventDefault();const f=ev.target,k=f.dataset.form,fd0=new FormData(f),v=Object.fromEntries(fd0),err=m=>{f.querySelector('.ferr').textContent=m};
   if(k==='ci'){if(!v.d)return err('Pick a date.');if(!(v.n||'').trim())return err('Write what was discussed.');const p=pips.find(x=>x.id===f.dataset.id);p.ci.push({d:v.d,s:v.s,n:v.n.trim()});p.ci.sort((a,b)=>a.d<b.d?-1:1);toast('Check-in saved.');render()}
+  else if(k==='addgap'){const n=(v.n||'').trim();if(!n)return err('Name the competency.');const i=idps.find(x=>x.id===f.dataset.id),c=curLv(emp(i.eid),n)||+v.c;if(+v.t<=c)return err('The target has to be above the level now'+(curLv(emp(i.eid),n)?` (${c}, from the latest rating).`:'.'));i.comps.push({n,c,t:+v.t});toast('Gap added.');render('gn')}
   else if(k==='addact'){if(!(v.t||'').trim())return err('Describe the action.');if(!v.due)return err('Pick a due date.');idps.find(x=>x.id===f.dataset.id).acts.push({id:uid('a'),type:v.type,t:v.t.trim(),due:v.due,done:false});toast('Action added.');render('att')}
   else if(k==='addplan'){if(!(v.t||'').trim())return err('Describe the action.');if(!(v.owner||'').trim())return err('Name an owner.');if(!v.due)return err('Pick a due date.');plans.push({id:uid('ap'),drv:v.drv,dept:v.dept,t:v.t.trim(),owner:v.owner.trim(),due:v.due});toast('Action plan added.');render('apt')}
   else if(k==='cfg'){
