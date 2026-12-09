@@ -209,6 +209,21 @@ tbody tr:hover{background:var(--soft)}
 .com{list-style:none;padding:0;margin:0}
 .com li{padding:10px 0;border-bottom:1px solid var(--line)}
 .com .tag{margin-bottom:4px}
+.qlist{list-style:none;padding:0;margin:0}
+.qrow{display:grid;grid-template-columns:2em minmax(0,1fr) auto;gap:12px;align-items:center;padding:10px 0;border-bottom:1px solid var(--line)}
+.qn{color:var(--mute);font-variant-numeric:tabular-nums;align-self:start;padding-top:1px}
+.qm{font-size:14px}
+.impv{border:1px solid var(--line2);border-radius:8px;padding:4px 16px 16px;margin:12px 0 20px}
+.errl{margin:0 0 12px;padding-left:20px;color:var(--acc-ink);font-size:14px}
+.sc{display:flex;flex-wrap:wrap;gap:6px}
+.sc span{display:flex}
+.sc input{position:absolute;opacity:0;width:1px;height:1px}
+.sc label{min-width:44px;min-height:44px;display:grid;place-items:center;border:1px solid var(--line2);border-radius:6px;font-variant-numeric:tabular-nums;cursor:pointer}
+.sc input:checked+label{background:var(--ink);color:var(--bg);border-color:var(--ink)}
+.sc input:focus-visible+label{outline:2px solid var(--acc);outline-offset:2px}
+.oth{font-weight:400;font-size:13px;color:var(--mute)}
+.oth summary{cursor:pointer;min-height:24px}
+@media(max-width:600px){.qrow{grid-template-columns:2em minmax(0,1fr)}.qrow .rowact{grid-column:2;justify-content:flex-start}}
 .state{border:1px dashed var(--line2);border-radius:8px;padding:40px 24px;text-align:center}
 .state p{color:var(--mute);max-width:52ch;margin:0 auto 16px}
 .loading{display:flex;flex-direction:column;gap:10px}
@@ -496,19 +511,54 @@ const idps=[
  comps:[{n:'Team leadership',c:3,t:4},{n:'Engagement scoping',c:3,t:4}],
  acts:[{id:'a11',type:'70',t:'Lead two engagements as delivery lead',due:'2025-09-30',done:true},{id:'a12',type:'20',t:'Mentor two junior consultants',due:'2025-12-31',done:true},{id:'a13',type:'10',t:'First-time manager course',due:'2025-10-31',done:true}],
  log:[{d:'2025-01-20',t:'Started by Galih Ramadhan.'},{d:'2025-01-28',t:'Approved by Bima Santoso.'},{d:'2025-07-10',t:'July check-in recorded by Bima Santoso: on track.'},{d:'2025-12-15',t:'Closed for 2025 by Bima Santoso: achieved.'}]}];
-const DRV=['Recognition','Growth','Manager support','Workload','Belonging','Alignment'];
+/* ---------- Engagement data ---------- */
+const LOS=['Under 1 year','1 to 3 years','3 to 5 years','Over 5 years'];
+const AMIN=5;
+const QT={scale:'Agree 1 to 5',enps:'eNPS 0 to 10',text:'Open text'};
+const HCL={'Tech - Offensive Security':[3,5,4,2],'Tech - MSS':[4,4,3,1],'Tech - IT GRC':[1,2,2,1],'Tech - Security Solution':[2,2,2,1],'Tech - AiOps':[2,1,1,0],'Tech - DFIR':[1,3,1,1],Sales:[8,10,7,5],Finance:[2,4,4,4],People:[1,2,2,1],'General Affairs':[6,12,10,12]};
+const HC=Object.fromEntries(DEPTS.map(d=>[d,sum(HCL[d])]));
+/* Sample questionnaire. Stands in for the company's own, which HR imports from the CSV template. */
+const Q0=[['Recognition','I get recognised when I do good work.','scale',1],['Recognition','Recognition is fair across teams.','scale',0],
+['Growth','I can see a realistic next step for my career here.','scale',1],['Growth','I had a real learning opportunity in the last six months.','scale',0],
+['Manager support','My manager gives me useful feedback regularly.','scale',1],['Manager support','My manager helps me remove blockers.','scale',0],
+['Workload','My workload is manageable most weeks.','scale',1],['Workload','I can switch off outside working hours.','scale',0],
+['Belonging','I feel I belong in my team.','scale',1],['Belonging','People here treat each other with respect.','scale',0],
+['Alignment','I understand how my work supports the company goals.','scale',1],['Alignment','Leadership explains the reasons behind big decisions.','scale',0],
+['eNPS','How likely are you to recommend this company as a place to work?','enps',1],
+['Open questions','What is one thing we should keep doing?','text',0],['Open questions','What is one thing we should change?','text',0]];
+let QN=0;
+const mkQ=L=>L.map(([d,t,ty,c])=>{const k='q'+(++QN);return{id:k,k,d,t,ty,core:!!c,o:t}});
+const cpQ=L=>L.map(q=>({...q,id:'q'+(++QN),o:q.t}));
+const rng=s=>()=>{s=s+0x6D2B79F5|0;let t=Math.imul(s^s>>>15,1|s);t=t+Math.imul(t^t>>>7,61|t)^t;return((t^t>>>14)>>>0)/4294967296};
+const DIM6=['Recognition','Growth','Manager support','Workload','Belonging','Alignment'];
+const EB={'Tech - Offensive Security':[66,58,76,48,73,69],'Tech - MSS':[64,60,77,50,72,68],'Tech - IT GRC':[74,66,82,62,78,73],'Tech - Security Solution':[70,63,79,55,75,72],'Tech - AiOps':[78,72,80,66,79,77],'Tech - DFIR':[69,62,78,49,74,70],Sales:[55,48,66,58,69,62],Finance:[72,57,81,64,77,75],People:[80,70,85,60,82,79],'General Affairs':[49,44,63,46,60,58]};
+const LADJ=[[6,8,4,6,-4,-6],[-2,-12,0,-2,0,0],[-4,-6,-2,-6,2,2],[0,2,-2,-4,6,6]];
+function genRes(seed,shift,rate,qs){
+  const r=rng(seed),R=[];
+  DEPTS.forEach(d=>HCL[d].forEach((h,l)=>{for(let i=0;i<h;i++){if(r()>rate)continue;const a={};let ps=0,n=0,k=0;
+    qs.forEach(q=>{if(q.ty!=='scale')return;const j=DIM6.indexOf(q.d),p=Math.max(.05,Math.min(.97,(EB[d][j]+LADJ[l][j]+shift[j]-(k++%2?4:0))/100));ps+=p;n++;a[q.k]=r()<p?(r()<.55?4:5):(r()<.55?3:r()<.6?2:1)});
+    const e=qs.find(q=>q.ty==='enps'),pm=Object.values(a).filter(v=>v>=4).length/n,x=r();if(e)a[e.k]=x<pm*.6-.02?9+(r()<.5?1:0):x<pm*.6+.28?7+(r()<.5?1:0):Math.floor(r()*7);
+    R.push({d,l,a})}}));
+  return R}
+const qM=mkQ(Q0),qS=cpQ(qM),qN=cpQ(qS);
 const surveys=[
-{id:'s1',name:'Q4 2026 engagement pulse',type:'Pulse',start:'2026-11-03',end:'2026-11-14',aud:[...DEPTS],th:5,drv:[...DRV],status:'Closed',
- res:{inv:{'Tech - Offensive Security':14,'Tech - MSS':12,'Tech - IT GRC':6,'Tech - Security Solution':7,'Tech - AiOps':4,'Tech - DFIR':6,Sales:30,Finance:14,People:6,'General Affairs':40},n:{'Tech - Offensive Security':12,'Tech - MSS':10,'Tech - IT GRC':5,'Tech - Security Solution':6,'Tech - AiOps':3,'Tech - DFIR':5,Sales:24,Finance:11,People:4,'General Affairs':29},
-  fav:{'Tech - Offensive Security':[66,58,76,48,73,69],'Tech - MSS':[64,60,77,50,72,68],'Tech - IT GRC':[74,66,82,62,78,73],'Tech - Security Solution':[70,63,79,55,75,72],'Tech - AiOps':[78,72,80,66,79,77],'Tech - DFIR':[69,62,78,49,74,70],Sales:[55,48,66,58,69,62],Finance:[72,57,81,64,77,75],People:[80,70,85,60,82,79],'General Affairs':[49,44,63,46,60,58]},
-  nps:[38,41,27],prev:{fav:62,enps:4},
-  com:[{d:'Growth',t:'I don\'t know what the next role after mine looks like or what it takes to get there.'},{d:'Workload',t:'Back-to-back engagements with no buffer for report writing.'},{d:'Manager support',t:'My lead makes time for 1:1s even in busy weeks. That matters.'},{d:'Recognition',t:'Wins get mentioned in the town hall, but only for sales.'},{d:'Growth',t:'Certification budget exists but nobody tells us how to use it.'},{d:'Workload',t:'Night shift overtime has been constant since September.'},{d:'Alignment',t:'Yearly KPIs are clear now. The cascade helped.'},{d:'Belonging',t:'New joiners are welcomed well. Onboarding buddies work.'}]}},
-{id:'s2',name:'Q1 2027 engagement survey',type:'Full',start:'2027-02-02',end:'2027-02-16',aud:[...DEPTS],th:5,drv:[...DRV],status:'Draft',res:null}];
-const HC=surveys[0].res.inv;
-const plans=[{id:'ap1',drv:'Growth',dept:'General Affairs',t:'Publish a career path for every GA role',owner:'Hendra Wijaya',due:'2027-02-28'},{id:'ap2',drv:'Workload',dept:'Tech - Offensive Security',t:'Two report-writing days after every engagement',owner:'Bima Santoso',due:'2027-01-31'}];
+{id:'sv1',name:'March 2026 engagement survey',start:'2026-03-02',end:'2026-03-13',aud:[...DEPTS],status:'Closed',qs:qM,R:genRes(11,[-3,-2,-1,2,-2,-6],.74,qM),
+ com:[{d:'Belonging',t:'Hard to know who to ask for help in the first month.'},{d:'Alignment',t:'Not clear how my KPIs connect to the company targets.'},{d:'Workload',t:'Report deadlines stack up at the end of every engagement.'},{d:'Growth',t:'No idea what the next role after mine looks like.'}]},
+{id:'sv2',name:'September 2026 engagement survey',start:'2026-09-07',end:'2026-09-18',aud:[...DEPTS],status:'Closed',qs:qS,R:genRes(41,[0,0,0,0,0,0],.8,qS),
+ com:[{d:'Growth',t:'I don\'t know what the next role after mine looks like or what it takes to get there.'},{d:'Workload',t:'Back-to-back engagements with no buffer for report writing.'},{d:'Manager support',t:'My lead makes time for 1:1s even in busy weeks. That matters.'},{d:'Recognition',t:'Wins get mentioned in the town hall, but only for sales.'},{d:'Growth',t:'Certification budget exists but nobody tells us how to use it.'},{d:'Workload',t:'Night shift overtime has been constant since September.'},{d:'Alignment',t:'Yearly KPIs are clear now. The cascade helped.'},{d:'Belonging',t:'New joiners are welcomed well. Onboarding buddies work.'}]},
+{id:'sv3',name:'March 2027 engagement survey',start:'2027-03-01',end:'2027-03-12',aud:[...DEPTS],status:'Draft',qs:qN,R:null,com:[]}];
+const HRO=MGR.People;
+const plans=[
+{id:'ap1',sv:'sv1',gt:'d',g:'General Affairs',dim:'Growth',t:'Publish a career path for every GA role',owner:'Hendra Wijaya',due:'2026-06-30',st:'Done'},
+{id:'ap2',sv:'sv1',gt:'d',g:'Tech - Offensive Security',dim:'Workload',t:'Two report-writing days after every engagement',owner:'Bima Santoso',due:'2026-06-30',st:'In progress'},
+{id:'ap3',sv:'sv1',gt:'l',g:'Under 1 year',dim:'Belonging',t:'Onboarding buddy for every new joiner for their first 90 days',owner:HRO,due:'2026-05-31',st:'Done'},
+{id:'ap4',sv:'sv1',gt:'c',g:'Company',dim:'Alignment',t:'Cascade KPIs from company to department to person in the HRIS',owner:HRO,due:'2026-07-31',st:'Done'},
+{id:'ap5',sv:'sv2',gt:'l',g:'1 to 3 years',dim:'Growth',t:'Career conversation with every 1-3 year employee, linked to their IDP',owner:HRO,due:'2027-02-26',st:'In progress'},
+{id:'ap6',sv:'sv2',gt:'d',g:'Sales',dim:'Recognition',t:'Monthly shout-out for pre-sales and delivery wins, not only closed deals',owner:'Citra Wulandari',due:'2026-12-31',st:'Not started'}];
+const APST=['Not started','In progress','Done'];
 const ST=[['KPI setting','2026-01-05','2026-01-30'],['Mid-year check-in','2026-07-01','2026-07-31'],['Self assessment','2026-11-10','2026-11-21'],['Manager assessment and approval','2026-11-24','2026-12-12'],['Calibration','2026-12-15','2026-12-19'],['Sharing and sign-off','2027-01-05','2027-01-16']];
-const EMPTY={performance:['No performance cycle running','Start the yearly cycle to cascade KPIs and collect assessments.'],'nine-box':['No one placed yet','People appear on the grid once their final score is in.'],pip:['No improvement plans','Plans you start show up here with their objectives and check-ins.'],idp:['No development plans yet','Employees start their own IDP. Everyone with high potential on the 9-box needs one; see High-potential coverage.'],engagement:['No survey results yet','Results appear once a survey closes with at least 5 responses in a group.']};
-const S={route:'performance',v9:'admin',t9:'grid',p9Sel:null,dTab:'dover',dSel:null,nview:'admin',nMeTab:'over',tSel:null,dview:'admin',dMeTab:'over',dGive:null,dshared:false,dcal:{},dlocked:false,sync:null,viewAs:'admin',kpiSel:null,pv:'live',track:'N',perfTab:'over',dept:'All',q:'',locked:false,cal:{},card:'e5',sel9:null,pipFilter:'Active',pipSel:'p1',vp:'admin',vi:'admin',idpTab:'plans',idpSel:'i1',engTab:'results',drv:null,fn:null,ret:null,n:100};
+const EMPTY={performance:['No performance cycle running','Start the yearly cycle to cascade KPIs and collect assessments.'],'nine-box':['No one placed yet','People appear on the grid once their final score is in.'],pip:['No improvement plans','Plans you start show up here with their objectives and check-ins.'],idp:['No development plans yet','Employees start their own IDP. Everyone with high potential on the 9-box needs one; see High-potential coverage.'],engagement:['No survey results yet','Results appear once a survey closes. Groups with fewer than 5 responses are combined into Other.']};
+const S={route:'performance',v9:'admin',t9:'grid',p9Sel:null,dTab:'dover',dSel:null,nview:'admin',nMeTab:'over',tSel:null,dview:'admin',dMeTab:'over',dGive:null,dshared:false,dcal:{},dlocked:false,sync:null,viewAs:'admin',kpiSel:null,pv:'live',track:'N',perfTab:'over',dept:'All',q:'',locked:false,cal:{},card:'e5',sel9:null,pipFilter:'Active',pipSel:'p1',vp:'admin',vi:'admin',idpTab:'plans',idpSel:'i1',engTab:'results',drv:null,ve:'admin',eSv:null,eBy:'d',eQs:null,eImp:null,eImpMsg:'',apGt:'d',apG:null,fn:null,ret:null,n:100};
 const uid=p=>p+(++S.n);
 const main=document.getElementById('main'),dlg=document.getElementById('dlg'),toastEl=document.getElementById('toast');
 let tt;
@@ -1366,43 +1416,162 @@ function idpStep(id,a){
   if(a==='idpclose'){openDlg(`<h2>Close the ${i.yr} IDP: ${esc(e.n)}</h2><p class="sub">${iprog(i)}% of actions done. Unfinished actions can be carried into next year's plan.</p><fieldset><legend>Result</legend>${['Achieved','Partly achieved','Not achieved'].map((o,j)=>`<div class="opt"><input type="radio" id="ic${j}" name="o" value="${o}"><label for="ic${j}">${o}</label></div>`).join('')}</fieldset><div class="fld"><label for="icn">Summary for the record</label><textarea id="icn" name="n" rows="3"></textarea></div>`,[['ok','Close plan']],f=>{const o=f.get('o'),n=(f.get('n')||'').trim();if(!o)return 'Choose a result.';if(!n)return 'Add a summary.';i.status='Closed';i.end={o,n};ilog(i,`Closed for ${i.yr} by ${e.m}: ${o.toLowerCase()}.`);toast('Plan closed.')});return}}
 
 /* ---------- Engagement ---------- */
-function vEng(){return head('Engagement survey','Pulse and full surveys by driver. Groups under the anonymity threshold are hidden everywhere.',`<button class="btn pri" data-act="newsurvey">New survey</button>`)+tabs('engTab',[['results','Results'],['surveys','Surveys']])+wrap(S.engTab==='results'?eRes():eList())}
-function eRes(){
-  const s=surveys[0],R=s.res,Nn=sum(Object.values(R.n)),INV=sum(Object.values(R.inv));
-  const fav=DRV.map((_,j)=>Math.round(sum(DEPTS.map(d=>R.fav[d][j]*R.n[d]))/Nn)),all=Math.round(sum(fav)/fav.length);
-  const[pr,pa,de]=R.nps,enps=Math.round((pr-de)/Nn*100);
-  const lo=fav.indexOf(Math.min(...fav)),vis=DEPTS.filter(d=>R.n[d]>=s.th),wd=vis.reduce((a,d)=>R.fav[d][lo]<R.fav[a][lo]?d:a,vis[0]);
-  const cell=v=>`<td class="hc${v<60?' low':''}" style="background:color-mix(in srgb,var(--ink) ${Math.round(Math.max(4,Math.min(36,4+(v-40)/45*32)))}%,var(--bg))">${v}%</td>`;
-  const C=R.com.filter(c=>!S.drv||c.d===S.drv),P=plans.filter(p=>!S.drv||p.drv===S.drv);
-  return `<h2>${DRV[lo]} scores lowest at ${fav[lo]}% favourable, weakest in ${wd}</h2><p class="sub">${esc(s.name)}, ${fds(s.start)} to ${fd(s.end)}. Favourable means agree or strongly agree.</p>
-  ${figs([[`${Math.round(Nn/INV*100)}%`,'Response rate',`${Nn} of ${INV} invited`],[sgn(enps),'eNPS',`${sgn(enps-R.prev.enps)} vs Q3 pulse`],[`${all}%`,'Favourable overall',`${sgn(all-R.prev.fav)} points vs Q3 pulse`]])}
-  <div class="scroll"><table class="heat"><caption class="vh">Favourable percentage by department and driver</caption><thead><tr><th scope="col">Group</th><th scope="col" class="num">Responses</th>${DRV.map(d=>`<th scope="col"><button class="hb" data-act="drv" data-v="${d}" aria-pressed="${S.drv===d}">${d}</button></th>`).join('')}</tr></thead><tbody>
-  <tr class="co"><th scope="row">Company</th><td class="num">${Nn}</td>${fav.map(cell).join('')}</tr>
-  ${DEPTS.map(d=>`<tr><th scope="row">${d}</th><td class="num">${R.n[d]}</td>${R.n[d]<s.th?`<td colspan="${DRV.length}" class="hid">Hidden: fewer than ${s.th} responses</td>`:R.fav[d].map(cell).join('')}</tr>`).join('')}</tbody></table></div>
-  <p class="hint">Darker cells score higher. Orange underline: below 60% favourable. Select a driver heading to filter comments and action plans.</p>
-  <div class="cols" style="margin-top:22px"><div><h3>eNPS breakdown</h3><div class="npsb" role="img" aria-label="${pr} promoters, ${pa} passives, ${de} detractors"><i style="width:${pr/Nn*100}%"></i><i style="width:${pa/Nn*100}%"></i><i style="width:${de/Nn*100}%"></i></div>
-  <div class="mixl"><span><b>Promoters (9 to 10)</b>${pr}, ${Math.round(pr/Nn*100)}%</span><span><b>Passives (7 to 8)</b>${pa}, ${Math.round(pa/Nn*100)}%</span><span><b>Detractors (0 to 6)</b>${de}, ${Math.round(de/Nn*100)}%</span></div>
-  <h3>What people wrote${S.drv?`: ${S.drv}`:''}</h3>${S.drv?`<button class="btn ghost" data-act="drv" data-v="${S.drv}">Show all drivers</button>`:''}
-  ${C.length?`<ul class="com">${C.map(c=>`<li><span class="tag">${c.d}</span><p>${esc(c.t)}</p></li>`).join('')}</ul>`:'<p class="mute">No comments for this driver.</p>'}
-  <p class="hint">Comments show the driver only, never the department, so small teams stay anonymous.</p></div>
-  <div><h3>Action plans${S.drv?`: ${S.drv}`:''}</h3>${P.length?`<ul class="checks">${P.map(p=>`<li><div class="nm" style="display:flex;flex-direction:column"><b>${esc(p.t)}</b><span class="mute">${p.drv}, ${p.dept}. Owner ${esc(p.owner)}, due ${fd(p.due)}</span></div></li>`).join('')}</ul>`:'<p class="mute">No action plans for this driver yet.</p>'}
-  <form data-form="addplan" novalidate><h3>Add an action plan</h3><div class="row2"><div class="fld"><label for="apd">Driver</label><select id="apd" name="drv">${opts(DRV,S.drv||DRV[lo])}</select></div><div class="fld"><label for="apg">Department</label><select id="apg" name="dept">${opts(['Company',...DEPTS],wd)}</select></div></div>
-  <div class="fld"><label for="apt">Action</label><input type="text" id="apt" name="t" placeholder="What will change, specifically"></div><div class="row2"><div class="fld"><label for="apo">Owner</label><input type="text" id="apo" name="owner" placeholder="Name"></div><div class="fld"><label for="apu">Due</label><input type="date" id="apu" name="due" value="${addDays(TD,60)}"></div></div><p class="ferr" role="alert"></p><button class="btn pri">Add action plan</button></form></div></div>`}
+const sst=s=>s.status==='Scheduled'&&TD>=s.start?(TD>s.end?'Closed':'Open'):s.status;
+const closed=()=>surveys.filter(s=>sst(s)==='Closed'&&s.R).sort((a,b)=>a.start<b.start?-1:1);
+const prevOf=s=>{const C=closed().filter(x=>x.start<s.start);return C[C.length-1]||null};
+const nextOf=s=>{const L=[...surveys].sort((a,b)=>a.start<b.start?-1:1).filter(x=>x.start>s.start);return L[0]||null};
+const dimsOf=s=>[...new Set(s.qs.filter(q=>q.ty==='scale').map(q=>q.d))];
+function favOf(s,R,dim){const Q=s.qs.filter(q=>q.ty==='scale'&&(!dim||q.d===dim));let f=0,n=0;R.forEach(r=>Q.forEach(q=>{const v=r.a[q.k];if(v!=null){n++;if(v>=4)f++}}));return n?Math.round(f/n*100):null}
+function enpsOf(s,R){const q=s.qs.find(x=>x.ty==='enps');if(!q)return null;const V=R.map(r=>r.a[q.k]).filter(v=>v!=null);if(!V.length)return null;const p=V.filter(v=>v>=9).length,d=V.filter(v=>v<=6).length;return{p,pa:V.length-p-d,d,n:V.length,v:Math.round((p-d)/V.length*100)}}
+const pts=v=>`${sgn(v)} point${Math.abs(v)===1?'':'s'}`;
+const lc=s=>s.charAt(0).toLowerCase()+s.slice(1);
+const GK={d:r=>r.d,l:r=>LOS[r.l],x:r=>`${shortD(r.d)}, ${lc(LOS[r.l])}`};
+const GORD={d:()=>DEPTS,l:()=>LOS,x:()=>DEPTS.flatMap(d=>LOS.map(l=>`${shortD(d)}, ${lc(l)}`))};
+/* Groups under AMIN responses go into one Other group. If Other itself is still under AMIN, the smallest
+   remaining group joins it, so a hidden group can never be worked out by subtracting from the total. */
+function grp(R,by){
+  const m=new Map(GORD[by]().map(k=>[k,[]]));R.forEach(r=>m.get(GK[by](r)).push(r));
+  const show=[...m].filter(([,L])=>L.length>=AMIN),small=[...m].filter(([,L])=>L.length&&L.length<AMIN);
+  while(small.length&&sum(small.map(x=>x[1].length))<AMIN&&show.length){const i=show.reduce((a,x,j)=>x[1].length<show[a][1].length?j:a,0);small.push(show.splice(i,1)[0])}
+  return{show,small}}
+const gOf=(s,gt,g)=>gt==='c'?s.R:s.R.filter(r=>gt==='d'?r.d===g:LOS[r.l]===g);
+const gLab=p=>p.gt==='c'?'Company':p.gt==='d'?p.g:`Length of service: ${lc(p.g)}`;
+const ownerOf=(gt,g)=>gt==='d'?MGR[g]:HRO;
+const veSel=()=>`<div class="fld"><label for="ve">View as</label><select id="ve" class="vsel" data-ch="ve">${opts([['admin','HR admin'],...DEPTS.map(d=>['h:'+d,`Head: ${MGR[d]}, ${shortD(d)}`])],S.ve)}</select></div>`;
+
+function vEng(){
+  const hd=S.ve==='admin'?null:S.ve.slice(2);
+  const T=hd?[['results','Results'],['plans','Action plans']]:[['results','Results'],['plans','Action plans'],['quest','Questionnaire'],['surveys','Surveys']];
+  if(!T.some(t=>t[0]===S.engTab))S.engTab='results';
+  const sub=hd?`${hd}: your department's results and the action plans you own. Answers are anonymous. Groups with fewer than ${AMIN} responses are combined into one Other group.`:`Twice a year, in March and September. Anonymous: people say only which department they are in and how long they have worked here. Any group with fewer than ${AMIN} responses is combined into one Other group. Heads act on their department's results; HR acts on length-of-service results.`;
+  return head('Engagement survey',sub,`<div class="fbar" style="margin:0">${veSel()}${hd?'':'<button class="btn pri" data-act="newsurvey">New survey</button>'}</div>`)+tabs('engTab',T)+wrap({results:eRes,plans:ePlans,quest:eQuest,surveys:eList}[S.engTab](hd))}
+
+function eRes(hd){
+  const C=closed();if(!C.length)return `<div class="state"><h2>${EMPTY.engagement[0]}</h2><p>${EMPTY.engagement[1]}</p></div>`;
+  const s=C.find(x=>x.id===S.eSv)||C[C.length-1],p=prevOf(s),R=s.R,D=dimsOf(s),pn=p?p.name.replace(' engagement survey',''):'';
+  const inv=sum(s.aud.map(d=>HC[d])),fav=D.map(d=>favOf(s,R,d)),all=favOf(s,R),en=enpsOf(s,R),pall=p?favOf(p,p.R):null,pen=p?enpsOf(p,p.R):null;
+  const G=grp(R,S.eBy),oth=G.small.flatMap(x=>x[1]),othN=G.small.map(x=>x[0]);
+  const mine=k=>!hd||S.eBy==='l'||k===hd||k.startsWith(shortD(hd)+', ');
+  const rows=G.show.filter(([k])=>mine(k)).map(([k,L])=>({k,L}));
+  if(oth.length&&(!hd||S.eBy==='l'||othN.some(mine)))rows.push({k:'Other',L:oth,o:othN});
+  const lo=fav.indexOf(Math.min(...fav)),cand=rows.filter(r=>!r.o),wd=cand.length?cand.reduce((a,r)=>favOf(s,r.L,D[lo])<favOf(s,a.L,D[lo])?r:a):null;
+  const cell=v=>v==null?'<td class="hid">-</td>':`<td class="hc${v<60?' low':''}" style="background:color-mix(in srgb,var(--ink) ${Math.round(Math.max(4,Math.min(36,4+(v-40)/45*32)))}%,var(--bg))">${v}%</td>`;
+  const dl=r=>{if(!p||r.o)return '<td class="num mute">-</td>';const P=p.R.filter(x=>GK[S.eBy](x)===r.k);if(P.length<AMIN)return '<td class="num mute">-</td>';return `<td class="num">${sgn(favOf(s,r.L)-favOf(p,P))}</td>`};
+  const hdNote=hd&&S.eBy!=='l'&&!rows.some(r=>!r.o)?`<p class="hint"><b>No ${esc(hd)} group reached ${AMIN} responses here</b>, so its answers are inside Other and can't be shown on their own${S.eBy==='x'?'. Try By department':''}.</p>`:'';
+  const C2=s.com.filter(c=>!S.drv||c.d===S.drv);
+  return `<div class="fbar"><div class="fld"><label for="esv">Survey</label><select id="esv" data-ch="esv">${opts(C.map(x=>[x.id,x.name]).reverse(),s.id)}</select></div></div>
+  <h2>${D[lo]} scores lowest at ${fav[lo]}% favourable${wd?`, weakest in ${esc(wd.k)}`:''}</h2><p class="sub">${esc(s.name)}, ${fds(s.start)} to ${fd(s.end)}. Favourable means 4 or 5 on the 1 to 5 agreement scale.</p>
+  ${figs([[`${Math.round(R.length/inv*100)}%`,'Response rate',`${R.length} of ${inv} invited`],[en?sgn(en.v):'-','eNPS',en&&pen?`${sgn(en.v-pen.v)} vs ${pn}`:''],[`${all}%`,'Favourable overall',pall!=null?`${pts(all-pall)} vs ${pn}`:'']])}
+  ${tabs('eBy',[['d','By department'],['l','By length of service'],['x','Department × length of service']],'tabs seg2')}
+  <div class="scroll"><table class="heat"><caption class="vh">Favourable percentage by group and dimension</caption><thead><tr><th scope="col">Group</th><th scope="col" class="num">Responses</th><th scope="col">Overall</th><th scope="col" class="num">vs ${pn||'previous'}</th>${D.map(d=>`<th scope="col"><button class="hb" data-act="drv" data-v="${d}" aria-pressed="${S.drv===d}">${d}</button></th>`).join('')}</tr></thead><tbody>
+  <tr class="co"><th scope="row">Company</th><td class="num">${R.length}</td>${cell(all)}<td class="num">${pall!=null?sgn(all-pall):'-'}</td>${fav.map(cell).join('')}</tr>
+  ${rows.map(r=>`<tr><th scope="row">${r.o?`Other<details class="oth"><summary>Combines ${r.o.length} group${r.o.length===1?'':'s'}</summary>${r.o.map(esc).join('; ')}</details>`:esc(r.k)}</th><td class="num">${r.L.length}</td>${cell(favOf(s,r.L))}${dl(r)}${D.map(d=>cell(favOf(s,r.L,d))).join('')}</tr>`).join('')}
+  ${oth.length&&oth.length<AMIN?`<tr><th scope="row">Other</th><td colspan="${D.length+3}" class="hid">Hidden: fewer than ${AMIN} responses in total</td></tr>`:''}</tbody></table></div>
+  <p class="hint">Darker cells score higher. Orange underline: below 60% favourable. Groups with fewer than ${AMIN} responses are combined into Other; if Other is still under ${AMIN}, the next smallest group joins it so no group can be worked out from the total. Select a dimension to filter comments.</p>${hdNote}
+  <div class="cols" style="margin-top:22px"><div>${en?`<h3>eNPS breakdown</h3><div class="npsb" role="img" aria-label="${en.p} promoters, ${en.pa} passives, ${en.d} detractors"><i style="width:${en.p/en.n*100}%"></i><i style="width:${en.pa/en.n*100}%"></i><i style="width:${en.d/en.n*100}%"></i></div>
+  <div class="mixl"><span><b>Promoters (9 to 10)</b>${en.p}, ${Math.round(en.p/en.n*100)}%</span><span><b>Passives (7 to 8)</b>${en.pa}, ${Math.round(en.pa/en.n*100)}%</span><span><b>Detractors (0 to 6)</b>${en.d}, ${Math.round(en.d/en.n*100)}%</span></div>`:''}
+  <h3>Action plans from this survey</h3>${ePlanList(plans.filter(x=>x.sv===s.id&&(!hd||x.gt!=='d'||x.g===hd)),hd,true)}<button class="btn" data-act="tab" data-k="engTab" data-v="plans">${hd?'Your action plans':'All action plans'}</button></div>
+  <div><h3>What people wrote${S.drv?`: ${S.drv}`:''}</h3>${S.drv?`<button class="btn ghost" data-act="drv" data-v="${S.drv}">Show all dimensions</button>`:''}
+  ${C2.length?`<ul class="com">${C2.map(c=>`<li><span class="tag">${c.d}</span><p>${esc(c.t)}</p></li>`).join('')}</ul>`:'<p class="mute">No comments for this dimension.</p>'}
+  <p class="hint">HR tags each comment with a dimension. Comments never show department or length of service.</p></div></div>`}
+
+function pReview(p){
+  const s=surveys.find(x=>x.id===p.sv),n=nextOf(s);
+  if(!n)return '';
+  if(sst(n)!=='Closed'||!n.R)return `<span class="mute">Measured again at the ${n.name.replace(' engagement survey','')} survey.</span>`;
+  const A=gOf(s,p.gt,p.g),B=gOf(n,p.gt,p.g);
+  if(A.length<AMIN||B.length<AMIN)return `<span class="mute">Too few responses in this group to compare.</span>`;
+  const a=favOf(s,A,p.dim),b=favOf(n,B,p.dim);
+  return `<span>${p.dim} at the ${n.name.replace(' engagement survey','')} survey: ${a}% to <b>${b}%</b> (${pts(b-a)})</span>`}
+const canPlan=(hd,p)=>!hd||(p.gt==='d'&&p.g===hd);
+function ePlanList(L,hd,brief){
+  if(!L.length)return '<p class="mute">No action plans yet.</p>';
+  return `<ul class="checks">${L.map(p=>`<li><div class="nm" style="display:flex;flex-direction:column;flex:1;gap:2px"><b>${esc(p.t)}</b><span class="mute">${esc(gLab(p))}, ${p.dim}. Owner ${esc(p.owner)}, due ${fd(p.due)}</span>${brief?'':pReview(p)}</div>${!brief&&canPlan(hd,p)?`<div class="fld" style="width:150px;margin:0"><label for="aps-${p.id}" class="vh">Status of ${esc(p.t)}</label><select id="aps-${p.id}" data-aps="${p.id}">${opts(APST,p.st)}</select></div>`:`<span class="tag">${p.st}</span>`}</li>`).join('')}</ul>`}
+
+function ePlans(hd){
+  const C=closed(),last=C[C.length-1],D=last?dimsOf(last):[];
+  const vis=p=>!hd||p.gt!=='d'||p.g===hd;
+  const by=[...C].reverse().map(s=>{const L=plans.filter(p=>p.sv===s.id&&vis(p));return `<h3>From the ${esc(s.name)}</h3>${['d','l','c'].map(gt=>{const M=L.filter(p=>p.gt===gt);return M.length?`<h4>${{d:'Department',l:'Length of service',c:'Company-wide'}[gt]}</h4>${ePlanList(M,hd)}`:''}).join('')||'<p class="mute">No action plans from this survey.</p>'}`}).join('');
+  const gt=hd?'d':S.apGt,G=gt==='d'?(hd?[hd]:DEPTS):gt==='l'?LOS:['Company'],g=G.includes(S.apG)?S.apG:G[0];
+  const form=last?`<form data-form="addplan" novalidate><h3>Add an action plan</h3><p class="sub">Based on the ${esc(last.name)}. It is measured again at the next survey.</p>
+  <div class="row2">${hd?`<div class="fld"><p class="mute" style="margin:0">Group</p><p style="margin:10px 0 0"><b>${esc(hd)}</b></p></div>`:`<div class="fld"><label for="apgt">Group type</label><select id="apgt" name="gt" data-ch="apgt">${opts([['d','Department'],['l','Length of service'],['c','Company-wide']],gt)}</select></div>`}
+  ${hd||gt==='c'?'':`<div class="fld"><label for="apg">${gt==='d'?'Department':'Length of service'}</label><select id="apg" name="g" data-ch="apg">${opts(G,g)}</select></div>`}</div>
+  <div class="row2"><div class="fld"><label for="apd">Dimension</label><select id="apd" name="dim">${opts(D,S.drv&&D.includes(S.drv)?S.drv:D[0])}</select></div><div class="fld"><label for="apu">Due</label><input type="date" id="apu" name="due" value="${addDays(TD,60)}"></div></div>
+  <div class="fld"><label for="apt">Action</label><input type="text" id="apt" name="t" placeholder="What will change, specifically"></div>
+  <p class="hint">Owner: <b>${esc(ownerOf(gt,g))}</b>${gt==='d'?', head of the department':', HR'}.</p><p class="ferr" role="alert"></p><button class="btn pri">Add action plan</button></form>`:'';
+  const sub=hd?`Plans for ${esc(hd)} are yours to update. Length-of-service and company-wide plans are run by HR; they're shown for context.`:'Department plans are owned by the head. Length-of-service and company-wide plans cut across departments, so HR owns them. Every plan is measured again at the next survey: the same dimension, for the same group.';
+  return `<p class="sub">${sub}</p><div class="cols"><div>${by}</div><div>${form}</div></div>`}
+
+/* Questionnaire: import from CSV, then edit here; a new survey copies the previous one */
+function eQuest(){
+  const L=[...surveys].sort((a,b)=>a.start<b.start?1:-1),s=surveys.find(x=>x.id===S.eQs)||L.find(x=>sst(x)!=='Closed')||L[0],ss=sst(s),ed=ss==='Draft'||ss==='Scheduled',open=ss==='Open',pv=prevOf(s);
+  const Dm=[...new Set(s.qs.map(q=>q.d))],imp=S.eImp&&S.eImp.sv===s.id?S.eImp:null;
+  const hist=q=>pv&&pv.qs.some(x=>x.k===q.k);
+  const row=(q,i)=>{const sm=s.qs.filter(x=>x.d===q.d),j=sm.indexOf(q);return `<li class="qrow"><span class="qn">${i+1}</span><div><p style="margin:0">${esc(q.t)}</p><span class="mute qm">${QT[q.ty]}${q.core?' · <b>Core</b>':''}${hist(q)&&q.t!==q.o?' · <span class="warn-t">Reworded: trend restarts</span>':!hist(q)&&pv?' · New this survey':''}</span></div>
+  ${ed||open?`<div class="rowact">${ed?`<button class="btn ghost" data-act="qmv" data-id="${q.id}" data-v="-1" ${j?'':'disabled'} aria-label="Move up: ${esc(q.t)}">Up</button><button class="btn ghost" data-act="qmv" data-id="${q.id}" data-v="1" ${j<sm.length-1?'':'disabled'} aria-label="Move down: ${esc(q.t)}">Down</button>`:''}<button class="btn" data-act="qedit" data-id="${q.id}">Edit<span class="vh"> ${esc(q.t)}</span></button>${ed?`<button class="btn" data-act="qdel" data-id="${q.id}">Remove<span class="vh"> ${esc(q.t)}</span></button>`:''}</div>`:''}</li>`};
+  const note=ed?`${pv?`Copied from the ${esc(pv.name)}. `:''}Core questions are asked every survey so trends stay comparable; change them only when you have to.`:open?'<b>This survey is open.</b> You can fix wording, but you can\'t add, remove or reorder questions. Changing a core question while people are answering breaks the comparison for this survey.':'This survey is closed. Its questionnaire is kept as it was asked.';
+  return `<div class="fbar"><div class="fld"><label for="eqs">Survey</label><select id="eqs" data-ch="eqs">${opts(L.map(x=>[x.id,`${x.name} (${sst(x).toLowerCase()})`]),s.id)}</select></div>
+  ${ed?`<div class="fld"><label for="eqf">Import questionnaire CSV</label><input type="file" id="eqf" accept=".csv,text/csv" data-eqf="${s.id}"></div><button class="btn" data-act="qtpl">Download CSV template</button>${surveys.filter(x=>x!==s).length?`<button class="btn" data-act="qcopy" data-id="${s.id}">Copy from another survey</button>`:''}`:''}<button class="btn" data-act="qprev" data-id="${s.id}">Preview as respondent</button></div>
+  ${S.eImpMsg?`<p class="ferr" role="status">${esc(S.eImpMsg)}</p>`:''}
+  ${imp?`<section class="impv" aria-label="Import preview"><h3>Import preview: ${esc(imp.file)}</h3><p>${imp.rows.length} question${imp.rows.length===1?'':'s'} ready${imp.errs.length?`, ${imp.errs.length} row${imp.errs.length===1?'':'s'} skipped`:''}. Dimensions: ${[...new Set(imp.rows.map(r=>r.d))].map(esc).join(', ')}.</p>${imp.errs.length?`<ul class="errl">${imp.errs.map(e=>`<li>${esc(e)}</li>`).join('')}</ul>`:''}
+  <div class="btns"><button class="btn pri" data-act="qimp" data-v="replace">Replace the questionnaire</button><button class="btn" data-act="qimp" data-v="append">Add to the end</button><button class="btn ghost" data-act="qimp" data-v="cancel">Cancel</button></div></section>`:''}
+  <p class="sub">${note} ${s.qs.length} questions plus two profile questions: department and length of service.</p>
+  ${s.qs.length?Dm.map(d=>`<h3>${esc(d)}</h3><ol class="qlist">${s.qs.map((q,i)=>q.d===d?row(q,i):'').join('')}</ol>`).join(''):'<div class="empty-in"><b>No questions yet.</b>Import your questionnaire from the CSV template, copy another survey, or add questions below.</div>'}
+  ${ed?`<form data-form="addq" data-id="${s.id}" novalidate><h3>Add a question</h3><div class="row2"><div class="fld"><label for="qd">Dimension</label><input type="text" id="qd" name="d" list="qdl" placeholder="e.g. Growth"><datalist id="qdl">${Dm.map(d=>`<option value="${esc(d)}">`).join('')}</datalist></div><div class="fld"><label for="qty">Answer type</label><select id="qty" name="ty">${opts(Object.entries(QT))}</select></div></div>
+  <div class="fld"><label for="qt">Question</label><input type="text" id="qt" name="t"></div><div class="opt"><input type="checkbox" id="qc" name="core" value="1"><label for="qc">Core question: ask it every survey to track the trend</label></div><p class="ferr" role="alert"></p><button class="btn pri">Add question</button></form>`:''}`}
+function qParse(sid,file,text){
+  const rows=parseCSV(text),fail=t=>{S.eImp=null;S.eImpMsg=t;render('eqf')};
+  if(rows.length<2)return fail(`${file} has no question rows.`);
+  const h=rows[0],iD=colIx(h,['dimension','driver','category','theme']),iQ=colIx(h,['question','item','statement']),iT=colIx(h,['type','answer type']),iC=colIx(h,['core']);
+  if(iD<0||iQ<0)return fail('The file needs a dimension column and a question column. Download the template to see the layout.');
+  const TY={scale:'scale',likert:'scale',agree:'scale',enps:'enps',nps:'enps',text:'text',open:'text',comment:'text'},out=[],errs=[];
+  rows.slice(1).forEach((r,i)=>{const d=(r[iD]||'').trim(),t=(r[iQ]||'').trim(),ty=iT<0?'scale':TY[(r[iT]||'scale').trim().toLowerCase()];
+    if(!t)return errs.push(`Row ${i+2}: no question text.`);if(!d)return errs.push(`Row ${i+2}: no dimension.`);if(!ty)return errs.push(`Row ${i+2}: type "${r[iT]}" is not scale, enps or text.`);
+    out.push({d,t,ty,core:iC>=0&&/^(y|yes|1|true|core)$/i.test((r[iC]||'').trim())})});
+  if(out.filter(q=>q.ty==='enps').length>1)errs.push('More than one eNPS question. Only the first counts toward eNPS.');
+  if(!out.length)return fail(`No usable rows in ${file}. ${errs[0]||''}`);
+  S.eImpMsg='';S.eImp={sv:sid,file,rows:out,errs};render('eqf')}
+function qTemplate(){const q=v=>/[",\n]/.test(v)?`"${v.replace(/"/g,'""')}"`:v,body=['dimension,question,type,core',...Q0.map(([d,t,ty,c])=>[d,t,ty,c?'yes':'no'].map(q).join(','))];
+  const a=document.createElement('a');a.href=URL.createObjectURL(new Blob([body.join('\n')],{type:'text/csv'}));a.download='engagement-questionnaire-template.csv';document.body.append(a);a.click();a.remove()}
+function qEdit(sid,qid){
+  const s=surveys.find(x=>x.id===sid),q=s.qs.find(x=>x.id===qid),open=sst(s)==='Open',pv=prevOf(s),hist=pv&&pv.qs.some(x=>x.k===q.k);
+  openDlg(`<h2>Edit question</h2>${open&&q.core?`<p class="warn-t">This is a core question and the survey is open. People who already answered saw the old wording, so this survey's result for it won't be comparable.</p>`:hist&&q.core?`<p class="sub">Asked in the ${esc(pv.name)}. Rewording it restarts its trend.</p>`:''}
+  <div class="row2"><div class="fld"><label for="eqd">Dimension</label><input type="text" id="eqd" name="d" value="${esc(q.d)}" ${open?'readonly':''}></div><div class="fld"><label for="eqty">Answer type</label><select id="eqty" name="ty" ${open?'disabled':''}>${opts(Object.entries(QT),q.ty)}</select></div></div>
+  <div class="fld"><label for="eqt">Question</label><textarea id="eqt" name="t" rows="3">${esc(q.t)}</textarea></div>${open?'':`<div class="opt"><input type="checkbox" id="eqc" name="core" value="1" ${q.core?'checked':''}><label for="eqc">Core question</label></div>`}
+  ${open&&q.core?`<div class="opt"><input type="checkbox" id="eqok" name="ok" value="1"><label for="eqok">I understand this breaks the comparison for this survey</label></div>`:''}`,[['save','Save question']],f=>{
+    const t=(f.get('t')||'').trim(),d=(f.get('d')||'').trim();if(!t)return 'Write the question.';if(!d)return 'Name the dimension.';
+    if(open&&q.core&&t!==q.t&&!f.get('ok'))return 'Confirm you understand the comparison breaks.';
+    const was=q.t;q.t=t;if(!open){q.d=d;q.ty=f.get('ty');q.core=!!f.get('core')}
+    toast(hist&&q.core&&was!==t&&q.t!==q.o?'Saved. The trend for this question restarts.':'Question saved.')})}
+function qDel(sid,qid){
+  const s=surveys.find(x=>x.id===sid),q=s.qs.find(x=>x.id===qid),pv=prevOf(s),hist=pv&&pv.qs.some(x=>x.k===q.k),rm=()=>{s.qs.splice(s.qs.indexOf(q),1);toast('Question removed.')};
+  if(!(q.core&&hist)){rm();render();return}
+  openDlg(`<h2>Remove a core question?</h2><p>"${esc(q.t)}" has been asked since the ${esc(pv.name)}. Removing it ends its trend line.</p>`,[['rm','Remove']],rm)}
+function qPreview(sid){
+  const s=surveys.find(x=>x.id===sid);let n=0;
+  openDlg(`<h2>${esc(s.name)}</h2><p class="sub">Preview. Your answers are anonymous: we ask only your department and how long you have worked here. Results for any group with fewer than ${AMIN} people are combined with other groups.</p>
+  <div class="row2"><div class="fld"><label for="pd">Your department</label><select id="pd">${opts(s.aud)}</select></div><div class="fld"><label for="pl">How long you have worked here</label><select id="pl">${opts(LOS)}</select></div></div>
+  ${s.qs.map(q=>{n++;return q.ty==='text'?`<div class="fld"><label for="pq${n}">${n}. ${esc(q.t)}</label><textarea id="pq${n}" rows="2"></textarea></div>`:`<fieldset><legend>${n}. ${esc(q.t)}</legend><div class="sc">${(q.ty==='enps'?[0,1,2,3,4,5,6,7,8,9,10]:[1,2,3,4,5]).map(v=>`<span><input type="radio" id="pq${n}-${v}" name="pq${n}" value="${v}"><label for="pq${n}-${v}">${v}</label></span>`).join('')}</div><p class="hint">${q.ty==='enps'?'0 not at all likely, 10 extremely likely':'1 strongly disagree, 5 strongly agree'}</p></fieldset>`}).join('')}`,[],()=>{})}
+
 function eList(){
-  return `<div class="scroll"><table class="stack"><thead><tr><th>Survey</th><th>Type</th><th>Window</th><th>Audience</th><th class="num">Anonymity</th><th>Status</th><th><span class="vh">Actions</span></th></tr></thead><tbody>
-  ${surveys.map(s=>`<tr><td><b>${esc(s.name)}</b></td><td>${s.type}</td><td>${fds(s.start)} to ${fd(s.end)}</td><td>${s.aud.length===DEPTS.length?'Everyone':s.aud.join(', ')}</td><td class="num">${s.th}+ responses</td><td><span class="tag">${s.status}</span></td><td><div class="rowact">${s.status==='Closed'?`<button class="btn" data-act="tab" data-k="engTab" data-v="results">View results</button>`:s.status==='Draft'?`<button class="btn" data-act="editsurvey" data-id="${s.id}">Edit</button><button class="btn pri" data-act="launch" data-id="${s.id}">Schedule</button>`:`<button class="btn" data-act="unschedule" data-id="${s.id}">Back to draft</button>`}</div></td></tr>`).join('')}</tbody></table></div>`}
+  const L=[...surveys].sort((a,b)=>a.start<b.start?1:-1);
+  return `<p class="sub">Twice a year: March and September. A new survey copies the previous questionnaire so the core questions stay the same.</p><div class="scroll"><table class="stack"><thead><tr><th>Survey</th><th>Window</th><th>Audience</th><th class="num">Questions</th><th class="num">Responses</th><th>Status</th><th><span class="vh">Actions</span></th></tr></thead><tbody>
+  ${L.map(s=>{const ss=sst(s),inv=sum(s.aud.map(d=>HC[d]));return `<tr><td><b>${esc(s.name)}</b></td><td>${fds(s.start)} to ${fd(s.end)}</td><td>${s.aud.length===DEPTS.length?'Everyone':s.aud.map(shortD).join(', ')} <span class="mute">(${inv})</span></td><td class="num">${s.qs.length}</td><td class="num">${s.R?`${s.R.length} (${Math.round(s.R.length/inv*100)}%)`:'-'}</td><td><span class="tag">${ss}</span></td><td><div class="rowact">${ss==='Closed'?`<button class="btn" data-act="eview" data-id="${s.id}">View results<span class="vh"> of ${esc(s.name)}</span></button>`:''}<button class="btn" data-act="eqgo" data-id="${s.id}">Questionnaire<span class="vh"> of ${esc(s.name)}</span></button>${ss==='Draft'?`<button class="btn" data-act="editsurvey" data-id="${s.id}">Edit<span class="vh"> ${esc(s.name)}</span></button><button class="btn pri" data-act="launch" data-id="${s.id}">Schedule</button>`:ss==='Scheduled'?`<button class="btn" data-act="unschedule" data-id="${s.id}">Back to draft</button>`:''}</div></td></tr>`}).join('')}</tbody></table></div>`}
 function openSurvey(id){
-  const s=surveys.find(x=>x.id===id)||{name:'',type:'Pulse',start:addDays(TD,14),end:addDays(TD,28),aud:[...DEPTS],th:5,drv:[...DRV]};
-  openDlg(`<h2>${id?'Edit survey':'New survey'}</h2><div class="fld"><label for="sn">Name</label><input type="text" id="sn" name="name" value="${esc(s.name)}" placeholder="e.g. Q2 2027 engagement pulse"></div>
-  <div class="row2"><div class="fld"><label for="sty">Type</label><select id="sty" name="type">${opts([['Pulse','Pulse, 6 to 10 questions'],['Full','Full, 30 to 40 questions']],s.type)}</select></div><div class="fld"><label for="sth">Anonymity threshold</label><select id="sth" name="th">${opts([[3,'3 responses'],[5,'5 responses'],[10,'10 responses']],s.th)}</select></div></div>
-  <div class="row2"><div class="fld"><label for="ssa">Opens</label><input type="date" id="ssa" name="start" value="${s.start}"></div><div class="fld"><label for="sse">Closes</label><input type="date" id="sse" name="end" value="${s.end}"></div></div>
+  const ex=surveys.find(x=>x.id===id),last=[...surveys].sort((a,b)=>a.start<b.start?-1:1).pop(),ly=+last.start.slice(0,4),lm=last.start.slice(5,7)==='03';
+  const s=ex||{per:lm?'September':'March',yr:lm?ly:ly+1,aud:[...DEPTS]};
+  const per=ex?(ex.start.slice(5,7)==='09'?'September':'March'):s.per,yr=ex?+ex.start.slice(0,4):s.yr,mm=per==='March'?'03':'09';
+  openDlg(`<h2>${ex?'Edit survey':'New survey'}</h2><div class="row2"><div class="fld"><label for="spp">Period</label><select id="spp" name="per">${opts(['March','September'],per)}</select></div><div class="fld"><label for="spy">Year</label><input type="number" id="spy" name="yr" value="${yr}" min="2026" max="2035"></div></div>
+  <div class="row2"><div class="fld"><label for="ssa">Opens</label><input type="date" id="ssa" name="start" value="${ex?ex.start:`${yr}-${mm}-01`}"></div><div class="fld"><label for="sse">Closes</label><input type="date" id="sse" name="end" value="${ex?ex.end:`${yr}-${mm}-14`}"></div></div>
+  ${ex?'':`<div class="fld"><label for="scp">Questionnaire</label><select id="scp" name="cp">${opts([...[...surveys].reverse().map(x=>[x.id,`Copy from ${x.name}`]),['none','Start empty, then import or add questions']],last.id)}</select></div>`}
   <fieldset><legend>Audience</legend>${DEPTS.map((d,i)=>`<div class="opt"><input type="checkbox" id="sa${i}" name="aud" value="${d}" ${s.aud.includes(d)?'checked':''}><label for="sa${i}">${d} <span class="mute">(${HC[d]} people)</span></label></div>`).join('')}</fieldset>
-  <fieldset><legend>Drivers to ask about</legend>${DRV.map((d,i)=>`<div class="opt"><input type="checkbox" id="sd${i}" name="drv" value="${d}" ${s.drv.includes(d)?'checked':''}><label for="sd${i}">${d}</label></div>`).join('')}<p class="hint">eNPS is always included.</p></fieldset>`,[['save','Save draft']],f=>{
-    const name=(f.get('name')||'').trim(),aud=f.getAll('aud'),drv=f.getAll('drv'),a=f.get('start'),b=f.get('end');
-    if(!name)return 'Give the survey a name.';if(!a||!b)return 'Set both dates.';if(b<=a)return 'The closing date must be after the opening date.';if(!aud.length)return 'Choose at least one department.';if(!drv.length)return 'Choose at least one driver.';
-    const v={name,type:f.get('type'),th:+f.get('th'),start:a,end:b,aud,drv};
-    if(id)Object.assign(surveys.find(x=>x.id===id),v);else surveys.push({id:uid('s'),...v,status:'Draft',res:null});
-    S.engTab='surveys';toast('Survey saved as a draft.')})}
+  <p class="hint">Anonymity is fixed for every survey: department and length of service only, and groups under ${AMIN} responses are combined.</p>`,[['save','Save draft']],f=>{
+    const pr=f.get('per'),y=+f.get('yr'),aud=f.getAll('aud'),a=f.get('start'),b=f.get('end'),name=`${pr} ${y} engagement survey`;
+    if(!y)return 'Enter the year.';if(!a||!b)return 'Set both dates.';if(b<=a)return 'The closing date must be after the opening date.';if(!aud.length)return 'Choose at least one department.';
+    if(surveys.some(x=>x!==ex&&x.name===name))return `There is already a ${name}.`;
+    if(ex){Object.assign(ex,{name,start:a,end:b,aud});toast('Survey saved.');return}
+    const src=surveys.find(x=>x.id===f.get('cp')),n={id:uid('sv'),name,start:a,end:b,aud,status:'Draft',qs:src?cpQ(src.qs):[],R:null,com:[]};
+    surveys.push(n);S.eQs=n.id;S.engTab='quest';toast(src?`Draft created with ${n.qs.length} questions copied from the ${src.name}.`:'Draft created. Import or add questions.')})}
 
 /* ---------- Shell ---------- */
 const VIEWS={performance:vPerf,'nine-box':v9,pip:vPip,idp:vIdp,engagement:vEng};
@@ -1485,7 +1654,16 @@ document.addEventListener('click',ev=>{
   else if(a==='drv'){S.drv=S.drv===b.dataset.v?null:b.dataset.v;render()}
   else if(a==='newsurvey')openSurvey();
   else if(a==='editsurvey')openSurvey(id);
-  else if(a==='launch'){const s=surveys.find(x=>x.id===id);s.status='Scheduled';toast(`Scheduled. Opens ${fd(s.start)} for ${sum(s.aud.map(d=>HC[d]))} people.`);render()}
+  else if(a==='launch'){const s=surveys.find(x=>x.id===id);if(!s.qs.some(q=>q.ty==='scale')){toast('Add at least one agreement question first.');return}s.status='Scheduled';toast(`Scheduled. Opens ${fd(s.start)} for ${sum(s.aud.map(d=>HC[d]))} people.`);render()}
+  else if(a==='eview'){S.eSv=id;S.engTab='results';render()}
+  else if(a==='eqgo'){S.eQs=id;S.engTab='quest';render()}
+  else if(a==='qmv'){const s=surveys.find(x=>x.qs.some(q=>q.id===id)),q=s.qs.find(x=>x.id===id),sm=s.qs.filter(x=>x.d===q.d),o=sm[sm.indexOf(q)+ +b.dataset.v];if(!o)return;const i=s.qs.indexOf(q),j=s.qs.indexOf(o);[s.qs[i],s.qs[j]]=[o,q];render();main.querySelector(`[data-act=qmv][data-id="${id}"][data-v="${b.dataset.v}"]:not([disabled])`)?.focus()}
+  else if(a==='qedit'){const s=surveys.find(x=>x.qs.some(q=>q.id===id));qEdit(s.id,id)}
+  else if(a==='qdel'){const s=surveys.find(x=>x.qs.some(q=>q.id===id));qDel(s.id,id)}
+  else if(a==='qprev')qPreview(id);
+  else if(a==='qtpl')qTemplate();
+  else if(a==='qcopy'){const s=surveys.find(x=>x.id===id),O=surveys.filter(x=>x!==s);openDlg(`<h2>Copy a questionnaire into the ${esc(s.name)}</h2><p>This replaces the ${s.qs.length} questions it has now.</p><div class="fld"><label for="qcs">Copy from</label><select id="qcs" name="src">${opts(O.map(x=>[x.id,`${x.name} (${x.qs.length} questions)`]))}</select></div>`,[['cp','Replace questions']],f=>{const src=surveys.find(x=>x.id===f.get('src'));s.qs=cpQ(src.qs);toast(`Copied ${s.qs.length} questions from the ${src.name}.`)})}
+  else if(a==='qimp'){const m=b.dataset.v,I=S.eImp;if(m!=='cancel'){const s=surveys.find(x=>x.id===I.sv),pv=prevOf(s),kOf=t=>{const h=pv&&pv.qs.find(x=>x.t.trim().toLowerCase()===t.toLowerCase());return h?h.k:null},N=I.rows.map(r=>{const id='q'+(++QN),k=kOf(r.t)||id;return{id,k,d:r.d,t:r.t,ty:r.ty,core:r.core,o:r.t}});s.qs=m==='replace'?N:[...s.qs,...N];toast(`${N.length} questions ${m==='replace'?'imported':'added'}.`)}S.eImp=null;render('eqf')}
   else if(a==='unschedule'){surveys.find(x=>x.id===id).status='Draft';toast('Moved back to draft.');render()}
   else if(a==='pv'){S.pv=b.dataset.v;render()}
   else if(a==='retry'){S.pv='loading';render();setTimeout(()=>{S.pv='live';render()},700)}
@@ -1501,6 +1679,13 @@ document.addEventListener('change',ev=>{
   else if(d.ch==='card'){S.card=t.value;render('cardp')}
   else if(d.ch==='vi'){S.vi=t.value;S.idpSel=null;render('vi')}
   else if(d.ch==='vp'){S.vp=t.value;S.pipSel=null;render('vp')}
+  else if(d.ch==='ve'){S.ve=t.value;render('ve')}
+  else if(d.ch==='esv'){S.eSv=t.value;S.drv=null;render('esv')}
+  else if(d.ch==='eqs'){S.eQs=t.value;S.eImp=null;S.eImpMsg='';render('eqs')}
+  else if(d.ch==='apgt'){S.apGt=t.value;S.apG=null;render('apgt')}
+  else if(d.ch==='apg'){S.apG=t.value;render('apg')}
+  else if(d.aps){plans.find(x=>x.id===d.aps).st=t.value;toast(`Status set to ${t.value.toLowerCase()}.`);render(t.id)}
+  else if(d.eqf){const fl=t.files&&t.files[0];if(!fl)return;if(!/\.csv$/i.test(fl.name)){S.eImp=null;S.eImpMsg='Choose a .csv file.';render('eqf');return}fl.text().then(x=>qParse(d.eqf,fl.name,x),()=>{S.eImpMsg="Couldn't read that file.";render('eqf')})}
   else if(d.ch==='v9'){S.v9=t.value;S.sel9=null;S.p9Sel=null;render('v9')}
   else if(d.ch==='p9note'){emp(t.dataset.id).p9.note=t.value}
   else if(d.pq){const[eid,q]=d.pq.split(':'),e=emp(eid);e.p9.a[q]=+t.value;if(e.p9.st==='n')e.p9.st='d';render(t.id)}
@@ -1527,7 +1712,8 @@ main.addEventListener('submit',ev=>{
   if(k==='ci'){if(!v.d)return err('Pick a date.');if(!(v.n||'').trim())return err('Write what was discussed.');const p=pips.find(x=>x.id===f.dataset.id);p.ci.push({d:v.d,s:v.s,n:v.n.trim()});p.ci.sort((a,b)=>a.d<b.d?-1:1);toast('Check-in saved.');render()}
   else if(k==='addgap'){const n=(v.n||'').trim();if(!n)return err('Name the competency.');const i=idps.find(x=>x.id===f.dataset.id),c=curLv(emp(i.eid),n)||+v.c;if(+v.t<=c)return err('The target has to be above the level now'+(curLv(emp(i.eid),n)?` (${c}, from the latest rating).`:'.'));i.comps.push({n,c,t:+v.t});toast('Gap added.');render('gn')}
   else if(k==='addact'){if(!(v.t||'').trim())return err('Describe the action.');if(!v.due)return err('Pick a due date.');idps.find(x=>x.id===f.dataset.id).acts.push({id:uid('a'),type:v.type,t:v.t.trim(),due:v.due,done:false});toast('Action added.');render('att')}
-  else if(k==='addplan'){if(!(v.t||'').trim())return err('Describe the action.');if(!(v.owner||'').trim())return err('Name an owner.');if(!v.due)return err('Pick a due date.');plans.push({id:uid('ap'),drv:v.drv,dept:v.dept,t:v.t.trim(),owner:v.owner.trim(),due:v.due});toast('Action plan added.');render('apt')}
+  else if(k==='addplan'){const hd=S.ve==='admin'?null:S.ve.slice(2),gt=hd?'d':v.gt,g=hd||(gt==='c'?'Company':v.g),C=closed();if(!(v.t||'').trim())return err('Describe the action.');if(!v.due)return err('Pick a due date.');plans.push({id:uid('ap'),sv:C[C.length-1].id,gt,g,dim:v.dim,t:v.t.trim(),owner:ownerOf(gt,g),due:v.due,st:'Not started'});toast(`Action plan added. Owner: ${ownerOf(gt,g)}.`);render('apt')}
+  else if(k==='addq'){const s=surveys.find(x=>x.id===f.dataset.id),d=(v.d||'').trim(),t=(v.t||'').trim();if(!d)return err('Name the dimension.');if(!t)return err('Write the question.');if(v.ty==='enps'&&s.qs.some(q=>q.ty==='enps'))return err('This survey already has an eNPS question.');const id='q'+(++QN);s.qs.push({id,k:id,d,t,ty:v.ty,core:!!v.core,o:t});toast('Question added.');render('qt')}
   else if(k==='cfg'){
     const n=x=>+v[x];const keys=['w_ind','w_dept','w_co','w_kpi','w_comp','b0','b1','b2','cap',...CFG.tiers.flatMap(t=>['tmin_'+t.k,'tm_'+t.k]),'budget'];
     if(keys.some(x=>v[x]===''||Number.isNaN(n(x))))return err('Fill in every number.');

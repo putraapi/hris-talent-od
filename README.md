@@ -4,7 +4,8 @@ Interactive single-file prototype (`index.html`) for the Talent Management and O
 
 - **Performance (delivery):** Pearl-based scoring, manager review, calibration, settings
 - **Performance (non-delivery):** yearly cycle, KPI cascade (company > department > person), scorecards, calibration, HR settings, and a View as employee mode (overview of company OKR and their own department KPI, my review, my KPIs, self assessment)
-- **Career and 9-box**, **PIP**, **IDP** (70-20-10), **Engagement survey**
+- **Career and 9-box**, **PIP**, **IDP** (70-20-10)
+- **Engagement survey**: twice a year (March, September), anonymous with department and length of service only; groups under 5 responses are combined into Other. Questionnaire builder with CSV import, action plans by department (head) and length of service (HR), measured again at the next survey
 
 Open `index.html` in a browser. All people, KPIs, scores and survey results are sample data, and changes reset on reload.
 
